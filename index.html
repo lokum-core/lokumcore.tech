@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061015">
+  <meta name="description" content="Lokum Core, mevcut donanımı analiz ederek uygun yerel yapay zekâ modellerini ve çalıştırma yapılandırmalarını belirlemeyi ve yerel testlerle doğrulamayı hedefleyen donanım farkındalıklı model seçim motorudur.">
+  <meta property="og:title" content="Lokum Core | Yerel Yapay Zekâ için Donanım Farkındalıklı Karar Motoru">
+  <meta property="og:description" content="Donanımı tanı. Uygun modeli seç. Yerinde doğrula.">
+  <meta property="og:type" content="website">
+  <title>Lokum Core | Donanımı Tanı. Modeli Seç. Yerinde Doğrula.</title>
+  <link rel="icon" href="assets/lokum-core-symbol.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <a class="brand" href="#top" aria-label="Lokum Core ana sayfa">
+      <img src="assets/lokum-core-symbol.png" alt="Lokum Core amblemi">
+      <span>LOKUM CORE</span>
+    </a>
+    <nav aria-label="Ana menü">
+      <a href="#engine">Motor</a>
+      <a href="#proof">Kanıt altyapısı</a>
+      <a href="#roadmap">Yol haritası</a>
+      <a href="#market">İş modeli</a>
+    </nav>
+    <a class="nav-cta" href="https://www.linkedin.com/company/lokum-core" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero section-shell">
+      <div class="hero-copy reveal">
+        <div class="status-pill"><span class="pulse"></span> İTÜ Çekirdek BiGG 2027-1 programına kabul edildi</div>
+        <p class="kicker">YEREL YAPAY ZEKÂ İÇİN DONANIM FARKINDALIKLI KARAR MOTORU</p>
+        <h1>Donanımı tanı.<br><span>Modeli seç.</span><br>Yerinde doğrula.</h1>
+        <p class="hero-text">Lokum Core; GPU, CPU, bellek ve çalışma koşullarını analiz ederek uygun yerel yapay zekâ modeli, kuantizasyon, bağlam uzunluğu ve CPU/GPU yük paylaşımı seçeneklerini belirlemeyi hedefler. Her öneri, kullanıcının cihazında yapılan kısa ölçümler ve tekrar üretilebilir bir kanıt kaydıyla doğrulanır.</p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#engine">Motoru keşfet <span>↓</span></a>
+          <a class="secondary-btn" href="mailto:eren_can@anadolu.edu.tr?subject=Lokum%20Core%20İş%20Birliği">İş birliği görüşmesi <span>↗</span></a>
+        </div>
+        <div class="trust-row">
+          <div><b>Kanıtlı</b><span>Her önerinin ölçüm kaydı</span></div>
+          <div><b>Açıklanabilir</b><span>Gerekçe, güven düzeyi ve risk</span></div>
+          <div><b>Tekrar üretilebilir</b><span>Model, çalışma zamanı ve profil kimliği</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal" aria-label="Lokum Core karar motoru görseli">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="scan-line"></div>
+        <img class="core-logo" src="assets/lokum-core-symbol.png" alt="Lokum Core sembolü">
+        <div class="float-card card-gpu"><small>GPU PROFİLİ</small><strong>12 GB VRAM</strong><span>CUDA • WDDM</span></div>
+        <div class="float-card card-model"><small>MODEL ADAYI</small><strong>GGUF • Q4/Q5</strong><span>Bağlam / hız dengesi</span></div>
+        <div class="float-card card-verify"><small>YEREL DOĞRULAMA</small><strong>ÖLÇ → KANITLA</strong><span>Bellek • hız • bağlam • kararlılık</span></div>
+      </div>
+    </section>
+
+    <section class="signal-strip" aria-label="Lokum Core temel yetenekler">
+      <div class="ticker">
+        <span>DONANIM PROFİLLEME</span><i></i><span>MODEL SEÇİMİ</span><i></i><span>KUANTİZASYON</span><i></i><span>CPU/GPU YÜK PAYLAŞIMI</span><i></i><span>YEREL DOĞRULAMA</span><i></i><span>TÜRKÇE BAŞARIM</span><i></i>
+      </div>
+    </section>
+
+    <section class="problem section-shell">
+      <div class="section-heading reveal">
+        <p class="kicker">PROBLEM</p>
+        <h2>Bir modelin açılması,<br><span>doğru yatırım olduğu anlamına gelmez.</span></h2>
+        <p>Yerel yapay zekâya geçmek isteyen ekipler bugün dosya boyutu, genel karşılaştırmalar ve deneme-yanılma arasında karar veriyor. Oysa gerçek sonuç; model, kuantizasyon, bağlam, çalışma zamanı ve donanımın birlikte değerlendirilmesine bağlı.</p>
+      </div>
+      <div class="problem-grid">
+        <article class="glass reveal"><em>01</em><h3>Yanlış model seçimi</h3><p>Belleğe sığan model, hedef iş yükünde yeterli hız veya kalite sunmayabilir.</p></article>
+        <article class="glass reveal"><em>02</em><h3>Gereksiz donanım yatırımı</h3><p>Mevcut sistemin gerçek kapasitesi ölçülmeden pahalı yükseltmelere yönelinebilir.</p></article>
+        <article class="glass reveal"><em>03</em><h3>Parçalı deneme süreci</h3><p>Model, kuantizasyon ve yük paylaşımı kararları uzman zamanını tüketir.</p></article>
+        <article class="glass reveal"><em>04</em><h3>Belirsiz çalışma sınırları</h3><p>Bağlam, bellek yükü ve gecikme sınırları üretime geçildikten sonra ortaya çıkabilir.</p></article>
+      </div>
+    </section>
+
+    <section id="engine" class="engine section-shell">
+      <div class="engine-panel reveal">
+        <div class="engine-copy">
+          <p class="kicker">HEDEFLENEN ÜRÜN AKIŞI</p>
+          <h2>Tarayıcıda başlar.<br>Yerel ölçümle kesinleşir.</h2>
+          <p>Lokum Core iki katmanlı bir deneyim olarak tasarlanıyor: hızlı web ön değerlendirmesi ve daha kesin sonuçlar için izinli, taşınabilir yerel ölçüm aracı.</p>
+        </div>
+        <div class="flow" role="list">
+          <div class="flow-node" role="listitem"><span>01</span><b>Donanımı algıla</b><small>Kullanıcı girişi veya izinli sistem bilgisi</small></div>
+          <div class="flow-line"></div>
+          <div class="flow-node" role="listitem"><span>02</span><b>Adayları sırala</b><small>Model • kuantizasyon • bağlam • lisans</small></div>
+          <div class="flow-line"></div>
+          <div class="flow-node" role="listitem"><span>03</span><b>Yerinde ölç</b><small>Yükleme • tepe bellek • üretim hızı</small></div>
+          <div class="flow-line"></div>
+          <div class="flow-node active" role="listitem"><span>04</span><b>Profili üret</b><small>Öneri • risk • alternatif yapılandırma</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="evidence section-shell">
+      <div class="evidence-panel reveal">
+        <div class="evidence-copy">
+          <p class="kicker">ÜRÜN İLKESİ</p>
+          <h2>Ölçülmeyen öneri,<br><span>doğrulanmış öneri değildir.</span></h2>
+          <p>Lokum Core'un ayrışması yalnızca model önermek değil; öneriyi cihaz, model dosyası ve çalışma zamanı kanıtlarıyla bağlamaktır. Sonuç, daha sonra yeniden üretilebilen bir <b>Çalıştırma Kanıt Kartı</b> olarak saklanır.</p>
+        </div>
+        <div class="evidence-card" aria-label="Örnek çalıştırma kanıt kartı">
+          <div class="evidence-head"><span>ÇALIŞTIRMA KANIT KARTI</span><i>DOĞRULANDI</i></div>
+          <dl>
+            <div><dt>Donanım</dt><dd>GPU / CPU / RAM profili</dd></div>
+            <div><dt>Model dosyası</dt><dd>Depo • GGUF • SHA-256</dd></div>
+            <div><dt>Çalışma zamanı</dt><dd>Sürüm • arka uç • sürücü</dd></div>
+            <div><dt>Ölçülen sonuç</dt><dd>Tepe bellek • hız • bağlam</dd></div>
+            <div><dt>Karar</dt><dd>Önerilir • Koşullu • Uygun değil</dd></div>
+          </dl>
+          <div class="confidence"><span>GÜVEN DÜZEYİ</span><b>Ölçülmüş</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof" class="proof section-shell">
+      <div class="section-heading reveal">
+        <p class="kicker">BUGÜNKÜ KANIT ALTYAPISI</p>
+        <h2>Sıfırdan başlamıyoruz.<br><span>Çalışan ölçüm laboratuvarını kanıt üreten ürüne dönüştürüyoruz.</span></h2>
+      </div>
+      <div class="metric-grid">
+        <article class="metric reveal"><strong data-count="2">2</strong><span>GPU mimarisi</span><small>Ampere ve Turing üzerinde gerçek ölçümler</small></article>
+        <article class="metric reveal"><strong data-count="4">4</strong><span>Yerel model sınıfı</span><small>Farklı büyüklük ve bellek baskısı profilleri</small></article>
+        <article class="metric reveal"><strong data-count="200">200</strong><span>Türkçe görev</span><small>Kalibrasyon, geliştirme ve kör sınama ayrımı</small></article>
+        <article class="metric reveal"><strong>120</strong><span>Kör sınama görevi</span><small>Geliştirme sırasında kullanılmayan ayrı bölüm</small></article>
+      </div>
+      <div class="proof-stack reveal">
+        <div><span>LOW LEVEL</span><b>llama.cpp • GGML • GGUF • C++ • CUDA</b></div>
+        <div><span>ÖLÇÜM</span><b>Bellek • hız • bağlam • CPU/GPU yük paylaşımı</b></div>
+        <div><span>KALİTE</span><b>Türkçe görev karşılaştırması • hata sınıflandırması</b></div>
+        <div><span>KANIT ZİNCİRİ</span><b>Model kimliği • çalışma zamanı • ham ölçüm • tekrar üretilebilir profil</b></div>
+      </div>
+    </section>
+
+    <section class="state section-shell">
+      <div class="state-grid">
+        <article class="state-card current reveal">
+          <p class="kicker">BUGÜN</p>
+          <h3>Çalışan teknik çekirdek</h3>
+          <ul><li>Gerçek donanım ve model ölçümleri</li><li>Profil karşılaştırma ve Türkçe görev altyapısı</li><li>Tek / çift GPU ve CPU yük paylaşımı deneyleri</li><li>Tekrar üretilebilir raporlama</li></ul>
+        </article>
+        <article class="state-card target reveal">
+          <p class="kicker">ÜRÜNLEŞTİRME HEDEFİ</p>
+          <h3>Kurumsal karar motoru</h3>
+          <ul><li>Tarayıcı tabanlı ön değerlendirme</li><li>Taşınabilir yerel ölçüm aracı</li><li>Canlı model ve donanım kataloğu</li><li>SDK, kanıt kartı ve filo uyumluluk matrisi</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="market" class="market">
+      <div class="section-shell market-inner">
+        <div class="section-heading reveal">
+          <p class="kicker">ÖLÇEKLENEBİLİR TİCARİ ÇEKİRDEK</p>
+          <h2>Danışmanlık değil,<br><span>ürünlere gömülebilen karar motoru.</span></h2>
+          <p>Özel analiz ve teknik danışmanlık ek gelir olabilir. Yatırım yapılabilir ana yön ise farklı müşteri cihazlarında tekrar kullanılabilecek model-donanım seçim ve doğrulama motorudur.</p>
+        </div>
+        <div class="market-cards">
+          <article class="target-card reveal"><div class="target-icon">01</div><h3>Sistem entegratörleri</h3><p>Müşteri donanımını hızla boyutlandırmak ve kurulum risklerini azaltmak için.</p><span>Uygunluk raporu • Kurulum profili • Teknik destek</span></article>
+          <article class="target-card reveal"><div class="target-icon">02</div><h3>Yazılım firmaları</h3><p>Yerel yapay zekâ özelliğini farklı kullanıcı cihazlarına güvenle dağıtmak için.</p><span>SDK • Otomatik profil seçimi • Sürüm takibi</span></article>
+          <article class="target-card reveal"><div class="target-icon">03</div><h3>Donanım sağlayıcıları</h3><p>Sistemlerini gerçek model ve kullanım senaryolarıyla eşleştirerek sunmak için.</p><span>Model matrisi • Performans kartı • White-label rapor</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="roadmap section-shell">
+      <div class="section-heading reveal">
+        <p class="kicker">12 AYLIK GELECEK PLANI</p>
+        <h2>Teknik çekirdekten<br><span>tekrar satılabilir ürüne.</span></h2>
+      </div>
+      <div class="timeline">
+        <div class="phase reveal"><span>01</span><small>AY 1–3</small><h3>Müşteri doğrulama</h3><p>Entegratör görüşmeleri, gerçek kullanım senaryoları ve ödeme isteği.</p></div>
+        <div class="phase reveal"><span>02</span><small>AY 2–6</small><h3>Model ve donanım kataloğu</h3><p>Gerçek model dosyaları, lisanslar, ölçüm profilleri ve hata kayıtları.</p></div>
+        <div class="phase reveal"><span>03</span><small>AY 4–8</small><h3>Yerel ölçüm aracı</h3><p>Donanım keşfi, kısa hız/bellek testleri ve güvenli geri dönüş profilleri.</p></div>
+        <div class="phase reveal"><span>04</span><small>AY 7–10</small><h3>Kurumsal SDK</h3><p>Yazılım ürünlerine gömülebilen model seçim ve yapılandırma motoru.</p></div>
+        <div class="phase reveal"><span>05</span><small>AY 10–12</small><h3>Pilot ve fiyatlandırma</h3><p>Gerçek cihaz filoları, ölçülebilir fayda ve ticari paket doğrulaması.</p></div>
+      </div>
+    </section>
+
+    <section class="vision section-shell reveal">
+      <div class="vision-orb"></div>
+      <p class="kicker">UZUN VADELİ VİZYON</p>
+      <h2>Yerel yapay zekâ için<br><span>uyumluluk ve karar katmanı.</span></h2>
+      <p>Model seçimiyle başlayan Lokum Core; zamanla her donanım, model dosyası, çalışma zamanı ve görev sonucunu birbirine bağlayan bir kanıt ağı oluşturmayı hedefliyor. Böylece ekipler yalnız “hangi model?” sorusunu değil, “bu öneri hangi ölçümlere dayanıyor ve başka bir cihazda tekrar üretilebilir mi?” sorusunu da yanıtlayabilecek.</p>
+      <div class="vision-chips"><span>Model seçimi</span><span>Donanım uygunluğu</span><span>Türkçe değerlendirme</span><span>Sürüm karşılaştırma</span><span>Kanıt kartı ve denetim izi</span></div>
+    </section>
+
+    <section class="cta section-shell reveal">
+      <div>
+        <p class="kicker">PİLOT VE İŞ BİRLİĞİ</p>
+        <h2>Yerel yapay zekâ kurulumunuzu<br>ölçülebilir hâle getirelim.</h2>
+      </div>
+      <div class="cta-actions">
+        <a class="primary-btn" href="mailto:eren_can@anadolu.edu.tr?subject=Lokum%20Core%20Pilot%20Görüşmesi">Görüşme başlat <span>↗</span></a>
+        <a class="secondary-btn" href="https://www.linkedin.com/company/lokum-core" target="_blank" rel="noreferrer">LinkedIn sayfası</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer section-shell">
+    <a class="brand" href="#top"><img src="assets/lokum-core-symbol.png" alt=""><span>LOKUM CORE</span></a>
+    <p>Donanım farkındalıklı yerel yapay zekâ model seçimi ve doğrulaması.</p>
+    <span>© 2026 Lokum Core</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
