@@ -1,0 +1,360 @@
+/* Site kabul testleri — "hiçbir hatalı fonksiyon kabul edilemez" kuralının ölçümü.
+ *
+ * Çalıştırma:
+ *   1) python -m http.server 8731 --bind 127.0.0.1   (proje kökünde)
+ *   2) node tests/site.test.js
+ *
+ * Tarayıcı: Chrome (puppeteer yoksa atlanır). Framework yok, node:test yeter.
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..');
+const BASE = process.env.LOKUM_BASE || 'http://127.0.0.1:8731';
+const LANGS = ['tr', 'en'];
+
+/* ---------- yardımcı: HTML içinden gerçek metin ---------- */
+function readIndex() {
+  return fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+}
+
+function htmlFiles() {
+  return fs.readdirSync(ROOT).filter(f => f.endsWith('.html'));
+}
+
+/* ---------- 1. i18n anahtar bütünlüğü (tarayıcısız) ---------- */
+test('i18n: tr ve en anahtar kümeleri birebir eşit', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const keys = Object.keys(dict).filter(k => !k.startsWith('_'));
+  assert.ok(keys.length > 50, 'sözlük çok küçük: ' + keys.length);
+
+  const bad = [];
+  for (const k of keys) {
+    const e = dict[k];
+    if (!Array.isArray(e) || e.length !== 2) bad.push(`${k}: dizi değil veya 2 eleman değil`);
+    else if (typeof e[0] !== 'string' || typeof e[1] !== 'string') bad.push(`${k}: eleman string değil`);
+    else if (!e[0].trim()) bad.push(`${k}: tr boş`);
+    else if (!e[1].trim()) bad.push(`${k}: en boş`);
+  }
+  assert.deepStrictEqual(bad, [], 'sözlük kusurları:\n' + bad.join('\n'));
+});
+
+test('i18n: index.html içindeki her data-i18n anahtarı sözlükte var', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const html = readIndex();
+  const used = new Set();
+  for (const m of html.matchAll(/data-i18n(?:-attr|-title)?="([^"]+)"/g)) {
+    // data-i18n-attr="placeholder:key" biçimi
+    const raw = m[1];
+    if (raw.includes(':')) raw.split(';').forEach(p => used.add(p.split(':')[1].trim()));
+    else used.add(raw);
+  }
+  const missing = [...used].filter(k => !dict[k]);
+  assert.deepStrictEqual(missing, [], 'HTML anahtarı sözlükte yok: ' + missing.join(', '));
+});
+
+test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const html = readIndex();
+  const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
+  const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
+  const all = html + panel + solver;
+  // Dinamik aileler: 'v.' + verdict ve 'tier.' + confidence biçiminde kurulur
+  const DYNAMIC = /^(v|tier)\./;
+  const unused = Object.keys(dict)
+    .filter(k => !k.startsWith('_'))
+    .filter(k => !DYNAMIC.test(k))
+    .filter(k => !all.includes(k));
+  assert.deepStrictEqual(unused, [], 'kullanılmayan anahtar: ' + unused.join(', '));
+});
+
+test('i18n: dinamik ailelerin tüm üyeleri sözlükte var', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const S = require(path.join(ROOT, 'js/solver.js'));
+  const need = [];
+  // verdict ailesi
+  ['recommended', 'conditional', 'unsuitable'].forEach(v => need.push('v.' + v));
+  // confidence ailesi — solver'ın ürettiği değerler
+  ['measured', 'partial', 'estimate', 'inferred', 'none'].forEach(c => need.push('tier.' + c));
+  // panel.js'te doğrudan kullanılan ek
+  need.push('tier.unknown');
+  const missing = need.filter(k => !dict[k]);
+  assert.deepStrictEqual(missing, [], 'dinamik anahtar eksik: ' + missing.join(', '));
+  assert.ok(S.GOAL_CTX, 'solver yüklenemedi');
+});
+
+/* ---------- 2. HTML yapısal sağlamlık ---------- */
+test('HTML: her iç bağlantı bir kimliğe işaret ediyor', () => {
+  const html = readIndex();
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const targets = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]).filter(Boolean);
+  const broken = [...new Set(targets)].filter(t => !ids.has(t));
+  assert.deepStrictEqual(broken, [], 'kırık çapa: ' + broken.join(', '));
+});
+
+test('HTML: tekil id — çift tanım yok', () => {
+  const html = readIndex();
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  const seen = new Set();
+  const dup = [];
+  for (const id of ids) {
+    if (seen.has(id)) dup.push(id);
+    seen.add(id);
+  }
+  assert.deepStrictEqual(dup, [], 'çift id: ' + dup.join(', '));
+});
+
+test('HTML: img etiketlerinde width/height var (CLS)', () => {
+  const html = readIndex();
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
+  const bad = imgs.filter(t => !/\bwidth=/.test(t) || !/\bheight=/.test(t));
+  assert.deepStrictEqual(bad, [], 'boyutsuz img: ' + bad.join(' | '));
+});
+
+test('HTML: og:image ve twitter:card tanımlı', () => {
+  const html = readIndex();
+  assert.match(html, /property="og:image"/);
+  assert.match(html, /name="twitter:card"/);
+  assert.match(html, /rel="canonical"/);
+  assert.match(html, /hreflang="en"/);
+});
+
+test('HTML: referans verilen tüm yerel varlıklar diskte var', () => {
+  const html = readIndex();
+  const refs = new Set();
+  for (const m of html.matchAll(/(?:src|href)="([^"#:?]+\.(?:css|js|png|webp|json|svg))(?:\?[^"]*)?"/g)) refs.add(m[1]);
+  const missing = [...refs].filter(r => !fs.existsSync(path.join(ROOT, r)));
+  assert.deepStrictEqual(missing, [], 'eksik dosya: ' + missing.join(', '));
+});
+
+test('varlık bütçesi: toplam transfer 1.5 MB altında', () => {
+  const html = readIndex();
+  const files = new Set();
+  for (const m of html.matchAll(/(?:src|href)="([^"#:?]+\.(?:css|js|png|webp|json))(?:\?[^"]*)?"/g)) files.add(m[1]);
+  ['i18n/strings.json', 'data/gpu_catalog.json', 'data/model_catalog.json',
+    'data/measured_runs.json'].forEach(f => files.add(f));
+
+  let total = fs.statSync(path.join(ROOT, 'index.html')).size;
+  const big = [];
+  for (const f of files) {
+    const p = path.join(ROOT, f);
+    if (!fs.existsSync(p)) continue;
+    const sz = fs.statSync(p).size;
+    total += sz;
+    if (sz > 300 * 1024) big.push(`${f}: ${(sz / 1024).toFixed(0)} KB`);
+  }
+  assert.deepStrictEqual(big, [], 'tek dosya 300 KB üstü: ' + big.join(', '));
+  assert.ok(total < 1.5 * 1024 * 1024, `toplam ${(total / 1024).toFixed(0)} KB > 1536 KB`);
+});
+
+/* ---------- 3. Türkçe sızıntısı (EN sözlükte Türkçe karakter) ---------- */
+/* Özel adlar istisna: İTÜ Çekirdek, TÜBİTAK, Türkçe — çevrilmez. */
+const PROPER = /İTÜ Çekirdek|TÜBİTAK|Türkçe|Türkiye|Big Bang|Mükemmeliyet Mührü|BİGG/g;
+
+test('i18n: EN sözlüğünde Türkçe karakter sızıntısı yok (özel adlar hariç)', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const trChars = /[çğıöşüÇĞİÖŞÜ]/;
+  const bad = Object.keys(dict)
+    .filter(k => !k.startsWith('_'))
+    .filter(k => trChars.test(dict[k][1].replace(PROPER, '')));
+  assert.deepStrictEqual(bad, [],
+    'EN metninde Türkçe karakter var:\n' + bad.map(k => `${k}: ${dict[k][1]}`).join('\n'));
+});
+
+/* ---------- 4. Çözücü: 84 kombinasyon (tarayıcısız, Node) ---------- */
+test('çözücü: 7 GPU × 4 amaç × 3 bağlam = 84 kombinasyon, NaN yok', () => {
+  const S = require(path.join(ROOT, 'js/solver.js'));
+  const gpu = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gpu_catalog.json'), 'utf8'));
+  const models = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/model_catalog.json'), 'utf8')).models;
+
+  const picks = ['rtx3060_12', 'rtx4060', 'rtx4070', 'rtx4090', 'rtx2080', 'gtx1660', 'cpu_only'];
+  const goals = Object.keys(S.GOAL_CTX);
+  const ctxs = [4096, 8192, 16384];
+
+  let checked = 0;
+  for (const id of picks) {
+    let dev;
+    if (id === 'cpu_only') {
+      dev = { id, vramGb: 0, bandwidthGbs: 51, unified: true, displayActive: false };
+    } else {
+      const e = gpu.entries.find(x => x.id === id);
+      assert.ok(e, 'GPU katalogda yok: ' + id);
+      dev = { id, vramGb: e.vram_gb, bandwidthGbs: e.bandwidth_gbs, unified: !!e.unified, displayActive: true };
+    }
+    for (const goal of goals) {
+      for (const ctx of ctxs) {
+        const res = S.solve(models, dev, { goal, ctx, priority: 'balanced' });
+        const all = [...res.fits, ...res.misses, ...res.noData];
+        assert.strictEqual(all.length, models.length, `${id}/${goal}/${ctx}: kayıp model`);
+        for (const e of all) {
+          if (e.budget) {
+            for (const k of ['usableMiB', 'weightsMiB', 'kvMiB', 'peakMiB', 'headroomMiB', 'headroomFrac']) {
+              assert.ok(Number.isFinite(e.budget[k]), `${id}/${goal}/${ctx}/${e.model.id}: ${k}`);
+            }
+            assert.ok(e.budget.kvMiB >= 0, 'negatif KV');
+          }
+          if (e.speed) assert.ok(e.speed.point > 0, 'hız ≤ 0');
+        }
+        checked++;
+      }
+    }
+  }
+  assert.strictEqual(checked, 84, `kombinasyon sayısı ${checked}`);
+});
+
+/* ---------- 5. Tarayıcı testleri (varsa) ---------- */
+function findChrome() {
+  const cands = [
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+  ];
+  return cands.find(p => fs.existsSync(p)) || null;
+}
+
+async function liveCheck() {
+  const chrome = findChrome();
+  if (!chrome) return { skipped: 'tarayıcı yok' };
+
+  let browser;
+  try {
+    // puppeteer varsa kullan, yoksa CDP'yi elle sür
+    const puppeteer = require('puppeteer-core');
+    browser = await puppeteer.launch({
+      executablePath: chrome, headless: 'new',
+      args: ['--no-sandbox', '--disable-dev-shm-usage']
+    });
+  } catch (e) {
+    // Snap/eksik bağımlılık vb. — tarayıcı testi atlanır, gerisi koşar.
+    return { skipped: 'tarayıcı başlatılamadı: ' + String(e.message).slice(0, 120) };
+  }
+
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+
+    const results = {};
+    for (const lang of LANGS) {
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+
+      // Headless'ta gerçek GPU yok; kartı elle seç ki panel yolu test edilsin.
+      await page.waitForSelector('#gpu-select option[value="rtx3060_12"]', { timeout: 15000 });
+      await page.select('#gpu-select', 'rtx3060_12');
+      await page.waitForSelector('#results .mcard', { timeout: 15000 });
+
+      results[lang] = await page.evaluate((lang) => {
+        const i18n = window.__lokumI18n;
+        const doc = document.documentElement;
+        const nodes = [...document.querySelectorAll('body *')]
+          .filter(el => !el.children.length && el.textContent.trim());
+        const trChar = /[çğıöşüÇĞİÖŞÜ]/;
+        // Sızıntı yalnız EN modunda ölçülür: TR modunda Türkçe beklenen davranıştır.
+        const leaks = lang !== 'en' ? [] : nodes
+          .filter(el => !el.closest('[data-i18n],[data-i18n-html],[data-i18n-attr],[data-i18n-title]'))
+          .filter(el => trChar.test(el.textContent))
+          .map(el => el.textContent.trim().slice(0, 60))
+          .filter(t => !/^(Eren Can|LOKUM CORE)$/.test(t));
+        return {
+          lang: i18n ? i18n.lang : null,
+          docLang: doc.lang,
+          missing: i18n ? i18n.missing : ['i18n yok'],
+          cards: document.querySelectorAll('#results .mcard').length,
+          proofRows: document.querySelectorAll('#proof-body tr').length,
+          deviceRows: document.querySelectorAll('#device-card .row').length,
+          gpuOptions: document.querySelectorAll('#gpu-select option').length,
+          leaks: [...new Set(leaks)].slice(0, 20),
+          // Her etiketli elemanın gerçekten çevrildiğini doğrula:
+          // data-i18n ve data-i18n-html ikisi de ayrı seçici gerektirir.
+          untranslated: [...document.querySelectorAll('[data-i18n],[data-i18n-html]')]
+            .map(el => {
+              const key = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-html');
+              return { key: key, text: el.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) };
+            })
+        };
+      }, lang);
+    }
+
+    // dil değiştirici
+    await page.goto(`${BASE}/index.html?lang=tr`, { waitUntil: 'networkidle0' });
+    await page.waitForSelector('#gpu-select option[value="rtx3060_12"]', { timeout: 15000 });
+    await page.select('#gpu-select', 'rtx3060_12');
+    await page.waitForSelector('#results .mcard', { timeout: 15000 });
+    await page.click('.lang-switch button[data-lang="en"]');
+    await page.waitForFunction(() => document.documentElement.lang === 'en', { timeout: 5000 });
+    const afterSwitch = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      navEngine: document.querySelector('a[href="#engine"]').textContent.trim()
+    }));
+
+    // hareket azaltma
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    const motion = await page.evaluate(() => {
+      const el = document.querySelector('.reveal') || document.body;
+      return getComputedStyle(el).animationDuration;
+    });
+
+    // Lighthouse benzeri temel ölçüm
+    const perf = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      return { domMs: Math.round(nav ? nav.domContentLoadedEventEnd : 0) };
+    });
+
+    return { errors, results, afterSwitch, motion, perf };
+  } finally {
+    if (browser) await browser.close();
+  }
+}
+
+test('tarayıcı: her iki dilde konsol hatası yok, i18n eksik yok, sızıntı yok', async () => {
+  const live = await liveCheck();
+  if (live.skipped) {
+    console.log('[atlandı] ' + live.skipped + ' — puppeteer-core kurulu değil veya tarayıcı yok');
+    return;
+  }
+  assert.deepStrictEqual(live.errors, [], 'tarayıcı hataları:\n' + live.errors.join('\n'));
+
+  for (const lang of LANGS) {
+    const r = live.results[lang];
+    assert.strictEqual(r.lang, lang, `${lang}: aktif dil yanlış`);
+    assert.strictEqual(r.docLang, lang, `${lang}: <html lang> yanlış`);
+    assert.deepStrictEqual(r.missing, [], `${lang}: eksik anahtar`);
+    assert.ok(r.cards > 0, `${lang}: sonuç kartı yok`);
+    assert.strictEqual(r.proofRows, 10, `${lang}: kanıt satırı ${r.proofRows}, 10 olmalı`);
+    assert.ok(r.gpuOptions > 20, `${lang}: GPU seçeneği az`);
+    assert.deepStrictEqual(r.leaks, [], `${lang}: dil sızıntısı\n` + r.leaks.join('\n'));
+
+    // EN modunda hiçbir etiketli eleman TR metnini göstermemeli.
+    // data-i18n-html ayrı seçici gerektirdiği için bu kontrol şart.
+    if (lang === 'en') {
+      const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+      const norm = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const stuck = [];
+      for (const u of r.untranslated) {
+        const entry = dict[u.key];
+        if (!entry) continue;
+        const tr = norm(entry[0]);
+        const en = norm(entry[1]);
+        if (u.text === tr && tr !== en) stuck.push(`${u.key}: "${u.text}"`);
+      }
+      assert.deepStrictEqual(stuck, [],
+        'EN modunda çevrilmemiş eleman:\n' + stuck.join('\n'));
+    }
+  }
+
+  assert.strictEqual(live.afterSwitch.lang, 'en', 'dil değiştirici çalışmıyor');
+  // Tarayıcı .001ms'yi 1e-06s olarak normalleştirir; eşik: 1ms altı
+  const dur = parseFloat(live.motion);
+  const nearZero = live.motion.includes('ms') ? dur < 1 : dur < 0.001;
+  assert.ok(nearZero, 'reduced-motion uygulanmıyor: ' + live.motion);
+  console.log('[canlı] DOM hazır:', live.perf.domMs, 'ms');
+});

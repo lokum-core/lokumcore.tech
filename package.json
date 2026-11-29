@@ -1,0 +1,21 @@
+{
+  "name": "lokum-core-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lokum Core — hardware-aware local AI model selection and verification console",
+  "scripts": {
+    "serve": "python -m http.server 8731 --bind 127.0.0.1",
+    "test": "node --test tests/solver.test.js tests/site.test.js",
+    "test:solver": "node --test tests/solver.test.js",
+    "test:site": "node --test tests/site.test.js",
+    "catalog": "python scripts/build_catalog.py",
+    "images": "python scripts/build_images.py",
+    "fixture": "python scripts/make_fixture.py"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

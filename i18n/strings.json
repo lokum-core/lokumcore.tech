@@ -1,0 +1,867 @@
+{
+  "_format": "[tr, en]",
+  "nav.engine": [
+    "Motor",
+    "Engine"
+  ],
+  "nav.proof": [
+    "Kanıt altyapısı",
+    "Evidence"
+  ],
+  "nav.console": [
+    "Panel",
+    "Console"
+  ],
+  "nav.roadmap": [
+    "Yol haritası",
+    "Roadmap"
+  ],
+  "nav.market": [
+    "İş modeli",
+    "Model"
+  ],
+  "hero.badge": [
+    "İTÜ Çekirdek BiGG 2027-1 programına kabul edildi",
+    "Accepted into the İTÜ Çekirdek BiGG 2027-1 programme"
+  ],
+  "hero.kicker": [
+    "YEREL YAPAY ZEKÂ İÇİN DONANIM FARKINDALIKLI KARAR MOTORU",
+    "A HARDWARE-AWARE DECISION ENGINE FOR LOCAL AI"
+  ],
+  "hero.text": [
+    "Lokum Core; GPU, CPU, bellek ve çalışma koşullarını analiz ederek uygun yerel yapay zekâ modeli, kuantizasyon, bağlam uzunluğu ve CPU/GPU yük paylaşımı seçeneklerini belirlemeyi hedefler. Her öneri, kullanıcının cihazında yapılan kısa ölçümler ve tekrar üretilebilir bir kanıt kaydıyla doğrulanır.",
+    "Lokum Core analyses GPU, CPU, memory and runtime conditions to determine suitable local models, quantisation, context length and CPU/GPU workload split. Every recommendation is backed by short measurements taken on the user's own device and a reproducible proof record."
+  ],
+  "hero.cta1": [
+    "Motoru keşfet <span>↓</span>",
+    "Explore the engine <span>↓</span>"
+  ],
+  "hero.cta2": [
+    "İş birliği görüşmesi <span>↗</span>",
+    "Talk to us <span>↗</span>"
+  ],
+  "hero.t1": [
+    "Kanıtlı",
+    "Evidenced"
+  ],
+  "hero.t1s": [
+    "Her önerinin ölçüm kaydı",
+    "Every recommendation carries a record"
+  ],
+  "hero.t2": [
+    "Açıklanabilir",
+    "Explainable"
+  ],
+  "hero.t2s": [
+    "Gerekçe, güven düzeyi ve risk",
+    "Reasoning, confidence and risk"
+  ],
+  "hero.t3": [
+    "Tekrar üretilebilir",
+    "Reproducible"
+  ],
+  "hero.t3s": [
+    "Model, çalışma zamanı ve profil kimliği",
+    "Model, runtime and profile identity"
+  ],
+  "strip.1": [
+    "DONANIM PROFİLLEME",
+    "HARDWARE PROFILING"
+  ],
+  "strip.2": [
+    "MODEL SEÇİMİ",
+    "MODEL SELECTION"
+  ],
+  "strip.3": [
+    "KUANTİZASYON",
+    "QUANTISATION"
+  ],
+  "strip.4": [
+    "CPU/GPU YÜK PAYLAŞIMI",
+    "CPU/GPU SPLIT"
+  ],
+  "strip.5": [
+    "YEREL DOĞRULAMA",
+    "LOCAL VERIFICATION"
+  ],
+  "strip.6": [
+    "TÜRKÇE BAŞARIM",
+    "TURKISH PERFORMANCE"
+  ],
+  "console.kicker": [
+    "Çalışan panel",
+    "Live console"
+  ],
+  "console.h2a": [
+    "Donanımını seç.",
+    "Select your hardware."
+  ],
+  "console.h2b": [
+    "Tahmin ile ölçümü ayırt et.",
+    "Tell estimates from measurements."
+  ],
+  "console.intro": [
+    "Aşağıdaki çözücü, doğrulanmış bellek denklemini kullanır. Katalogda ölçülmüş profil varsa gerçek sayı gösterilir; yoksa aralık ve güven düzeyi açıkça işaretlenir. Hiçbir tahmin ölçüm gibi sunulmaz.",
+    "The solver below uses the validated memory equation. Where the catalogue holds a measured profile, real numbers appear; otherwise the range and confidence level are labelled explicitly. No estimate is ever presented as a measurement."
+  ],
+  "c.device": [
+    "Cihaz",
+    "Device"
+  ],
+  "c.gpu": [
+    "GPU",
+    "GPU"
+  ],
+  "c.vram": [
+    "VRAM",
+    "VRAM"
+  ],
+  "c.arch": [
+    "Mimari",
+    "Architecture"
+  ],
+  "c.bandwidth": [
+    "Bant genişliği",
+    "Bandwidth"
+  ],
+  "c.sysmem": [
+    "Sistem",
+    "System"
+  ],
+  "c.gpuCustom": [
+    "Katalogda yok — adı yaz",
+    "Not in catalogue — type it"
+  ],
+  "c.detected": [
+    "Tarayıcıdan algılanan",
+    "Detected in browser"
+  ],
+  "c.detect": [
+    "Donanımı algıla",
+    "Detect hardware"
+  ],
+  "c.detectHint": [
+    "GPU adı tarayıcıdan okunabilir. VRAM okunamaz; ad üzerinden çıkarılır.",
+    "The GPU name can be read from the browser. VRAM cannot; it is inferred from the name."
+  ],
+  "c.vramVariant": [
+    "Bu kartın birden fazla VRAM sürümü var. Doğru olanı seç.",
+    "This card ships with more than one VRAM size. Pick the right one."
+  ],
+  "c.goal": [
+    "Amaç",
+    "Goal"
+  ],
+  "c.ctx": [
+    "Bağlam uzunluğu",
+    "Context length"
+  ],
+  "c.priority": [
+    "Öncelik",
+    "Priority"
+  ],
+  "goal.chat": [
+    "Sohbet",
+    "Chat"
+  ],
+  "goal.code": [
+    "Kodlama",
+    "Code"
+  ],
+  "goal.rag": [
+    "RAG",
+    "RAG"
+  ],
+  "goal.doc": [
+    "Belge analizi",
+    "Document analysis"
+  ],
+  "prio.speed": [
+    "Hız",
+    "Speed"
+  ],
+  "prio.balanced": [
+    "Dengeli",
+    "Balanced"
+  ],
+  "prio.quality": [
+    "Kalite",
+    "Quality"
+  ],
+  "r.fits": [
+    "Sığan modeller",
+    "Fits"
+  ],
+  "r.misses": [
+    "Sığmayanlar",
+    "Does not fit"
+  ],
+  "r.nodata": [
+    "Mimari verisi yok",
+    "No architecture data"
+  ],
+  "r.headroom": [
+    "marj",
+    "headroom"
+  ],
+  "r.kv": [
+    "KV",
+    "KV"
+  ],
+  "r.weights": [
+    "ağırlık",
+    "weights"
+  ],
+  "r.speed": [
+    "tahmini hız",
+    "est. speed"
+  ],
+  "r.tok": [
+    "t/s",
+    "t/s"
+  ],
+  "r.budget": [
+    "bütçe",
+    "budget"
+  ],
+  "r.measuredOn": [
+    "ölçüldü:",
+    "measured on:"
+  ],
+  "r.need": [
+    "eksik",
+    "short by"
+  ],
+  "r.empty": [
+    "Seçili kart için sonuç yok.",
+    "No result for the selected card."
+  ],
+  "r.noGpu": [
+    "Kart seçilmedi. Listeden seç ya da adını yaz.",
+    "No card selected. Pick one or type a name."
+  ],
+  "v.recommended": [
+    "Önerilir",
+    "Recommended"
+  ],
+  "v.conditional": [
+    "Koşullu",
+    "Conditional"
+  ],
+  "v.unsuitable": [
+    "Uygun değil",
+    "Unsuitable"
+  ],
+  "tier.measured": [
+    "Ölçülmüş",
+    "Measured"
+  ],
+  "tier.partial": [
+    "Kısmi",
+    "Partial"
+  ],
+  "tier.estimate": [
+    "Tahmin",
+    "Estimate"
+  ],
+  "tier.inferred": [
+    "Çıkarım",
+    "Inferred"
+  ],
+  "tier.none": [
+    "Veri yok",
+    "No data"
+  ],
+  "tier.unknown": [
+    "Bilinmiyor",
+    "Unknown"
+  ],
+  "m.band": [
+    "Tam denetim",
+    "Full audit"
+  ],
+  "m.bandText": [
+    "Bu sonuç çıkarımdır: GPU adından okunan VRAM ve roofline hız tahmini. Gerçek sayılar için taşınabilir ölçüm aracı cihazda 30–90 saniye koşar.",
+    "This result is inferred: VRAM read from the GPU name plus a roofline speed estimate. For real numbers the portable measurement tool runs on the device for 30–90 seconds."
+  ],
+  "m.method": [
+    "Yöntem ve kanıt",
+    "Method and evidence"
+  ],
+  "method.kicker": [
+    "YÖNTEM",
+    "METHOD"
+  ],
+  "method.h2a": [
+    "Formül ölçümle doğrulandı.",
+    "The formula is validated against measurement."
+  ],
+  "method.h2b": [
+    "Sapma sıfır.",
+    "Deviation is zero."
+  ],
+  "method.intro": [
+    "Bellek denklemi, iki GPU mimarisinde yapılmış 10 ölçülmüş koşunun tamamını birebir üretir. Aşağıdaki tablo ham ölçümlerden türetilmiştir; testler bu fikstüre karşı koşar.",
+    "The memory equation reproduces all ten measured runs across two GPU architectures exactly. The table below is derived from raw measurements; the test suite runs against this fixture."
+  ],
+  "method.th.run": [
+    "Koşu",
+    "Run"
+  ],
+  "method.th.model": [
+    "Model",
+    "Model"
+  ],
+  "method.th.kv": [
+    "KV tipi",
+    "KV type"
+  ],
+  "method.th.kvMem": [
+    "KV bellek",
+    "KV memory"
+  ],
+  "method.th.peak": [
+    "Tepe bellek",
+    "Peak memory"
+  ],
+  "method.th.speed": [
+    "Hız",
+    "Speed"
+  ],
+  "method.th.delta": [
+    "Sapma",
+    "Delta"
+  ],
+  "method.note": [
+    "Tablodaki her satır gerçek bir llama.cpp koşusudur. Sapma sütunu, çözücünün aynı girdiyle ürettiği tepe bellek ile ölçülen arasındaki farkı gösterir.",
+    "Every row is a real llama.cpp run. The delta column shows the difference between the solver's peak-memory output for the same input and what was measured."
+  ],
+  "footer.tag": [
+    "Donanım farkındalıklı yerel yapay zekâ model seçimi ve doğrulaması.",
+    "Hardware-aware local AI model selection and verification."
+  ],
+  "hero.h1": [
+    "Donanımı tanı.<br><span>Modeli seç.</span><br>Yerinde doğrula.",
+    "Know the hardware.<br><span>Pick the model.</span><br>Verify on device."
+  ],
+  "problem.kicker": [
+    "PROBLEM",
+    "PROBLEM"
+  ],
+  "problem.h2": [
+    "Bir modelin açılması,<br><span>doğru yatırım olduğu anlamına gelmez.</span>",
+    "A model that loads<br><span>is not automatically the right investment.</span>"
+  ],
+  "problem.p": [
+    "Yerel yapay zekâya geçmek isteyen ekipler bugün dosya boyutu, genel karşılaştırmalar ve deneme-yanılma arasında karar veriyor. Oysa gerçek sonuç; model, kuantizasyon, bağlam, çalışma zamanı ve donanımın birlikte değerlendirilmesine bağlı.",
+    "Teams moving to local AI decide today between file size, generic benchmarks and trial and error. The real outcome depends on model, quantisation, context, runtime and hardware being evaluated together."
+  ],
+  "problem.c1t": [
+    "Yanlış model seçimi",
+    "Wrong model choice"
+  ],
+  "problem.c1p": [
+    "Belleğe sığan model, hedef iş yükünde yeterli hız veya kalite sunmayabilir.",
+    "A model that fits in memory may not deliver enough speed or quality for the target workload."
+  ],
+  "problem.c2t": [
+    "Gereksiz donanım yatırımı",
+    "Unnecessary hardware spend"
+  ],
+  "problem.c2p": [
+    "Mevcut sistemin gerçek kapasitesi ölçülmeden pahalı yükseltmelere yönelinebilir.",
+    "Expensive upgrades get bought before the real capacity of the current system is measured."
+  ],
+  "problem.c3t": [
+    "Parçalı deneme süreci",
+    "Fragmented trial process"
+  ],
+  "problem.c3p": [
+    "Model, kuantizasyon ve yük paylaşımı kararları uzman zamanını tüketir.",
+    "Model, quantisation and workload-split decisions consume expert time."
+  ],
+  "problem.c4t": [
+    "Belirsiz çalışma sınırları",
+    "Unknown operating limits"
+  ],
+  "problem.c4p": [
+    "Bağlam, bellek yükü ve gecikme sınırları üretime geçildikten sonra ortaya çıkabilir.",
+    "Context, memory pressure and latency limits surface only after going to production."
+  ],
+  "engine.kicker": [
+    "HEDEFLENEN ÜRÜN AKIŞI",
+    "TARGET PRODUCT FLOW"
+  ],
+  "engine.h2": [
+    "Tarayıcıda başlar.<br>Yerel ölçümle kesinleşir.",
+    "Starts in the browser.<br>Settled by local measurement."
+  ],
+  "engine.p": [
+    "Lokum Core iki katmanlı bir deneyim olarak tasarlanıyor: hızlı web ön değerlendirmesi ve daha kesin sonuçlar için izinli, taşınabilir yerel ölçüm aracı.",
+    "Lokum Core is designed as a two-layer experience: a fast web pre-assessment and, for exact results, a portable local measurement tool that runs with consent."
+  ],
+  "engine.f1t": [
+    "Donanımı algıla",
+    "Detect hardware"
+  ],
+  "engine.f1s": [
+    "Kullanıcı girişi veya izinli sistem bilgisi",
+    "User input or consented system data"
+  ],
+  "engine.f2t": [
+    "Adayları sırala",
+    "Rank candidates"
+  ],
+  "engine.f2s": [
+    "Model • kuantizasyon • bağlam • lisans",
+    "Model • quantisation • context • licence"
+  ],
+  "engine.f3t": [
+    "Yerinde ölç",
+    "Measure on device"
+  ],
+  "engine.f3s": [
+    "Yükleme • tepe bellek • üretim hızı",
+    "Load • peak memory • throughput"
+  ],
+  "engine.f4t": [
+    "Profili üret",
+    "Produce the profile"
+  ],
+  "engine.f4s": [
+    "Öneri • risk • alternatif yapılandırma",
+    "Recommendation • risk • alternative config"
+  ],
+  "evidence.kicker": [
+    "ÜRÜN İLKESİ",
+    "PRODUCT PRINCIPLE"
+  ],
+  "evidence.h2": [
+    "Ölçülmeyen öneri,<br><span>doğrulanmış öneri değildir.</span>",
+    "An unmeasured recommendation<br><span>is not a verified one.</span>"
+  ],
+  "evidence.p": [
+    "Lokum Core'un ayrışması yalnızca model önermek değil; öneriyi cihaz, model dosyası ve çalışma zamanı kanıtlarıyla bağlamaktır. Sonuç, daha sonra yeniden üretilebilen bir <b>Çalıştırma Kanıt Kartı</b> olarak saklanır.",
+    "What sets Lokum Core apart is not just recommending a model, but binding that recommendation to device, model-file and runtime evidence. The result is stored as a <b>Run Proof Card</b> that can be reproduced later."
+  ],
+  "evidence.cardTitle": [
+    "ÇALIŞTIRMA KANIT KARTI",
+    "RUN PROOF CARD"
+  ],
+  "evidence.cardBadge": [
+    "DOĞRULANDI",
+    "VERIFIED"
+  ],
+  "evidence.dt1": [
+    "Donanım",
+    "Hardware"
+  ],
+  "evidence.dd1": [
+    "GPU / CPU / RAM profili",
+    "GPU / CPU / RAM profile"
+  ],
+  "evidence.dt2": [
+    "Model dosyası",
+    "Model file"
+  ],
+  "evidence.dd2": [
+    "Depo • GGUF • SHA-256",
+    "Repo • GGUF • SHA-256"
+  ],
+  "evidence.dt3": [
+    "Çalışma zamanı",
+    "Runtime"
+  ],
+  "evidence.dd3": [
+    "Sürüm • arka uç • sürücü",
+    "Version • backend • driver"
+  ],
+  "evidence.dt4": [
+    "Ölçülen sonuç",
+    "Measured result"
+  ],
+  "evidence.dd4": [
+    "Tepe bellek • hız • bağlam",
+    "Peak memory • speed • context"
+  ],
+  "evidence.dt5": [
+    "Karar",
+    "Verdict"
+  ],
+  "evidence.dd5": [
+    "Önerilir • Koşullu • Uygun değil",
+    "Recommended • Conditional • Unsuitable"
+  ],
+  "evidence.confLabel": [
+    "GÜVEN DÜZEYİ",
+    "CONFIDENCE"
+  ],
+  "evidence.confValue": [
+    "Ölçülmüş",
+    "Measured"
+  ],
+  "proof.kicker": [
+    "BUGÜNKÜ KANIT ALTYAPISI",
+    "THE EVIDENCE BASE TODAY"
+  ],
+  "proof.h2": [
+    "Sıfırdan başlamıyoruz.<br><span>Çalışan ölçüm laboratuvarını kanıt üreten ürüne dönüştürüyoruz.</span>",
+    "We are not starting from zero.<br><span>We are turning a working measurement lab into a product that produces proof.</span>"
+  ],
+  "proof.m1": [
+    "GPU mimarisi",
+    "GPU architectures"
+  ],
+  "proof.m1s": [
+    "Ampere ve Turing üzerinde gerçek ölçümler",
+    "Real measurements on Ampere and Turing"
+  ],
+  "proof.m2": [
+    "Yerel model sınıfı",
+    "Local model classes"
+  ],
+  "proof.m2s": [
+    "Farklı büyüklük ve bellek baskısı profilleri",
+    "Different sizes and memory-pressure profiles"
+  ],
+  "proof.m3": [
+    "Türkçe görev",
+    "Turkish tasks"
+  ],
+  "proof.m3s": [
+    "Kalibrasyon, geliştirme ve kör sınama ayrımı",
+    "Calibration, development and blind test split"
+  ],
+  "proof.m4": [
+    "Kör sınama görevi",
+    "Blind test tasks"
+  ],
+  "proof.m4s": [
+    "Geliştirme sırasında kullanılmayan ayrı bölüm",
+    "A separate split never used during development"
+  ],
+  "proof.s1": [
+    "LOW LEVEL",
+    "LOW LEVEL"
+  ],
+  "proof.s1b": [
+    "llama.cpp • GGML • GGUF • C++ • CUDA",
+    "llama.cpp • GGML • GGUF • C++ • CUDA"
+  ],
+  "proof.s2": [
+    "ÖLÇÜM",
+    "MEASUREMENT"
+  ],
+  "proof.s2b": [
+    "Bellek • hız • bağlam • CPU/GPU yük paylaşımı",
+    "Memory • speed • context • CPU/GPU split"
+  ],
+  "proof.s3": [
+    "KALİTE",
+    "QUALITY"
+  ],
+  "proof.s3b": [
+    "Türkçe görev karşılaştırması • hata sınıflandırması",
+    "Turkish task comparison • failure taxonomy"
+  ],
+  "proof.s4": [
+    "KANIT ZİNCİRİ",
+    "PROOF CHAIN"
+  ],
+  "proof.s4b": [
+    "Model kimliği • çalışma zamanı • ham ölçüm • tekrar üretilebilir profil",
+    "Model identity • runtime • raw measurement • reproducible profile"
+  ],
+  "state.nowKicker": [
+    "BUGÜN",
+    "TODAY"
+  ],
+  "state.nowTitle": [
+    "Çalışan teknik çekirdek",
+    "A working technical core"
+  ],
+  "state.now1": [
+    "Gerçek donanım ve model ölçümleri",
+    "Real hardware and model measurements"
+  ],
+  "state.now2": [
+    "Profil karşılaştırma ve Türkçe görev altyapısı",
+    "Profile comparison and Turkish task infrastructure"
+  ],
+  "state.now3": [
+    "Tek / çift GPU ve CPU yük paylaşımı deneyleri",
+    "Single / dual GPU and CPU split experiments"
+  ],
+  "state.now4": [
+    "Tekrar üretilebilir raporlama",
+    "Reproducible reporting"
+  ],
+  "state.nextKicker": [
+    "ÜRÜNLEŞTİRME HEDEFİ",
+    "PRODUCTISATION TARGET"
+  ],
+  "state.nextTitle": [
+    "Kurumsal karar motoru",
+    "Enterprise decision engine"
+  ],
+  "state.next1": [
+    "Tarayıcı tabanlı ön değerlendirme",
+    "Browser-based pre-assessment"
+  ],
+  "state.next2": [
+    "Taşınabilir yerel ölçüm aracı",
+    "Portable local measurement tool"
+  ],
+  "state.next3": [
+    "Canlı model ve donanım kataloğu",
+    "Living model and hardware catalogue"
+  ],
+  "state.next4": [
+    "SDK, kanıt kartı ve filo uyumluluk matrisi",
+    "SDK, proof card and fleet compatibility matrix"
+  ],
+  "market.kicker": [
+    "ÖLÇEKLENEBİLİR TİCARİ ÇEKİRDEK",
+    "SCALABLE COMMERCIAL CORE"
+  ],
+  "market.h2": [
+    "Danışmanlık değil,<br><span>ürünlere gömülebilen karar motoru.</span>",
+    "Not consulting,<br><span>a decision engine that embeds in products.</span>"
+  ],
+  "market.p": [
+    "Özel analiz ve teknik danışmanlık ek gelir olabilir. Yatırım yapılabilir ana yön ise farklı müşteri cihazlarında tekrar kullanılabilecek model-donanım seçim ve doğrulama motorudur.",
+    "Custom analysis and technical consulting can be additional revenue. The investable core is a model-hardware selection and verification engine reusable across many customer devices."
+  ],
+  "market.c1t": [
+    "Sistem entegratörleri",
+    "System integrators"
+  ],
+  "market.c1p": [
+    "Müşteri donanımını hızla boyutlandırmak ve kurulum risklerini azaltmak için.",
+    "To size customer hardware quickly and cut deployment risk."
+  ],
+  "market.c1s": [
+    "Uygunluk raporu • Kurulum profili • Teknik destek",
+    "Compatibility report • Install profile • Technical support"
+  ],
+  "market.c2t": [
+    "Yazılım firmaları",
+    "Software companies"
+  ],
+  "market.c2p": [
+    "Yerel yapay zekâ özelliğini farklı kullanıcı cihazlarına güvenle dağıtmak için.",
+    "To ship a local AI feature reliably across heterogeneous user devices."
+  ],
+  "market.c2s": [
+    "SDK • Otomatik profil seçimi • Sürüm takibi",
+    "SDK • Automatic profile selection • Version tracking"
+  ],
+  "market.c3t": [
+    "Donanım sağlayıcıları",
+    "Hardware vendors"
+  ],
+  "market.c3p": [
+    "Sistemlerini gerçek model ve kullanım senaryolarıyla eşleştirerek sunmak için.",
+    "To present their systems matched to real models and usage scenarios."
+  ],
+  "market.c3s": [
+    "Model matrisi • Performans kartı • White-label rapor",
+    "Model matrix • Performance card • White-label report"
+  ],
+  "roadmap.kicker": [
+    "12 AYLIK GELECEK PLANI",
+    "12-MONTH PLAN"
+  ],
+  "roadmap.h2": [
+    "Teknik çekirdekten<br><span>tekrar satılabilir ürüne.</span>",
+    "From technical core<br><span>to a repeatable product.</span>"
+  ],
+  "roadmap.p1t": [
+    "Müşteri doğrulama",
+    "Customer validation"
+  ],
+  "roadmap.p1p": [
+    "Entegratör görüşmeleri, gerçek kullanım senaryoları ve ödeme isteği.",
+    "Integrator interviews, real usage scenarios and willingness to pay."
+  ],
+  "roadmap.p2t": [
+    "Model ve donanım kataloğu",
+    "Model and hardware catalogue"
+  ],
+  "roadmap.p2p": [
+    "Gerçek model dosyaları, lisanslar, ölçüm profilleri ve hata kayıtları.",
+    "Real model files, licences, measurement profiles and failure records."
+  ],
+  "roadmap.p3t": [
+    "Yerel ölçüm aracı",
+    "Local measurement tool"
+  ],
+  "roadmap.p3p": [
+    "Donanım keşfi, kısa hız/bellek testleri ve güvenli geri dönüş profilleri.",
+    "Hardware discovery, short speed/memory tests and safe fallback profiles."
+  ],
+  "roadmap.p4t": [
+    "Kurumsal SDK",
+    "Enterprise SDK"
+  ],
+  "roadmap.p4p": [
+    "Yazılım ürünlerine gömülebilen model seçim ve yapılandırma motoru.",
+    "A model-selection and configuration engine embeddable in software products."
+  ],
+  "roadmap.p5t": [
+    "Pilot ve fiyatlandırma",
+    "Pilot and pricing"
+  ],
+  "roadmap.p5p": [
+    "Gerçek cihaz filoları, ölçülebilir fayda ve ticari paket doğrulaması.",
+    "Real device fleets, measurable benefit and commercial package validation."
+  ],
+  "vision.kicker": [
+    "UZUN VADELİ VİZYON",
+    "LONG-TERM VISION"
+  ],
+  "vision.h2": [
+    "Yerel yapay zekâ için<br><span>uyumluluk ve karar katmanı.</span>",
+    "A compatibility and decision layer<br><span>for local AI.</span>"
+  ],
+  "vision.p": [
+    "Model seçimiyle başlayan Lokum Core; zamanla her donanım, model dosyası, çalışma zamanı ve görev sonucunu birbirine bağlayan bir kanıt ağı oluşturmayı hedefliyor. Böylece ekipler yalnız “hangi model?” sorusunu değil, “bu öneri hangi ölçümlere dayanıyor ve başka bir cihazda tekrar üretilebilir mi?” sorusunu da yanıtlayabilecek.",
+    "Starting with model selection, Lokum Core aims to grow into a proof network linking every piece of hardware, model file, runtime and task result. Teams will then answer not only “which model?” but also “what measurements back this recommendation, and can it be reproduced on another device?”"
+  ],
+  "vision.chip1": [
+    "Model seçimi",
+    "Model selection"
+  ],
+  "vision.chip2": [
+    "Donanım uygunluğu",
+    "Hardware fit"
+  ],
+  "vision.chip3": [
+    "Türkçe değerlendirme",
+    "Turkish evaluation"
+  ],
+  "vision.chip4": [
+    "Sürüm karşılaştırma",
+    "Version comparison"
+  ],
+  "vision.chip5": [
+    "Kanıt kartı ve denetim izi",
+    "Proof card and audit trail"
+  ],
+  "cta.kicker": [
+    "PİLOT VE İŞ BİRLİĞİ",
+    "PILOT AND PARTNERSHIP"
+  ],
+  "cta.h2": [
+    "Yerel yapay zekâ kurulumunuzu<br>ölçülebilir hâle getirelim.",
+    "Let us make your local AI deployment measurable."
+  ],
+  "cta.b1": [
+    "Görüşme başlat <span>↗</span>",
+    "Start a conversation <span>↗</span>"
+  ],
+  "cta.b2": [
+    "LinkedIn sayfası",
+    "LinkedIn page"
+  ],
+  "footer.copy": [
+    "© 2026 Lokum Core",
+    "© 2026 Lokum Core"
+  ],
+  "hero.fc1a": [
+    "GPU PROFİLİ",
+    "GPU PROFILE"
+  ],
+  "hero.fc1b": [
+    "12 GB VRAM",
+    "12 GB VRAM"
+  ],
+  "hero.fc1c": [
+    "CUDA • WDDM",
+    "CUDA • WDDM"
+  ],
+  "hero.fc2a": [
+    "MODEL ADAYI",
+    "MODEL CANDIDATE"
+  ],
+  "hero.fc2b": [
+    "GGUF • Q4/Q5",
+    "GGUF • Q4/Q5"
+  ],
+  "hero.fc2c": [
+    "Bağlam / hız dengesi",
+    "Context / speed balance"
+  ],
+  "hero.fc3a": [
+    "YEREL DOĞRULAMA",
+    "LOCAL VERIFICATION"
+  ],
+  "hero.fc3b": [
+    "ÖLÇ → KANITLA",
+    "MEASURE → PROVE"
+  ],
+  "hero.fc3c": [
+    "Bellek • hız • bağlam • kararlılık",
+    "Memory • speed • context • stability"
+  ],
+  "p.selectGpu": [
+    "— Kart seç —",
+    "— Select a card —"
+  ],
+  "p.cpuOnly": [
+    "Yalnız CPU (GPU yok)",
+    "CPU only (no GPU)"
+  ],
+  "p.unified": [
+    "birleşik",
+    "unified"
+  ],
+  "p.cores": [
+    "çekirdek",
+    "cores"
+  ],
+  "p.ramApprox": [
+    "RAM ≈",
+    "RAM ≈"
+  ],
+  "p.groupServer": [
+    "Sunucu / iş istasyonu",
+    "Server / workstation"
+  ],
+  "p.catalogFail": [
+    "Katalog yüklenemedi.",
+    "Catalogue failed to load."
+  ],
+  "p.catalogFailHint": [
+    "Sayfa yerel dosyadan açıldıysa tarayıcı fetch i engeller. Yerel sunucuyla aç:",
+    "If the page was opened from a local file the browser blocks fetch. Open it through a local server:"
+  ],
+  "p.unknownGpu": [
+    "Bu kart katalogda yok. Nötr varsayım (8 GB, 400 GB/s) kullanıldı; kesin sonuç için cihazda ölçüm gerekir.",
+    "This card is not in the catalogue. A neutral assumption (8 GB, 400 GB/s) was used; an on-device measurement is needed for an exact result."
+  ],
+  "p.fixtureFail": [
+    "Ölçüm fikstürü yüklenemedi (yerel sunucu gerekir).",
+    "Measurement fixture failed to load (a local server is required)."
+  ],
+  "risk.symmetricQ4": [
+    "1.5B sınıfında simetrik q4_0 KV doğruluğu %53.3 oranından %14.2 ye düşürdü (120 kör görev). q8_0 anahtar zorunlu.",
+    "On 1.5B-class models symmetric q4_0 KV dropped accuracy from 53.3% to 14.2% (120 blind tasks). q8_0 keys are mandatory."
+  ],
+  "risk.kvExplosion": [
+    "KV önbelleği {kvGiB} GiB. Uzun bağlamda ağırlıktan büyük olabilir; ctx düşür ya da KV tipini indir.",
+    "KV cache is {kvGiB} GiB. At long context it can outweigh the weights; lower ctx or reduce the KV type."
+  ],
+  "risk.displayReserve": [
+    "Kart ekranı sürüyor: ~{reserveMiB} MiB işletim sistemi için düşüldü (RTX 3060 ta ölçüldü).",
+    "Card is driving a display: ~{reserveMiB} MiB subtracted for the operating system (measured on RTX 3060)."
+  ],
+  "risk.noArch": [
+    "Katman/KV boyutu bilinmiyor; KV tahmini yapılamıyor. Ölçüm gerekir.",
+    "Layer/KV size unknown; KV cannot be estimated. A measurement is required."
+  ],
+  "risk.derivedParams": [
+    "Parametre sayısı dosya boyutundan türetildi, model kartından alınmadı.",
+    "Parameter count was derived from file size, not read from the model card."
+  ]
+}

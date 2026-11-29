@@ -1,0 +1,302 @@
+[
+  {
+    "run_id": "M1_1.5B_P_STRICT",
+    "model_id": "M1_1.5B",
+    "device_id": "RTX_3060",
+    "model": {
+      "file_gib": 1.0405859375,
+      "layers": 28,
+      "kv_dim": 256,
+      "params_b": 1.54
+    },
+    "device": {
+      "vramGb": 12,
+      "bandwidthGbs": 360,
+      "unified": false,
+      "displayActive": true
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q8_0"
+    },
+    "measured": {
+      "weights_mib": 1065.56,
+      "kv_mib": 14.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 1814.0,
+      "peak_mib": 3085.56,
+      "gen_ts": 125.5
+    }
+  },
+  {
+    "run_id": "M1_1.5B_P_BALANCED",
+    "model_id": "M1_1.5B",
+    "device_id": "RTX_3060",
+    "model": {
+      "file_gib": 1.0405859375,
+      "layers": 28,
+      "kv_dim": 256,
+      "params_b": 1.54
+    },
+    "device": {
+      "vramGb": 12,
+      "bandwidthGbs": 360,
+      "unified": false,
+      "displayActive": true
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q4_0"
+    },
+    "measured": {
+      "weights_mib": 1065.56,
+      "kv_mib": 10.5,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 1810.0,
+      "peak_mib": 3078.06,
+      "gen_ts": 121.1
+    }
+  },
+  {
+    "run_id": "M1_1.5B_B1_UPSTREAM_FIT",
+    "model_id": "M1_1.5B",
+    "device_id": "RTX_3060",
+    "model": {
+      "file_gib": 1.0405859375,
+      "layers": 28,
+      "kv_dim": 256,
+      "params_b": 1.54
+    },
+    "device": {
+      "vramGb": 12,
+      "bandwidthGbs": 360,
+      "unified": false,
+      "displayActive": true
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "f16",
+      "kvV": "f16"
+    },
+    "measured": {
+      "weights_mib": 1065.56,
+      "kv_mib": 28.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 1810.0,
+      "peak_mib": 3095.56,
+      "gen_ts": 153.4
+    }
+  },
+  {
+    "run_id": "M1_1.5B_B4_FIXED_Q4",
+    "model_id": "M1_1.5B",
+    "device_id": "RTX_3060",
+    "model": {
+      "file_gib": 1.0405859375,
+      "layers": 28,
+      "kv_dim": 256,
+      "params_b": 1.54
+    },
+    "device": {
+      "vramGb": 12,
+      "bandwidthGbs": 360,
+      "unified": false,
+      "displayActive": true
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q4_0",
+      "kvV": "q4_0"
+    },
+    "measured": {
+      "weights_mib": 1065.56,
+      "kv_mib": 7.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 1811.0,
+      "peak_mib": 3075.56,
+      "gen_ts": 124.2
+    }
+  },
+  {
+    "run_id": "M1_1.5B_B5_MANUAL_EXPERT",
+    "model_id": "M1_1.5B",
+    "device_id": "RTX_3060",
+    "model": {
+      "file_gib": 1.0405859375,
+      "layers": 28,
+      "kv_dim": 256,
+      "params_b": 1.54
+    },
+    "device": {
+      "vramGb": 12,
+      "bandwidthGbs": 360,
+      "unified": false,
+      "displayActive": true
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q8_0"
+    },
+    "measured": {
+      "weights_mib": 1065.56,
+      "kv_mib": 14.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 1811.0,
+      "peak_mib": 3082.56,
+      "gen_ts": 126.2
+    }
+  },
+  {
+    "run_id": "M2_4B_P_STRICT",
+    "model_id": "M2_4B",
+    "device_id": "RTX_2080",
+    "model": {
+      "file_gib": 2.5227734375,
+      "layers": 36,
+      "kv_dim": 1024,
+      "params_b": 4.2
+    },
+    "device": {
+      "vramGb": 8,
+      "bandwidthGbs": 448,
+      "unified": false,
+      "displayActive": false
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q8_0"
+    },
+    "measured": {
+      "weights_mib": 2583.32,
+      "kv_mib": 72.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 11.0,
+      "peak_mib": 2858.32,
+      "gen_ts": 67.2
+    }
+  },
+  {
+    "run_id": "M2_4B_P_BALANCED",
+    "model_id": "M2_4B",
+    "device_id": "RTX_2080",
+    "model": {
+      "file_gib": 2.5227734375,
+      "layers": 36,
+      "kv_dim": 1024,
+      "params_b": 4.2
+    },
+    "device": {
+      "vramGb": 8,
+      "bandwidthGbs": 448,
+      "unified": false,
+      "displayActive": false
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q4_0"
+    },
+    "measured": {
+      "weights_mib": 2583.32,
+      "kv_mib": 54.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 11.0,
+      "peak_mib": 2840.32,
+      "gen_ts": 67.5
+    }
+  },
+  {
+    "run_id": "M2_4B_B1_UPSTREAM_FIT",
+    "model_id": "M2_4B",
+    "device_id": "RTX_2080",
+    "model": {
+      "file_gib": 2.5227734375,
+      "layers": 36,
+      "kv_dim": 1024,
+      "params_b": 4.2
+    },
+    "device": {
+      "vramGb": 8,
+      "bandwidthGbs": 448,
+      "unified": false,
+      "displayActive": false
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "f16",
+      "kvV": "f16"
+    },
+    "measured": {
+      "weights_mib": 2583.32,
+      "kv_mib": 144.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 11.0,
+      "peak_mib": 2930.32,
+      "gen_ts": 70.7
+    }
+  },
+  {
+    "run_id": "M2_4B_B4_FIXED_Q4",
+    "model_id": "M2_4B",
+    "device_id": "RTX_2080",
+    "model": {
+      "file_gib": 2.5227734375,
+      "layers": 36,
+      "kv_dim": 1024,
+      "params_b": 4.2
+    },
+    "device": {
+      "vramGb": 8,
+      "bandwidthGbs": 448,
+      "unified": false,
+      "displayActive": false
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q4_0",
+      "kvV": "q4_0"
+    },
+    "measured": {
+      "weights_mib": 2583.32,
+      "kv_mib": 36.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 11.0,
+      "peak_mib": 2822.32,
+      "gen_ts": 68.5
+    }
+  },
+  {
+    "run_id": "M2_4B_B5_MANUAL_EXPERT",
+    "model_id": "M2_4B",
+    "device_id": "RTX_2080",
+    "model": {
+      "file_gib": 2.5227734375,
+      "layers": 36,
+      "kv_dim": 1024,
+      "params_b": 4.2
+    },
+    "device": {
+      "vramGb": 8,
+      "bandwidthGbs": 448,
+      "unified": false,
+      "displayActive": false
+    },
+    "cfg": {
+      "ctx": 1024,
+      "kvK": "q8_0",
+      "kvV": "q8_0"
+    },
+    "measured": {
+      "weights_mib": 2583.32,
+      "kv_mib": 72.0,
+      "scratch_mib": 192.0,
+      "os_reserve_mib": 11.0,
+      "peak_mib": 2858.32,
+      "gen_ts": 67.8
+    }
+  }
+]
