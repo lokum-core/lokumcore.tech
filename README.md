@@ -27,18 +27,27 @@ Repo: `lokum-core/lokumcore.tech`, dal `main`, klasör `/ (root)`. Dosyalar **re
 YÜKLE                        YÜKLEME
 index.html                   node_modules/        (38 MB, 3494 dosya — .gitignore'da)
 panel.css  styles.css        assets/source/       (930 KB master, sayfada kullanılmıyor)
-app.js
+app.js                       assets/lokum-core-symbol.png  (952 KB eski, kullanılmıyor)
 js/ data/ i18n/ assets/
 tests/ scripts/ .github/
 package.json  package-lock.json
-README.md  .gitignore
+README.md  .gitignore  LICENSE
 ```
 
-`tests/` ve `scripts/` yayında kalabilir (hepsi zaten herkese açık); tek şart
-`data/measured_runs.json` silinmemesi — `#method` tablosu onu okur.
+`tests/` ve `scripts/` yayında kalabilir; tek şart `data/measured_runs.json`
+silinmemesi — `#method` tablosu onu okur.
 
-Eski `assets/lokum-core-symbol.png` (952 KB) repoda duruyorsa silinebilir; yeni sayfa
-`symbol-256.webp` / `symbol-512.webp` / `og-card.png` kullanıyor.
+## Gizlilik ve marka sınırı
+
+Laboratuvarın held-out testinde kullandığı yerel model derlemeleri katalogda
+**sınıf adıyla** yer alır (`Qwen 4B class (lab)` gibi), ticari marka adıyla değil.
+Dosya adları da nötrdür (`lab-*.gguf`); `sha256` ölçülen tam artefaktı işaretler.
+Bu kural testle korunur: `tests/site.test.js` yayınlanan dosyalarda yasaklı
+marka sözcüklerini arar.
+
+Bu repoda açık kaynak lisansı yoktur; ticari kullanım için yazılı izin gerekir.
+Ayrıntı: `LICENSE`.
+
 
 
 ## Çalıştırma

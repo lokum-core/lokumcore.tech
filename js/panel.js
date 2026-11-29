@@ -41,6 +41,22 @@
 
     buildGpuOptions();
     wireControls();
+
+    // Dil değişince panel yeniden çizilmeli: kart metinleri JS'ten üretiliyor,
+    // data-i18n güncellemesi onlara dokunmaz. Aksi halde EN'e geçince
+    // notlar/rozetler önceki dilde kalır.
+    if (window.LokumI18n && typeof window.LokumI18n.onChange === 'function') {
+      window.LokumI18n.onChange(function () {
+        if (!state.models) return;
+        // GPU listesi de çevrilmeli (optgroup etiketleri + yer tutucu seçenek),
+        // ama seçili kart kaybolmasın.
+        const keep = els.gpuSelect ? els.gpuSelect.value : '';
+        buildGpuOptions();
+        if (els.gpuSelect && keep) els.gpuSelect.value = keep;
+        render();
+      });
+    }
+
     await detectHardware();
     render();
     window.LokumPanel = { state, render, setGpu, setGoal, setCtx, setPriority };
@@ -187,14 +203,25 @@
     }
   }
 
+  /* CPU-only: VRAM yok, bütçe sistem belleğinden gelir.
+   * navigator.deviceMemory Chrome'da 8'de tavanlı ve üsteldi yuvarlanmış,
+   * bu yüzden gerçek RAM yerine AÇIK BİR VARSAYIM kullanılır ve öyle etiketlenir. */
+  const CPU_RAM_ASSUMED_GB = 16;
+
   /* ---------- seçim ---------- */
   function setGpuById(id) {
     if (id === 'cpu_only') {
       const cpu = state.gpuCatalog.cpu_only;
       state.device = {
-        id: 'cpu_only', vramGb: 0, bandwidthGbs: cpu.bandwidth_gbs.ddr4,
-        vramVariants: [null], unified: true, displayActive: false, backend: 'ggml-cpu',
-        label: T('p.cpuOnly'), cpuOnly: true
+        id: 'cpu_only',
+        vramGb: CPU_RAM_ASSUMED_GB,
+        ramAssumed: true,
+        bandwidthGbs: cpu.bandwidth_gbs.ddr4,
+        unified: true,
+        displayActive: false,
+        backend: 'ggml-cpu',
+        label: T('p.cpuOnly'),
+        cpuOnly: true
       };
       state.gpuLabel = T('p.cpuOnly');
       hideVariant();
@@ -355,9 +382,11 @@
       return;
     }
     const rows = [];
-    rows.push(row('c.gpu', esc(d.label || state.gpuLabel), d.unrecognized ? 'tier--none' : 'tier--inferred', T(d.unrecognized ? 'tier.none' : 'tier.inferred')));
+    // CPU-only etiketi seçim anında sabitlenmesin; dil değişince güncellensin.
+    const devLabel = d.cpuOnly ? T('p.cpuOnly') : (d.label || state.gpuLabel);
+    rows.push(row('c.gpu', esc(devLabel), d.unrecognized ? 'tier--none' : 'tier--inferred', T(d.unrecognized ? 'tier.none' : 'tier.inferred')));
     if (d.cpuOnly) {
-      rows.push(row('c.vram', '—', 'tier--unknown', T('tier.unknown')));
+      rows.push(row('c.vram', d.vramGb + ' GB <span class="note">' + T('p.ramAssumed') + '</span>', 'tier--estimate', T('tier.estimate')));
     } else {
       rows.push(row('c.vram', (d.vramGb || 0) + ' GB' + (d.unified ? ' · ' + T('p.unified') : ''), 'tier--inferred', T('tier.inferred')));
     }
@@ -382,7 +411,8 @@
   function renderResults() {
     if (!els.results) return;
     const d = state.device;
-    if (!d || !d.vramGb) {
+    // CPU-only modunda vramGb = varsayılan RAM; bu yüzden yalnız d yokluğuna bak.
+    if (!d || !(d.vramGb > 0)) {
       els.results.innerHTML = '<div class="empty">' + T('r.noGpu') + '</div>';
       return;
     }
@@ -447,9 +477,16 @@
       return '<li data-sev="' + r.severity + '"><span class="rtag" data-measured="' + !!r.measured + '">' + r.severity + '</span><span>' + txt + '</span></li>';
     }).join('');
 
-    const measuredOn = (m.measured_on && m.measured_on.length)
-      ? '<span class="note">' + T('r.measuredOn') + ' ' + m.measured_on.join(', ') + '</span>'
+    // Ölçüm notu: bu cihazda mı, başka cihazda mı — ayrımı açık yaz.
+    let measuredOn = (m.measured_on && m.measured_on.length)
+      ? '<span class="note">' +
+        T(e.confidence === 'measured' ? 'r.measuredOn' : 'r.measuredOnOther') + ' ' +
+        esc(m.measured_on.join(', ')) + '</span>'
       : '';
+    // Katalog notu (ör. lab derlemesi açıklaması) — kullanıcı neye baktığını bilsin.
+    if (m.noteKey) {
+      measuredOn += '<span class="note">' + esc(T(m.noteKey)) + '</span>';
+    }
 
     const speedTag = e.speed ? ' <span class="tier tier--estimate">' + T('tier.estimate') + '</span>' : '';
 

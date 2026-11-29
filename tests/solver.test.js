@@ -160,6 +160,37 @@ test('kalite önceliği KV\'yi q8_0/q8_0 seçer', () => {
   assert.strictEqual(e.budget.kvV, 'q8_0');
 });
 
+test('güven düzeyi cihaza göre: aynı kartta measured, başka kartta partial', () => {
+  const m = models.find(x => x.id === 'M1_Qwen2.5_1.5B');
+  assert.deepStrictEqual(m.measured_device_ids, ['rtx3060_12'], 'katalog etiketi eksik');
+
+  const same = S.evaluate(m, { id: 'rtx3060_12', vramGb: 12, bandwidthGbs: 360 }, { ctx: 4096 });
+  assert.strictEqual(same.confidence, 'measured', 'kendi kartında measured olmalı');
+
+  const other = S.evaluate(m, { id: 'rtx4090', vramGb: 24, bandwidthGbs: 1008 }, { ctx: 4096 });
+  assert.strictEqual(other.confidence, 'partial', 'başka kartta measured DENMEMELİ');
+});
+
+test('hiçbir model ölçülmemiş cihazda measured rozeti vermez', () => {
+  const dev = { id: 'rtx5090', vramGb: 32, bandwidthGbs: 1792 };
+  const res = S.solve(models, dev, { ctx: 4096 });
+  const all = [...res.fits, ...res.misses, ...res.noData];
+  const measured = all.filter(e => e.confidence === 'measured');
+  assert.deepStrictEqual(measured.map(e => e.model.id), [],
+    'bu cihazda hiç ölçüm yok — measured rozeti yanıltıcı');
+});
+
+test('CPU-only cihaz (vramGb = RAM varsayımı) sonuç üretir, çökmez', () => {
+  const cpu = { id: 'cpu_only', vramGb: 16, bandwidthGbs: 51, unified: true, cpuOnly: true };
+  const res = S.solve(models, cpu, { ctx: 4096, priority: 'balanced' });
+  const all = [...res.fits, ...res.misses, ...res.noData];
+  assert.strictEqual(all.length, models.length, 'her model için sonuç dönmeli');
+  assert.ok(res.fits.length > 0, 'CPU-only modunda en az bir model sığmalı');
+  for (const e of all) {
+    if (e.budget) assert.ok(Number.isFinite(e.budget.peakMiB), `${e.model.id}: NaN`);
+  }
+});
+
 test('bellek baskısı artınca karar kötüleşir', () => {
   const m = models.find(x => x.id === 'Qwen2.5-3B-Instruct-GGUF::Q4_K_M');
   const dev = { vramGb: 6, bandwidthGbs: 288 };

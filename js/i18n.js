@@ -37,12 +37,15 @@
   }
 
   function detect() {
-    const stored = fromStore();
-    if (stored) return normalize(stored);
+    // Öncelik sırası: URL parametresi > kayıtlı tercih > tarayıcı dili.
+    // URL en açık niyettir: paylaşılan bir ?lang=tr bağlantısı, kullanıcının
+    // önceki tercihini ezmeli. Aksi halde linki alan kişi yanlış dilde açıyordu.
     const url = fromUrl();
     if (url) return normalize(url);
+    const stored = fromStore();
+    if (stored) return normalize(stored);
+    // Tarayıcı diline göre varsayılan: TR tarayıcı → tr, diğerleri → en.
     const nav = (navigator.language || '').slice(0, 2);
-    // Türkçe tarayıcı → tr, diğer her şey → en (uluslararası varsayılan)
     return nav === 'tr' ? 'tr' : 'en';
   }
 
@@ -59,6 +62,11 @@
 
   function apply() {
     document.documentElement.lang = lang;
+
+    // Sekme başlığı ve meta açıklama da dile uyar; aksi halde EN içerik TR başlıkla görünür.
+    if (dict['meta.title']) document.title = t('meta.title');
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && dict['meta.description']) desc.setAttribute('content', t('meta.description'));
 
     // data-i18n → textContent, data-i18n-html → innerHTML (biçimlendirme korunur).
     // DİKKAT: [data-i18n] seçicisi [data-i18n-html]'i yakalamaz — ikisi ayrı sorgulanır.

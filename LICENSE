@@ -1,0 +1,35 @@
+Lokum Core — Tüm Hakları Saklıdır / All Rights Reserved
+Copyright (c) 2026 Eren Can, Lokum Core
+
+Bu depo ve içeriği (site metni, tasarım, çözücü, kataloglar ve ölçüm kayıtları)
+telif hakkı ile korunmaktadır. Açık kaynak lisansı verilmemiştir.
+
+İzin verilenler
+---------------
+- Siteyi ve paneli tarayıcıda incelemek, kullanmak.
+- Yöntem ve sonuçları kaynak göstererek alıntılamak.
+- Depoyu ve dosyaları, değiştirmeden, teknik inceleme amacıyla çoğaltmak.
+
+İzin verilmeyenler
+------------------
+- Kodu veya katalogları kendi ürününüze, hizmetinize ya da ticari teklifinize
+  gömmeden önce yazılı izin almadan kullanmak.
+- Ölçüm kayıtlarını (`data/measured_runs.json`) kendi performans iddialarınızın
+  kanıtı olarak yeniden yayımlamak.
+- Marka adı ve amblemi (Lokum Core) izinsiz kullanmak.
+
+Üçüncü taraf verileri
+---------------------
+`data/model_catalog.json` içindeki GGUF boyutları ve SHA-256 değerleri
+Hugging Face üzerindeki ilgili depolardan alınmıştır ve o depolaring
+kendi lisanslarına tabidir (`license` alanı). GPU teknik özellikleri üretici
+belgelerinden derlenmiştir. Bu veriler bu lisans kapsamında yeniden
+lisanslanmaz.
+
+Ticari kullanım, pilot, SDK lisansı veya iş birliği için iletişim:
+https://www.linkedin.com/company/lokum-core
+
+---
+
+No open-source licence is granted. All rights reserved. Contact the owner for
+commercial use, pilot programmes or SDK licensing.

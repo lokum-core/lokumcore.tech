@@ -863,5 +863,25 @@
   "risk.derivedParams": [
     "Parametre sayısı dosya boyutundan türetildi, model kartından alınmadı.",
     "Parameter count was derived from file size, not read from the model card."
+  ],
+  "p.ramAssumed": [
+    "varsayım: 16 GB sistem belleği",
+    "assumed: 16 GB system memory"
+  ],
+  "r.measuredOnOther": [
+    "başka cihazda ölçüldü:",
+    "measured on another device:"
+  ],
+  "meta.title": [
+    "Lokum Core | Donanımı Tanı. Modeli Seç. Yerinde Doğrula.",
+    "Lokum Core | Know the Hardware. Pick the Model. Verify on Device."
+  ],
+  "meta.description": [
+    "Lokum Core, mevcut donanımı analiz ederek uygun yerel yapay zekâ modellerini ve çalıştırma yapılandırmalarını belirlemeyi ve yerel testlerle doğrulamayı hedefleyen donanım farkındalıklı model seçim motorudur.",
+    "Lokum Core is a hardware-aware model selection engine that analyses a machine and determines which local AI models and runtime configurations fit, then verifies them with on-device measurements."
+  ],
+  "note.labProfile": [
+    "Laboratuvar ölçüm kaydı: model dosyası yerel derleme, kamuya açık indirme değil.",
+    "Lab measurement record: the model file is a local build, not a public download."
   ]
 }

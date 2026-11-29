@@ -208,7 +208,7 @@
 
     return {
       model,
-      confidence: model.tier === 'measured' ? 'measured' : (model.tier === 'candidate' ? 'partial' : 'inferred'),
+      confidence: confidenceFor(model, device),
       fits: b.fits,
       verdict,
       budget: b,
@@ -217,6 +217,20 @@
       /** Marj yetmiyorsa bir sonraki kuantizasyon önerisi. */
       alternative: b.fits ? null : { suggestion: 'Q4_K_M benzeri daha küçük dosya ya da daha kısa ctx', ctx }
     };
+  }
+
+  /**
+   * Güven düzeyi BU CİHAZA göre belirlenir, modele göre değil.
+   * 'measured' yalnız model gerçekten bu kart sınıfında ölçüldüyse verilir;
+   * başka kartta ölçülmüşse 'partial'. Aksi halde kullanıcı kendi kartında
+   * ölçüm yapıldığını sanır.
+   */
+  function confidenceFor(model, device) {
+    const ids = model.measured_device_ids || [];
+    const here = !!device && ids.indexOf(device.id) !== -1;
+    if (here) return 'measured';
+    if (model.tier === 'measured' || model.tier === 'candidate') return 'partial';
+    return 'inferred';
   }
 
   /**
@@ -273,7 +287,7 @@
 
   return {
     CAL, GOAL_CTX, PRIORITY,
-    kvBytes, budget, speed, risks, evaluate, solve, resolveGpu,
+    kvBytes, budget, speed, risks, evaluate, solve, resolveGpu, confidenceFor,
     mib, gib
   };
 });

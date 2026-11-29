@@ -46,9 +46,9 @@ MODELS = [
 # Yerelde OLKULMUS modeller: repo yok, dosya var. Degerler data/model_manifest.json'dan.
 MEASURED_LOCAL = [
     {
-        "name": "Qwen2.5 1.5B Instruct",
+        "name": "Qwen 1.5B class (lab)",
         "local_id": "M1_Qwen2.5_1.5B",
-        "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "file": "lab-qwen-1.5b-q4_k_m.gguf",
         "quant": "Q4_K_M",
         "params_b": 1.54,
         "layers": 28,
@@ -59,9 +59,9 @@ MEASURED_LOCAL = [
         "measured_on": ["RTX 3060 12GB"],
     },
     {
-        "name": "Qwen3.8 4B Heretic",
+        "name": "Qwen 4B class (lab)",
         "local_id": "M2_Qwen3.8_4B",
-        "file": "Qwen3.8-4B-Heretic-Q4_K_M.gguf",
+        "file": "lab-qwen-4b-q4_k_m.gguf",
         "quant": "Q4_K_M",
         "params_b": 4.2,
         "layers": 36,
@@ -72,9 +72,9 @@ MEASURED_LOCAL = [
         "measured_on": ["RTX 2080 8GB"],
     },
     {
-        "name": "Qwen3.5 9B Heretic",
+        "name": "Qwen 9B class (lab)",
         "local_id": "M3_Qwen3.5_9B",
-        "file": "Qwen3.5-9B-Heretic-Q8_0.gguf",
+        "file": "lab-qwen-9b-q8_0.gguf",
         "quant": "Q8_0",
         "params_b": 9.2,
         "layers": 48,
@@ -86,9 +86,9 @@ MEASURED_LOCAL = [
         "note": "kv_dim upstream config'ten alinamadi; muhafazakar tahmin.",
     },
     {
-        "name": "Gemma 4 12B",
+        "name": "Gemma 12B class (lab)",
         "local_id": "M4_Gemma4_12B",
-        "file": "gemma-4-12B-it-heretic-Q8_0.gguf",
+        "file": "lab-gemma-12b-q8_0.gguf",
         "quant": "Q8_0",
         "params_b": 12.0,
         "layers": 48,

@@ -62,9 +62,11 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const html = readIndex();
   const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
   const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
-  const all = html + panel + solver;
-  // Dinamik aileler: 'v.' + verdict ve 'tier.' + confidence biçiminde kurulur
-  const DYNAMIC = /^(v|tier)\./;
+  const i18njs = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
+  const all = html + panel + solver + i18njs;
+  // Dinamik aileler: kodda harfiyen geçmez, veriden ya da değişkenden kurulur.
+  // v.* = verdict, tier.* = confidence, note.* = katalog noteKey değerleri.
+  const DYNAMIC = /^(v|tier|note)\./;
   const unused = Object.keys(dict)
     .filter(k => !k.startsWith('_'))
     .filter(k => !DYNAMIC.test(k))
@@ -206,6 +208,48 @@ test('çözücü: 7 GPU × 4 amaç × 3 bağlam = 84 kombinasyon, NaN yok', () =
   assert.strictEqual(checked, 84, `kombinasyon sayısı ${checked}`);
 });
 
+/* ---------- 4b. Marka sızıntısı ---------- */
+/* Laboratuvarın held-out testinde kullandığı yerel derlemeler, kamuya açık sitede
+ * ticari marka adıyla görünmemeli. Bir kez sızdı; test bunu kalıcı olarak kapatır.
+ * Tam sözcük eşleşmesi kullanılır — "est-İMAT-e" gibi yanlış pozitif olmasın. */
+const BRAND_DENY = /\b(heretic|decensored|uncensored|abliterated|defiant-fable|dark-roast)\b/i;
+// Bu korumanın kendisi yasaklı sözcükleri içerir; taranmaz.
+const GUARD_FILES = ['scripts/anonymize_lab_models.py', 'tests/site.test.js'];
+
+test('yayınlanan dosyalarda istenmeyen model markası yok', () => {
+  const dirs = ['data', 'i18n', 'js', 'scripts'];
+  const files = fs.readdirSync(ROOT)
+    .filter(f => /\.(html|css|js|json)$/.test(f))
+    .concat(dirs.flatMap(d =>
+      fs.readdirSync(path.join(ROOT, d))
+        .filter(f => /\.(js|json|py|css)$/.test(f))
+        .map(f => `${d}/${f}`)
+    ))
+    .filter(rel => !GUARD_FILES.includes(rel));
+
+  const hits = [];
+  for (const rel of files) {
+    const full = path.join(ROOT, rel);
+    if (!fs.existsSync(full)) continue;
+    const m = fs.readFileSync(full, 'utf8').match(BRAND_DENY);
+    if (m) hits.push(`${rel}: "${m[0]}"`);
+  }
+  assert.deepStrictEqual(hits, [],
+    'Yayınlanan dosyada istenmeyen marka adı:\n' + hits.join('\n'));
+});
+
+test('lab modelleri sınıf adıyla sunulur, marka adıyla değil', () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/model_catalog.json'), 'utf8'));
+  // Lab kayıtları M1_/M2_/M3_/M4_ biçiminde; "Mistral..." başka bir şey.
+  const lab = doc.models.filter(m => /^M\d_/.test(m.id));
+  assert.ok(lab.length >= 3, `lab kaydı az: ${lab.length}`);
+  for (const m of lab) {
+    assert.match(m.name, /\(lab\)$/, `${m.id}: ad "(lab)" ile bitmeli, gördüm: ${m.name}`);
+    assert.match(m.file, /^lab-/, `${m.id}: dosya nötr olmalı, gördüm: ${m.file}`);
+    assert.ok(m.sha256 && m.sha256.length === 64, `${m.id}: sha256 korunmalı`);
+  }
+});
+
 /* ---------- 5. Tarayıcı testleri (varsa) ---------- */
 function findChrome() {
   const cands = [
@@ -252,6 +296,21 @@ async function liveCheck() {
       await page.select('#gpu-select', 'rtx3060_12');
       await page.waitForSelector('#results .mcard', { timeout: 15000 });
 
+      // CPU-only regresyonu: vramGb = RAM varsayımı olur, panel "kart seçilmedi" DEMEMELİ
+      await page.select('#gpu-select', 'cpu_only');
+      await page.waitForSelector('#results .mcard', { timeout: 10000 });
+      const cpuCards = await page.evaluate(() => document.querySelectorAll('#results .mcard').length);
+      assert.ok(cpuCards > 0, 'CPU-only modunda sonuç kartı yok');
+
+      // "Ölçülmüş" rozeti başka kartta çıkmamalı
+      await page.select('#gpu-select', 'rtx4090');
+      await page.waitForSelector('#results .mcard', { timeout: 10000 });
+      const foreignMeasured = await page.evaluate(() => document.querySelectorAll('#results .tier--measured').length);
+      assert.strictEqual(foreignMeasured, 0, 'RTX 4090\'da "Ölçülmüş" rozeti yanıltıcı');
+
+      await page.select('#gpu-select', 'rtx3060_12');
+      await page.waitForSelector('#results .mcard', { timeout: 10000 });
+
       results[lang] = await page.evaluate((lang) => {
         const i18n = window.__lokumI18n;
         const doc = document.documentElement;
@@ -273,6 +332,7 @@ async function liveCheck() {
           deviceRows: document.querySelectorAll('#device-card .row').length,
           gpuOptions: document.querySelectorAll('#gpu-select option').length,
           leaks: [...new Set(leaks)].slice(0, 20),
+          title: document.title,
           // Her etiketli elemanın gerçekten çevrildiğini doğrula:
           // data-i18n ve data-i18n-html ikisi de ayrı seçici gerektirir.
           untranslated: [...document.querySelectorAll('[data-i18n],[data-i18n-html]')]
@@ -295,6 +355,39 @@ async function liveCheck() {
       lang: document.documentElement.lang,
       navEngine: document.querySelector('a[href="#engine"]').textContent.trim()
     }));
+
+    // Panel metinleri JS'ten üretilir; dil değişince yeniden çizilmeli.
+    // Aksi halde EN'e geçince kart notları/rozetleri önceki dilde kalır.
+    await page.goto(`${BASE}/index.html?lang=tr&t=` + Date.now(), { waitUntil: 'networkidle0' });
+    await page.waitForSelector('#gpu-select option[value="rtx3060_12"]', { timeout: 15000 });
+    await page.select('#gpu-select', 'rtx3060_12');
+    await page.waitForSelector('#results .mcard', { timeout: 10000 });
+    const notesTr = await page.evaluate(() =>
+      [...document.querySelectorAll('#results .mcard .note')].map(n => n.textContent.trim()));
+    await page.evaluate(() => document.querySelector('.lang-switch button[data-lang="en"]').click());
+    await page.waitForFunction(() => document.documentElement.lang === 'en', { timeout: 5000 });
+    const afterSwitchRender = await page.evaluate(() => ({
+      notes: [...document.querySelectorAll('#results .mcard .note')].map(n => n.textContent.trim()),
+      cards: document.querySelectorAll('#results .mcard').length,
+      selected: document.getElementById('gpu-select').value,
+      placeholder: document.querySelector('#gpu-select option').textContent,
+      groups: [...document.querySelectorAll('#gpu-select optgroup')].map(g => g.label)
+    }));
+    assert.ok(notesTr.length > 0, 'not satırı yok — test anlamsız');
+    assert.strictEqual(afterSwitchRender.cards, 15, 'dil değişince kart sayısı bozuldu');
+    assert.strictEqual(afterSwitchRender.selected, 'rtx3060_12', 'dil değişince seçim kayboldu');
+    assert.ok(/Select a card/i.test(afterSwitchRender.placeholder), 'yer tutucu seçenek çevrilmedi');
+    assert.ok(afterSwitchRender.groups.includes('Server / workstation'), 'optgroup etiketi çevrilmedi');
+    const stillTurkish = afterSwitchRender.notes.filter(n => /[çğıöşüÇĞİÖŞÜ]/.test(n.replace(/İTÜ Çekirdek/g, '')));
+    assert.deepStrictEqual(stillTurkish, [], 'EN modunda kart notu Türkçe kaldı:\n' + stillTurkish.join('\n'));
+
+    // ?lang= paylaşılan bir bağlantıdır; kayıtlı tercihi ezmeli.
+    // Aksi halde Türkçe linki alan ziyaretçi, sitesi EN'de kalmışsa TR göremiyor.
+    await page.evaluate(() => localStorage.setItem('lokum.lang', 'en'));
+    await page.goto(`${BASE}/index.html?lang=tr&t=` + Date.now(), { waitUntil: 'networkidle0' });
+    await page.waitForSelector('#gpu-select', { timeout: 10000 });
+    const urlWins = await page.evaluate(() => document.documentElement.lang);
+    assert.strictEqual(urlWins, 'tr', '?lang=tr kayıtlı tercihi (en) ezmedi');
 
     // hareket azaltma
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
@@ -328,6 +421,10 @@ test('tarayıcı: her iki dilde konsol hatası yok, i18n eksik yok, sızıntı y
     assert.strictEqual(r.lang, lang, `${lang}: aktif dil yanlış`);
     assert.strictEqual(r.docLang, lang, `${lang}: <html lang> yanlış`);
     assert.deepStrictEqual(r.missing, [], `${lang}: eksik anahtar`);
+    // Sekme başlığı da dile uymalı; EN içerik TR başlıkla görünmemeli.
+    assert.ok(r.title && r.title.length > 10, `${lang}: title boş`);
+    if (lang === 'en') assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(r.title.replace(/İTÜ Çekirdek|TÜBİTAK/g, '')),
+      `en: sekme başlığı Türkçe kalmış -> ${r.title}`);
     assert.ok(r.cards > 0, `${lang}: sonuç kartı yok`);
     assert.strictEqual(r.proofRows, 10, `${lang}: kanıt satırı ${r.proofRows}, 10 olmalı`);
     assert.ok(r.gpuOptions > 20, `${lang}: GPU seçeneği az`);
