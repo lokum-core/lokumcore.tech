@@ -1068,6 +1068,22 @@
     "Görev değil kısıt birimi. Aynı görev birden çok kısıt üretir; bu yüzden ölçüm birimi daha fazladır.",
     "Constraint units, not tasks. One task yields several constraints, so the number of measurement units is higher."
   ],
+  "stat.exp.run": [
+    "{run}: {n} eşleşmiş görevde {correct} doğru ({pct}%). {ci} %95 Wilson aralığıdır: aynı koşul tekrar koşsa gerçek oran büyük olasılıkla bu bantta kalır. Aralıklar örtüşüyorsa iki koşul arasındaki fark gürültü olabilir.",
+    "{run}: {correct} correct out of {n} matched tasks ({pct}%). {ci} is the 95% Wilson interval: rerunning the same setting would most likely land inside this band. Overlapping bands mean the gap may be noise."
+  ],
+  "stat.exp.pair": [
+    "{a} ve {b} aynı {n} görevde koştu. Yalnız A {oa} görevde, yalnız B {ob} görevde doğru. p={p} iki yönlü kesin McNemar sonucudur ve yalnız bu ikili karşılaştırma içindir; genel bir üstünlük iddiası değildir.",
+    "{a} and {b} ran the same {n} tasks. Only A was correct on {oa} tasks, only B on {ob}. p={p} is the two-sided exact McNemar result and applies to this pair only; it is not a general superiority claim."
+  ],
+  "stat.exp.cons": [
+    "{c} kısıtında {pass}/{total} birim geçti ({pct}%). Bu, genel doğruluğun tek bir bileşenidir; model seçimi için tek başına karar verdirilmez.",
+    "Constraint {c}: {pass}/{total} units passed ({pct}%). This is one component of overall accuracy and should not decide model choice on its own."
+  ],
+  "stat.why": [
+    "Bu satır ne demek?",
+    "What does this row mean?"
+  ],
   "stat.constraint": [
     "Kısıt",
     "Constraint"

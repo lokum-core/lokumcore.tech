@@ -473,3 +473,55 @@ test('tarayıcı: her iki dilde konsol hatası yok, i18n eksik yok, sızıntı y
   assert.ok(nearZero, 'reduced-motion uygulanmıyor: ' + live.motion);
   console.log('[canlı] DOM hazır:', live.perf.domMs, 'ms');
 });
+
+test('tarayıcı: istatistik satırlarında açılır TR/EN açıklama var', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandı] tarayıcı yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const lang of LANGS) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+      page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+
+      await page.waitForSelector('#stat-runs .stat-toggle', { timeout: 15000 });
+      const counts = await page.evaluate(() => ({
+        runs: document.querySelectorAll('#stat-runs .stat-toggle').length,
+        pairs: document.querySelectorAll('#stat-pairs .stat-toggle').length,
+        cons: document.querySelectorAll('#stat-cons .stat-toggle').length
+      }));
+      assert.ok(counts.runs >= 8, `${lang}: runs açıklama düğmesi ${counts.runs}, ≥8 olmalı`);
+      assert.ok(counts.pairs >= 12, `${lang}: pairs açıklama düğmesi ${counts.pairs}, ≥12 olmalı`);
+      assert.ok(counts.cons >= 8, `${lang}: kısıt açıklama düğmesi ${counts.cons}, ≥8 olmalı`);
+
+      await page.click('#stat-runs .stat-toggle');
+      const st = await page.evaluate(() => {
+        const btn = document.querySelector('#stat-runs .stat-toggle');
+        const d = document.querySelector('#stat-runs .stat-explain');
+        return {
+          expanded: btn.getAttribute('aria-expanded') === 'true',
+          hidden: d ? d.hidden : true,
+          len: d ? d.textContent.trim().length : 0
+        };
+      });
+      assert.ok(st.expanded, `${lang}: aria-expanded açılmadı`);
+      assert.ok(!st.hidden, `${lang}: açıklama paneli görünür olmadı`);
+      assert.ok(st.len > 40, `${lang}: açıklama metni çok kısa (${st.len})`);
+
+      if (lang === 'en') {
+        const en = await page.$eval('#stat-runs .stat-explain', el => el.textContent);
+        assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(en), 'en: açıklamada Türkçe sızıntı');
+      }
+      assert.deepStrictEqual(errors, [], `${lang}: konsol hatası\n` + errors.join('\n'));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
