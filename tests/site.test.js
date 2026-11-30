@@ -527,6 +527,8 @@ test('tarayıcı: kanıt kartındaki birden çok GPU panelde ayrı ölçüm sat�
       assert.ok(/RTX 2080/.test(out.text), `${lang}: 2080 panelde yok`);
       assert.ok(out.measuredRows >= 2, `${lang}: ölçüm satırı ${out.measuredRows}, ≥2 olmalı`);
       assert.ok(!/20\s*GB/.test(out.text), `${lang}: VRAM toplamları birleştirilmiş (20 GB iddiası)`);
+      // Seçili kart insanca okunmalı: ham katalog kimliği arayüze sızmamalı
+      assert.ok(!/rtx3060_12/.test(out.text), `${lang}: ham katalog kimliği görünüyor`);
 
       const note = await page.evaluate(() => {
         const n = document.getElementById('multi-gpu-note');

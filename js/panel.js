@@ -235,18 +235,22 @@
       .filter(g => g.name);
 
     // Seçimi ölçülen makinenin ilk TANINAN kartına çevir; tanınmayan kart
-    // nötr varsayımla sonucu bozmasın.
+    // nötr varsayımla sonucu bozmasın. Katalog seçeneği varsa setGpuById ile
+    // gidelim ki etiket insanca okunsun ("NVIDIA GeForce RTX 3060 (12 GB)").
     if (!state.gpuCatalog) return;
     for (const g of state.measuredDevices) {
       const res = window.LokumSolver.resolveGpu(g.name, state.gpuCatalog);
-      if (res && res.matched && res.matched.id) {
-        setGpu(g.name);
-        if (els.gpuSelect) {
-          const opt = els.gpuSelect.querySelector('option[value="' + CSS.escape(res.matched.id) + '"]');
-          if (opt) els.gpuSelect.value = res.matched.id;
-        }
-        break;
+      if (!res || !res.matched || !res.matched.id) continue;
+      const opt = els.gpuSelect &&
+        els.gpuSelect.querySelector('option[value="' + CSS.escape(res.matched.id) + '"]');
+      if (opt) {
+        els.gpuSelect.value = res.matched.id;
+        setGpuById(res.matched.id);
+      } else {
+        if (els.gpuCustom) els.gpuCustom.value = g.name;
+        setGpuFromName(g.name);
       }
+      break;
     }
   }
 
