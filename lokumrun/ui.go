@@ -217,7 +217,10 @@ func cmdUI(args []string) {
 	fmt.Printf("Lokum Core yerel arayüz: %s\n", url)
 	fmt.Println("Kapatmak için Ctrl+C ya da arayüzdeki \"Kapat\" düğmesi.")
 	if openIt {
-		openBrowser(url)
+		if err := openBrowser(url); err != nil {
+			fmt.Fprintf(os.Stderr, "Tarayıcı otomatik açılamadı: %v\n", err)
+			fmt.Fprintf(os.Stderr, "Bu adresi tarayıcıya yapıştırın: %s\n", url)
+		}
 	}
 
 	srv := &http.Server{Addr: listen, Handler: withNoCache(mux)}

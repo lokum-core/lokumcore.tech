@@ -73,6 +73,11 @@ CGO kapalı, tek statik binary (~7 MB).
 
 ## İmza durumu
 
+**Çift tıkla çalıştır.** Argümansız açıldığında yerel arayüzü başlatır ve
+tarayıcıda `http://127.0.0.1:<port>/` adresini açar; konsol penceresi açık kalır,
+kapatmak aracı kapatır. Komut satırından `detect` / `measure` / `ui` çalışmaya
+devam eder.
+
 **İmzasız.** Kaynak açık, SHA-256 `SHA256SUMS.txt` içinde. Yönetici istemez,
 servis kurmaz, kalıcılık bırakmaz (isteğe bağlı tek `HKCU` protokol anahtarı
 hariç, `unregister` ile kaldırılır), telemetri yok. İstemiyorsanız 20 saniyede

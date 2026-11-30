@@ -17,6 +17,19 @@ import (
 	"testing"
 )
 
+func TestNoArgsStartsUI(t *testing.T) {
+	called := false
+	old := uiRunner
+	uiRunner = func(args []string) { called = true }
+	defer func() { uiRunner = old }()
+	if err := runMain(nil); err != nil {
+		t.Fatal(err)
+	}
+	if !called {
+		t.Fatal("argümansız çağrı cmdUI'yi çalıştırmadı")
+	}
+}
+
 func TestVerdictNeverInventsMeasurement(t *testing.T) {
 	d := Device{OS: "windows", Arch: "amd64", GPUs: []GPU{}}
 	card := newCard(d, &ModelRef{File: "x.gguf"}, nil, nil, nil, false)
