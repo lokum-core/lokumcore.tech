@@ -19,3 +19,6 @@ assets/source/
 
 # Derlenmis ikililer: yayin icin gerekli, kaynak lokumrun/ altinda
 # tools/ depoda KALIR (indirme baglantilari icin)
+
+# Impeccable design hook yerel verisi
+.impeccable/

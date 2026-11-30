@@ -52,12 +52,21 @@ overflow-y:auto;white-space:pre-wrap;line-height:1.5}
 .foot{margin-top:24px;font-size:11.5px;color:var(--muted);line-height:1.7}
 .foot code{color:var(--cyan);font-family:var(--mono)}
 .muted{color:var(--muted)}
+.ghost-link{display:inline-block;margin-top:6px;padding:8px 12px;border-radius:6px;
+border:1px solid var(--line);color:var(--muted);text-decoration:none;
+font-family:var(--mono);font-size:11px}
+.ghost-link:hover{color:var(--cyan);border-color:var(--cyan)}
+.send-link{display:block;margin-top:14px;padding:10px 14px;border-radius:6px;
+border:1px solid var(--cyan);background:rgba(8,217,229,.10);color:var(--cyan);
+font-family:var(--mono);font-size:12px;text-align:center;text-decoration:none}
+.send-link:hover{background:rgba(8,217,229,.18)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Lokum Core — yerel ölçüm</h1>
   <p class="sub">Bu araç cihazınızda çalışır, hiçbir veri dışarı gitmez. Çıktı bir Çalıştırma Kanıt Kartı'dır.</p>
+  <a class="ghost-link" href="https://lokum-core.github.io/lokumcore.tech/" target="_blank" rel="noreferrer">← Siteye dön</a>
 
   <div class="grid">
     <div>
@@ -165,15 +174,6 @@ async function loadDevice() {
   }
 }
 
-async function pollLog() {
-  try {
-    const s = await fetch('api/state', {cache:'no-store'}).then(r => r.json());
-    const el = $('log');
-    el.textContent = (s.log || []).join('\n');
-    el.scrollTop = el.scrollHeight;
-  } catch (e) { /* yoksay */ }
-}
-
 function fmtCard(c) {
   const cls = 'v-' + (c.verdict || 'not_measured');
   const out = [`<div class="verdict ${cls}">${esc(c.verdict)} · ${esc(c.confidence)}</div>`];
@@ -217,8 +217,9 @@ $('go').onclick = async () => {
     });
     if (!r.ok) throw new Error(await r.text());
     const card = await r.json();
-    $('result').innerHTML = '<p class="lbl">Kanıt kartı</p>' + fmtCard(card);
     window.__card = card;
+    shownCardId = null;
+    renderCard(card);
   } catch (e) {
     $('result').innerHTML = `<p class="lbl">Kanıt kartı</p><div class="muted">Hata: ${esc(e.message)}</div>`;
   } finally {
@@ -229,11 +230,46 @@ $('go').onclick = async () => {
   }
 };
 
+let shownCardId = null;
+
+function renderCard(c) {
+  if (!c || c.card_id === shownCardId) return;
+  shownCardId = c.card_id;
+  $('result').innerHTML = '<p class="lbl">Kanıt kartı</p>' + fmtCard(c);
+  addSendButton();
+}
+
+async function addSendButton() {
+  try {
+    const r = await fetch('api/card', {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.return_url) return;
+    const a = document.createElement('a');
+    a.className = 'send-link';
+    a.href = j.return_url;
+    a.target = '_blank';
+    a.rel = 'noreferrer';
+    a.textContent = 'Kanıt kartını siteye gönder →';
+    $('result').appendChild(a);
+  } catch (e) { /* site çevrimdışıysa düğme çıkmaz */ }
+}
+
 $('quit').onclick = async () => {
   try { await fetch('api/quit', {method: 'POST'}); } catch (e) {}
   document.body.innerHTML = '<div class="wrap"><h1>Araç kapatıldı</h1>' +
     '<p class="sub">Geçici klasör silindi. Sekmeyi kapatabilirsiniz.</p></div>';
 };
+
+async function pollLog() {
+  try {
+    const s = await fetch('api/state', {cache:'no-store'}).then(r => r.json());
+    const el = $('log');
+    el.textContent = (s.log || []).join('\n');
+    el.scrollTop = el.scrollHeight;
+    if (!busy && s.card) renderCard(s.card);
+  } catch (e) { /* yoksay */ }
+}
 
 loadDevice();
 pollLog();

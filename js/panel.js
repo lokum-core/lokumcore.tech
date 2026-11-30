@@ -15,7 +15,8 @@
     ctx: 4096,
     priority: 'balanced',
     customs: {},
-    gpuLabel: ''
+    gpuLabel: '',
+    measuredDevices: []    // kanıt kartındaki ölçülmüş GPU'lar (tarayıcı tek kart görür)
   };
 
   const els = {};
@@ -66,7 +67,8 @@
     window.__onProofAccepted = function (card) {
       if (!card || !card.measured) return;
       state.proof = card;
-      renderResults();
+      applyMeasuredDevices(card);
+      render();
     };
 
     // Yarış durumu: kanıt yuvası bizden önce çalıştıysa kartı buradan al.
@@ -214,6 +216,41 @@
       setGpuFromName(det.name);
     } else if (els.gpuCustom) {
       els.gpuCustom.value = det ? det.name : '';
+    }
+  }
+
+  /* Kanıt kartı, tarayıcının GÖREMEDİĞİ kartları taşır (WebGL/WebGPU tek adaptör
+   * verir). Bu yüzden ölçülmüş cihaz listesi karttan alınır.
+   * KURAL: VRAM'ler ASLA toplanmaz — çoklu GPU'da bellek lineer bölünmez,
+   * "12+8=20 GB" iddiası savunulamaz; kartlar ayrı satırdır. */
+  function applyMeasuredDevices(card) {
+    const gpus = card && card.device && Array.isArray(card.device.gpus) ? card.device.gpus : [];
+    state.measuredDevices = gpus
+      .map(g => ({
+        index: g.index,
+        name: String(g.name || '').trim(),
+        vramGb: g.vram_total_mib ? Math.round(g.vram_total_mib / 1024) : null,
+        source: g.source || 'measured'
+      }))
+      .filter(g => g.name);
+
+    // Seçimi ölçülen makinenin ilk TANINAN kartına çevir; tanınmayan kart
+    // nötr varsayımla sonucu bozmasın. Katalog seçeneği varsa setGpuById ile
+    // gidelim ki etiket insanca okunsun ("NVIDIA GeForce RTX 3060 (12 GB)").
+    if (!state.gpuCatalog) return;
+    for (const g of state.measuredDevices) {
+      const res = window.LokumSolver.resolveGpu(g.name, state.gpuCatalog);
+      if (!res || !res.matched || !res.matched.id) continue;
+      const opt = els.gpuSelect &&
+        els.gpuSelect.querySelector('option[value="' + CSS.escape(res.matched.id) + '"]');
+      if (opt) {
+        els.gpuSelect.value = res.matched.id;
+        setGpuById(res.matched.id);
+      } else {
+        if (els.gpuCustom) els.gpuCustom.value = g.name;
+        setGpuFromName(g.name);
+      }
+      break;
     }
   }
 
@@ -400,6 +437,13 @@
       return;
     }
     const rows = [];
+    // Ölçülmüş kartlar önce gelir: kanıt kartı, tarayıcının göremediği
+    // ikinci/üçüncü kartı da taşır. Her kart AYRI satır, toplam VRAM yazılmaz.
+    for (const g of state.measuredDevices) {
+      rows.push('<div class="row"><dt>GPU ' + esc(g.index == null ? '·' : String(g.index)) +
+        '</dt><dd>' + esc(g.name) + (g.vramGb ? ' · ' + g.vramGb + ' GB' : '') + '</dd>' +
+        '<span class="tier tier--measured">' + T('tier.measured') + '</span></div>');
+    }
     // CPU-only etiketi seçim anında sabitlenmesin; dil değişince güncellensin.
     const devLabel = d.cpuOnly ? T('p.cpuOnly') : (d.label || state.gpuLabel);
     rows.push(row('c.gpu', esc(devLabel), d.unrecognized ? 'tier--none' : 'tier--inferred', T(d.unrecognized ? 'tier.none' : 'tier.inferred')));

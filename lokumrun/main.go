@@ -30,20 +30,27 @@ func defaultParams() Params {
 	}
 }
 
-func main() {
-	if len(os.Args) < 2 {
-		printUsage()
-		os.Exit(0)
+// uiRunner — testlerde değiştirilebilir cmdUI girişi.
+var uiRunner = cmdUI
+
+// runMain — main'in test edilebilir hâli. args, os.Args biçimindedir (args[0] = program).
+// Argüman yoksa (çift tıklama) usage basıp kaybolmak yerine yerel arayüzü başlatır.
+func runMain(args []string) error {
+	if len(args) < 2 {
+		fmt.Println("Lokum Core yerel arayüzü başlatılıyor…")
+		fmt.Println("Konsolu kapatmak aracı kapatır. Ayrıntı: lokumrun --help")
+		uiRunner(nil)
+		return nil
 	}
-	switch os.Args[1] {
+	switch args[1] {
 	case "detect":
-		cmdDetect(os.Args[2:])
+		cmdDetect(args[2:])
 	case "measure":
-		cmdMeasure(os.Args[2:])
+		cmdMeasure(args[2:])
 	case "verify":
-		cmdVerify(os.Args[2:])
+		cmdVerify(args[2:])
 	case "ui":
-		cmdUI(os.Args[2:])
+		cmdUI(args[2:])
 	case "register":
 		if err := RegisterProtocol(); err != nil {
 			fmt.Fprintf(os.Stderr, "protokol kaydı başarısız: %v\n", err)
@@ -63,13 +70,20 @@ func main() {
 		printUsage()
 	default:
 		// Bilinmeyen komut: model yolu olarak dene
-		if strings.HasSuffix(strings.ToLower(os.Args[1]), ".gguf") {
-			cmdMeasure(os.Args[1:])
-			return
+		if strings.HasSuffix(strings.ToLower(args[1]), ".gguf") {
+			cmdMeasure(args[1:])
+			return nil
 		}
-		fmt.Fprintf(os.Stderr, "bilinmeyen komut: %s\n\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "bilinmeyen komut: %s\n\n", args[1])
 		printUsage()
 		os.Exit(2)
+	}
+	return nil
+}
+
+func main() {
+	if err := runMain(os.Args); err != nil {
+		os.Exit(1)
 	}
 }
 
@@ -223,12 +237,17 @@ func cmdMeasure(args []string) {
 	if *openURL {
 		u, err := BuildReturnURL(*site, card, *nonce)
 		if err == nil {
-			openBrowser(u)
+			err = openBrowser(u)
+		}
+		if err == nil {
 			if !*quiet {
 				fmt.Printf("  Tarayıcı     : açıldı\n")
 			}
 		} else if !*quiet {
 			fmt.Fprintf(os.Stderr, "  Tarayıcı     : %v\n", err)
+			if u != "" {
+				fmt.Fprintf(os.Stderr, "  Elle açın    : %s\n", u)
+			}
 		}
 	}
 
@@ -275,7 +294,7 @@ func cmdVerify(args []string) {
 
 // ---------------------------------------------------------------- yardımcı
 
-func openBrowser(u string) {
+func openBrowser(u string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
@@ -285,7 +304,7 @@ func openBrowser(u string) {
 	default:
 		cmd = exec.Command("xdg-open", u)
 	}
-	_ = cmd.Start()
+	return cmd.Start()
 }
 
 // jsonOut — testlerde kullanılan yardımcı
