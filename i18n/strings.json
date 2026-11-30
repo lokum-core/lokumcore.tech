@@ -144,6 +144,10 @@
     "GPU adı tarayıcıdan okunabilir. VRAM okunamaz; ad üzerinden çıkarılır.",
     "The GPU name can be read from the browser. VRAM cannot; it is inferred from the name."
   ],
+  "c.gpuUnknown": [
+    "GPU adı okunamadı",
+    "GPU name unavailable"
+  ],
   "c.vramVariant": [
     "Bu kartın birden fazla VRAM sürümü var. Doğru olanı seç.",
     "This card ships with more than one VRAM size. Pick the right one."

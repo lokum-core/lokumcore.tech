@@ -193,7 +193,7 @@
     if (els.detectOut) {
       const bits = [];
       if (det) bits.push('<span class="tier tier--inferred">' + det.via + '</span> ' + esc(det.name));
-      else bits.push('<span class="tier tier--unknown">GPU adı okunamadı</span>');
+      else bits.push('<span class="tier tier--unknown">' + T('c.gpuUnknown') + '</span>');
       bits.push('<span class="muted">' + T('p.ramApprox') + ' ' + (mem ? '≥' + mem + ' GB' : '?') + ' • ' + (cores || '?') + ' ' + T('p.cores') + '</span>');
       els.detectOut.innerHTML = bits.join(' ');
     }
