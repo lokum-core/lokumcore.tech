@@ -883,5 +883,305 @@
   "note.labProfile": [
     "Laboratuvar ölçüm kaydı: model dosyası yerel derleme, kamuya açık indirme değil.",
     "Lab measurement record: the model file is a local build, not a public download."
+  ],
+  "proof.title": [
+    "Çalıştırma Kanıt Kartı",
+    "Run Proof Card"
+  ],
+  "proof.empty": [
+    "Henüz doğrulanmış kanıt kartı yok. Ölçüm aracıyla cihazınızda ölçün veya kart dosyasını sürükleyin.",
+    "No verified proof card yet. Measure on your device with the tool, or drop a card file here."
+  ],
+  "proof.download": [
+    "Ölçüm aracını indir",
+    "Download the measurement tool"
+  ],
+  "proof.dropHint": [
+    "lokumrun.json dosyasını buraya sürükleyin",
+    "Drop lokumrun.json here"
+  ],
+  "proof.rejected": [
+    "Kart reddedildi",
+    "Card rejected"
+  ],
+  "proof.cardId": [
+    "Kart kimliği",
+    "Card ID"
+  ],
+  "proof.idVerified": [
+    "kimlik doğrulandı",
+    "id verified"
+  ],
+  "proof.idMismatch": [
+    "kimlik uyuşmuyor",
+    "id mismatch"
+  ],
+  "proof.source": [
+    "Kaynak",
+    "Source"
+  ],
+  "proof.time": [
+    "Zaman",
+    "Time"
+  ],
+  "proof.model": [
+    "Model",
+    "Model"
+  ],
+  "proof.params": [
+    "Parametreler",
+    "Parameters"
+  ],
+  "proof.peak": [
+    "Tepe VRAM",
+    "Peak VRAM"
+  ],
+  "proof.speed": [
+    "Üretim hızı",
+    "Generation speed"
+  ],
+  "proof.load": [
+    "Yükleme",
+    "Load"
+  ],
+  "proof.verdict": [
+    "Karar",
+    "Verdict"
+  ],
+  "proof.measured": [
+    "ÖLÇÜM",
+    "MEASURED"
+  ],
+  "proof.detected": [
+    "ALGILAMA",
+    "DETECTED"
+  ],
+  "proof.detectedOnly": [
+    "Bu kart yalnız donanım algılaması içeriyor; ölçüm değerleri yok.",
+    "This card only contains hardware detection; no measurement values."
+  ],
+  "proof.hashNote": [
+    "Sonuç adres çubuğundan geldi; sunucuya gönderilmedi.",
+    "The result arrived via the address bar; it was never sent to a server."
+  ],
+  "proof.method2": [
+    "İki yol: tarayıcıda ölçüm yok. Gerçek sayılar için cihazda kısa ölçüm gerekir.",
+    "Two paths: there is no in-browser measurement. Real numbers need a short on-device run."
+  ],
+  "dl.kicker": [
+    "ÖLÇÜM ARACI",
+    "MEASUREMENT TOOL"
+  ],
+  "dl.h2a": [
+    "Çıkarım değil,",
+    "Not inference —"
+  ],
+  "dl.h2b": [
+    "cihazında ölçüm.",
+    "a measurement on your device."
+  ],
+  "dl.intro": [
+    "Tek binary. Kurulum yok, yönetici yetkisi yok. İndir, çalıştır, kanıt kartını al.",
+    "A single binary. No installer, no administrator rights. Download, run, get the proof card."
+  ],
+  "dl.yours": [
+    "Senin platformun",
+    "Your platform"
+  ],
+  "dl.others": [
+    "Diğer platformlar",
+    "Other platforms"
+  ],
+  "dl.all": [
+    "Tüm platformlar",
+    "All platforms"
+  ],
+  "dl.unavailable": [
+    "İkili dosyalar bu depoya henüz yüklenmedi. Kaynak kod depoda; go build ile üretebilirsiniz.",
+    "Binaries are not yet in this repository. The source is; build with go build."
+  ],
+  "dl.unsigned": [
+    "İmzasız. Kaynak açık, SHA-256 yayınlı, yönetici istemez, kalıcılık kurmaz, telemetri yok.",
+    "Unsigned. Source open, SHA-256 published, no admin, no persistence, no telemetry."
+  ],
+  "dl.source": [
+    "Kaynak kodu görüntüle",
+    "View the source"
+  ],
+  "dl.howTo": [
+    "Nasıl çalışır",
+    "How it works"
+  ],
+  "dl.step1": [
+    "İndir ve çalıştır: lokumrun measure --model <dosya.gguf>",
+    "Download and run: lokumrun measure --model <file.gguf>"
+  ],
+  "dl.step2": [
+    "30–120 saniye içinde tepe bellek, hız ve bağlam ölçülür.",
+    "Within 30–120 seconds peak memory, speed and context are measured."
+  ],
+  "dl.step3": [
+    "Kanıt kartı JSON üretilir; siteye sürükleyin ya da --open-url ile gönderin.",
+    "A proof card JSON is produced; drop it on the site or send it with --open-url."
+  ],
+  "nav.tool": [
+    "Araç",
+    "Tool"
+  ],
+  "dl.download": [
+    "İndir",
+    "Download"
+  ],
+  "stat.kicker": [
+    "İSTATİSTİK",
+    "STATISTICS"
+  ],
+  "stat.h2a": [
+    "Fark var mı,",
+    "Is there a difference —"
+  ],
+  "stat.h2b": [
+    "yoksa gürültü mü?",
+    "or is it noise?"
+  ],
+  "stat.intro": [
+    "Aynı görevler tüm konfigürasyonlarda koştu. Eşleştirilmiş tasarım McNemar testine izin verir; bağımsız iki-oran testinin yaklaşık üç katı verimlidir. Her satırda p değeri ve güven aralığı var.",
+    "The same tasks ran under every configuration. This paired design allows McNemar, roughly three times more efficient than an independent two-proportion test. Every row carries a p value and an interval."
+  ],
+  "stat.runsTitle": [
+    "Koşumlar ve %95 Wilson aralığı",
+    "Runs and 95% Wilson intervals"
+  ],
+  "stat.pairsTitle": [
+    "Eşleşmiş karşılaştırmalar (McNemar, kesin p)",
+    "Paired comparisons (McNemar, exact p)"
+  ],
+  "stat.consTitle": [
+    "IFEval kısıt türü başına",
+    "Per IFEval constraint type"
+  ],
+  "stat.consNote": [
+    "Görev değil kısıt birimi. Aynı görev birden çok kısıt üretir; bu yüzden ölçüm birimi daha fazladır.",
+    "Constraint units, not tasks. One task yields several constraints, so the number of measurement units is higher."
+  ],
+  "stat.constraint": [
+    "Kısıt",
+    "Constraint"
+  ],
+  "stat.pass": [
+    "Geçen",
+    "Passed"
+  ],
+  "stat.strong": [
+    "kesin",
+    "strong"
+  ],
+  "stat.sig": [
+    "anlamlı",
+    "significant"
+  ],
+  "stat.ns": [
+    "gürültü",
+    "noise"
+  ],
+  "stat.unavailable": [
+    "İstatistik verisi bu depoda yok.",
+    "Statistics data is not present in this repository."
+  ],
+  "stat.methodNote": [
+    "p < 0.001 iki yönlü kesin McNemar. n = karşılaştırılan ortak görev sayısı. “Yalnız A” = A doğru B yanlış; bu hücreler farkı taşır.",
+    "Two-sided exact McNemar, p < 0.001. n = shared tasks compared. “Only A” = A correct and B wrong; those cells carry the difference."
+  ],
+  "nav.stats": [
+    "İstatistik",
+    "Statistics"
+  ],
+  "stat.th.run": [
+    "Koşum",
+    "Run"
+  ],
+  "stat.th.mc": [
+    "MC doğru",
+    "MC correct"
+  ],
+  "stat.th.ci": [
+    "%95 GA",
+    "95% CI"
+  ],
+  "stat.th.cons": [
+    "Kısıt",
+    "Constraint"
+  ],
+  "stat.th.consPct": [
+    "Kısıt %",
+    "Constraint %"
+  ],
+  "stat.th.onlyA": [
+    "Yalnız A",
+    "Only A"
+  ],
+  "stat.th.onlyB": [
+    "Yalnız B",
+    "Only B"
+  ],
+  "kv.kicker": [
+    "KALİBRASYON",
+    "CALIBRATION"
+  ],
+  "kv.h2a": [
+    "Formül teorik.",
+    "The formula is theory."
+  ],
+  "kv.h2b": [
+    "Ölçüm 1.18 katı.",
+    "Measurement is 1.18×."
+  ],
+  "kv.intro": [
+    "Bellek denklemi yalnız tensörleri sayar. Gerçek llama.cpp, bağlam büyüdükçe hesap tamponunu ve grafik bağlamını da büyütür. 2048–32768 arası beş noktada ölçtük: gözlenen artış teorik formülün 1.18 katı. Panel bu faktörü uyguluyor.",
+    "The memory equation counts tensors only. Real llama.cpp also grows its compute buffer and graphics context with context length. We measured five points from 2048 to 32768: the observed growth is 1.18× the theoretical formula. The panel applies this factor."
+  ],
+  "kv.th.ctx": [
+    "Bağlam",
+    "Context"
+  ],
+  "kv.th.delta": [
+    "Ölçülen ΔVRAM",
+    "Measured ΔVRAM"
+  ],
+  "kv.th.formula": [
+    "Formül",
+    "Formula"
+  ],
+  "kv.th.ratio": [
+    "Oran",
+    "Ratio"
+  ],
+  "kv.slope": [
+    "Eğim",
+    "Slope"
+  ],
+  "kv.observed": [
+    "ölçülen",
+    "observed"
+  ],
+  "kv.predicted": [
+    "formül",
+    "formula"
+  ],
+  "kv.correction": [
+    "Uygulanan düzeltme",
+    "Correction applied"
+  ],
+  "kv.unavailable": [
+    "Kalibrasyon verisi yok.",
+    "Calibration data is missing."
+  ],
+  "kv.note": [
+    "Bu düzeltme olmadan panel marjı olduğundan iyimser gösterir: 32K bağlamda 336 MiB yerine 397 MiB beklenmeli.",
+    "Without this correction the panel would overstate headroom: at 32K context expect 397 MiB rather than 336 MiB."
+  ],
+  "nav.calib": [
+    "Kalibrasyon",
+    "Calibration"
   ]
 }

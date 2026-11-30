@@ -62,14 +62,19 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const html = readIndex();
   const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
   const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
-  const i18njs = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
-  const all = html + panel + solver + i18njs;
+  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js']
+    .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('');
+  const all = html + panel + solver + extra;
   // Dinamik aileler: kodda harfiyen geçmez, veriden ya da değişkenden kurulur.
   // v.* = verdict, tier.* = confidence, note.* = katalog noteKey değerleri.
   const DYNAMIC = /^(v|tier|note)\./;
+  // proof.measured / proof.detected değişkenden kurulur
+  const DYNAMIC_PROOF = /^proof\.(measured|detected|recommended|conditional|unsuitable|not_measured)$/;
+  // stat.strong / stat.sig / stat.ns değerden kurulur (verdict(p))
+  const DYNAMIC_STAT = /^stat\.(strong|sig|ns)$/;
   const unused = Object.keys(dict)
     .filter(k => !k.startsWith('_'))
-    .filter(k => !DYNAMIC.test(k))
+    .filter(k => !DYNAMIC.test(k) && !DYNAMIC_PROOF.test(k) && !DYNAMIC_STAT.test(k))
     .filter(k => !all.includes(k));
   assert.deepStrictEqual(unused, [], 'kullanılmayan anahtar: ' + unused.join(', '));
 });
@@ -168,6 +173,19 @@ test('i18n: EN sözlüğünde Türkçe karakter sızıntısı yok (özel adlar h
 });
 
 /* ---------- 4. Çözücü: 84 kombinasyon (tarayıcısız, Node) ---------- */
+test('bağlam butonları sonucu gerçekten değiştiriyor', () => {
+  // Bu regresyon bir kez kaçtı: bindGroup "button[ctx]" arıyordu, HTML'de
+  // attribute "data-ctx" idi. Butonlar tıklanıyor ama state.ctx hiç değişmiyordu.
+  // 32K seçildiğinde KV belleği 4K'ya göre belirgin biçimde büyümeli.
+  const S = require(path.join(ROOT, 'js/solver.js'));
+  const models = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/model_catalog.json'), 'utf8')).models;
+  const m = models.find(x => x.id === 'M1_Qwen2.5_1.5B');
+  const dev = { vramGb: 12, bandwidthGbs: 360, displayActive: false };
+  const k4 = S.budget(m, dev, { ctx: 4096, kvK: 'q8_0', kvV: 'q4_0' }).kvMiB;
+  const k32 = S.budget(m, dev, { ctx: 32768, kvK: 'q8_0', kvV: 'q4_0' }).kvMiB;
+  assert.ok(k32 > k4 * 5, `32K KV ${k32.toFixed(1)} MiB, 4K ${k4.toFixed(1)} MiB — neredeyse aynı`);
+});
+
 test('çözücü: 7 GPU × 4 amaç × 3 bağlam = 84 kombinasyon, NaN yok', () => {
   const S = require(path.join(ROOT, 'js/solver.js'));
   const gpu = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gpu_catalog.json'), 'utf8'));

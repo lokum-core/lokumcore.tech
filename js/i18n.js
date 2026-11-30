@@ -10,6 +10,10 @@
   const DEFAULT = 'tr';
   const LS_KEY = 'lokum.lang';
   const listeners = [];
+  // init() asenkron; bundan önce T() çağıran katmanlar ham anahtar görür.
+  // Bu söz, çevirinin hazır olduğunu bildirir.
+  let readyResolve;
+  const ready = new Promise((res) => { readyResolve = res; });
   let dict = null;
   let lang = DEFAULT;
   const missing = new Set();
@@ -129,6 +133,7 @@
     lang = detect();
     apply();
     wire();
+    readyResolve();
 
     // test kancası
     window.__lokumI18n = {
@@ -147,7 +152,7 @@
     });
   }
 
-  window.LokumI18n = { init, t, set, onChange, get lang() { return lang; }, LANGS };
+  window.LokumI18n = { init, t, set, onChange, ready, get lang() { return lang; }, LANGS };
 
   // yükle
   if (document.readyState === 'loading') {

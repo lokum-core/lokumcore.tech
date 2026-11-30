@@ -60,6 +60,20 @@
     await detectHardware();
     render();
     window.LokumPanel = { state, render, setGpu, setGoal, setCtx, setPriority };
+
+    // Kanıt kartı geldiğinde kartları yeniden çiz: gerçek ÖLÇÜM değerleri
+    // görünsün. Sözleşme: yalnız doğrulanmış, şeması tutan kart kabul edilir.
+    window.__onProofAccepted = function (card) {
+      if (!card || !card.measured) return;
+      state.proof = card;
+      renderResults();
+    };
+
+    // Yarış durumu: kanıt yuvası bizden önce çalıştıysa kartı buradan al.
+    if (window.LokumProofSlot && window.LokumProofSlot.state &&
+        window.LokumProofSlot.state.card) {
+      window.__onProofAccepted(window.LokumProofSlot.state.card);
+    }
   }
 
   function cacheEls() {
@@ -351,12 +365,16 @@
 
   function bindGroup(group, attr, cb) {
     if (!group) return;
+    // Üç grupta iki farklı yazım var: goal/priority düz attribute (goal="chat"),
+    // ctx ise data- önekli (data-ctx="4096"). İkisini de kabul et.
     group.addEventListener('click', function (e) {
-      const b = e.target.closest('button[' + attr + ']');
+      const b = e.target.closest('button[' + attr + ']') ||
+                e.target.closest('button[data-' + attr + ']');
       if (!b) return;
       group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       b.setAttribute('aria-pressed', 'true');
-      cb(b.getAttribute(attr));
+      const v = b.getAttribute(attr) || b.getAttribute('data-' + attr);
+      if (v != null) cb(v);
     });
   }
 
@@ -452,15 +470,31 @@
     const tierKey = 'tier.' + (e.confidence || 'none');
     const tierClass = 'tier--' + (e.confidence || 'none');
 
+    // Kanıt kartı geldiyse ve bu model/cihazla eşleşiyorsa gerçek sayıları göster.
+    const pf = state.proof;
+    const proofMatch = pf && pf.measured && m.file &&
+      ((pf.model && pf.model.file === m.file) ||
+        (pf.model && pf.model.name && pf.model.name === m.name));
+    // Kanıt kartı bu modeli bu cihazda ölçtüyse rozet ÖLÇÜM'e yükselir.
+    const effConfidence = proofMatch ? 'measured' : (e.confidence || 'none');
+    const effTierKey = 'tier.' + effConfidence;
+    const effTierClass = 'tier--' + effConfidence;
+
     const stats = [];
-    if (b) {
+    if (proofMatch) {
+      const pm = pf.measured;
+      stats.push('ctx <b>' + (pf.params ? pf.params.ctx : '?') + '</b>');
+      if (pm.peak_vram_mib) stats.push(T('proof.peak') + ' <b>' + Math.round(pm.peak_vram_mib) + ' MiB</b>');
+      if (pm.gen_tokens_per_sec) stats.push(T('proof.speed') + ' <b>' + pm.gen_tokens_per_sec.toFixed(1) + ' ' + T('r.tok') + '</b>');
+      if (pm.load_s) stats.push(T('proof.load') + ' <b>' + pm.load_s.toFixed(1) + ' s</b>');
+    } else if (b) {
       stats.push(T('r.kv') + ' <b>' + b.kvK + '/' + b.kvV + '</b>');
       stats.push(T('r.kv') + ' <b>' + fmt(b.kvMiB, 'MiB') + '</b>');
       stats.push(T('r.weights') + ' <b>' + (b.weightsMiB / 1024).toFixed(2) + ' GiB</b>');
       if (b.fits) stats.push(T('r.headroom') + ' <b>' + fmt(b.headroomMiB, 'MiB') + '</b>');
       else stats.push(T('r.need') + ' <b>' + fmt(-b.headroomMiB, 'MiB') + '</b>');
     }
-    if (e.speed) {
+    if (!proofMatch && e.speed) {
       stats.push(T('r.speed') + ' <b>' + e.speed.low.toFixed(0) + '–' + e.speed.high.toFixed(0) + ' ' + T('r.tok') + '</b>');
     }
 
@@ -496,7 +530,7 @@
           '<h3 class="mcard-name">' + esc(m.name || m.id) + '<small>' + esc(m.quant || '') + ' · ' + (m.file_gib || '?') + ' GiB' + (m.params_b ? ' · ' + m.params_b + 'B' : '') + '</small></h3>' +
           '<div class="mcard-badges">' +
             '<span class="verdict verdict--' + verdict + '">' + T('v.' + verdict) + '</span>' +
-            '<span class="tier ' + tierClass + '">' + T(tierKey) + '</span>' +
+            '<span class="tier ' + effTierClass + '">' + T(effTierKey) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="mcard-stats">' + stats.join('<span>·</span>') + speedTag + '</div>' +

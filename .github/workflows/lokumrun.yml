@@ -1,0 +1,43 @@
+name: lokumrun
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lokumrun/**'
+  pull_request:
+    paths:
+      - 'lokumrun/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lokumrun
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache-dependency-path: lokumrun/go.mod
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./... -v
+
+      - name: Altı hedefi derle
+        run: |
+          set -e
+          for t in windows/amd64 windows/arm64 darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+            os="${t%/*}"; arch="${t#*/}"
+            ext=""; [ "$os" = "windows" ] && ext=".exe"
+            out="lokumrun-${os}-${arch}${ext}"
+            GOOS=$os GOARCH=$arch CGO_ENABLED=0 \
+              go build -trimpath -ldflags="-s -w" -o "/tmp/$out" .
+            echo "ok $out $(stat -c%s /tmp/$out) bytes"
+          done

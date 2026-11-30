@@ -1,0 +1,21 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# İşletim sistemi
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Yerel deneme çıktıları
+*.local.*
+
+# Marka master dosyasi — sayfada kullanilmiyor, yerelde durur
+assets/source/
+
+# Derlenmis ikililer: yayin icin gerekli, kaynak lokumrun/ altinda
+# tools/ depoda KALIR (indirme baglantilari icin)

@@ -1,0 +1,50 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bağımlılıklar
+        run: npm ci || npm install
+
+      - name: Chrome kur (site testleri için)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq chromium-browser || sudo apt-get install -y -qq chromium || true
+          which chromium-browser || which chromium || echo "chrome yok — tarayıcı testi atlanır"
+
+      - name: Sözlük ve çözücü testleri (tarayıcısız)
+        run: node --test tests/solver.test.js
+
+      - name: Sunucu başlat
+        run: |
+          python -m http.server 8731 --bind 127.0.0.1 &
+          sleep 2
+          curl -sf http://127.0.0.1:8731/index.html > /dev/null && echo "sunucu hazır"
+
+      - name: Site kabul testleri
+        env:
+          LOKUM_BASE: http://127.0.0.1:8731
+        run: node --test tests/site.test.js
+
+      - name: Fikstür kaynaktan üretilebiliyorsa güncel mi
+        run: |
+          python scripts/make_fixture.py
+          git diff --exit-code data/measured_runs.json \
+            || (echo "::warning::Fikstür kaynaktan farklı; yerelde make_fixture.py çalıştır" && exit 1)

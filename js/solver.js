@@ -30,7 +30,14 @@
     EFF_BASE: 0.30,            // hız verimi modeli: eff = base + span·exp(−params/4)
     EFF_SPAN: 0.12,
     EFF_BAND: 0.30,            // ±%30 güven bandı
-    HEADROOM_CONDITIONAL: 0.06 // bütçenin %6'sından az marj → koşullu
+    HEADROOM_CONDITIONAL: 0.06, // bütçenin %6'sından az marj → koşullu
+    /* KV düzeltmesi — ÖLÇÜLMÜŞ, varsayım değil.
+     * 2048–32768 aralığında (Qwen2.5-1.5B, q8_0/q4_0) tepe VRAM artışı teorik KV
+     * formülünün 1.18 katı çıktı (eğim 0.01211 vs 0.01025 MiB/token, 5 nokta,
+     * kanıt: data/kv_scaling.json). Sebep: llama.cpp ctx ile birlikte hesap
+     * tamponunu ve grafik bağlamını da büyütüyor; formül yalnız tensörleri sayıyor.
+     * Bu faktör uygulanmazsa panel marjı olduğundan iyimser gösterir. */
+    KV_MEASURED_FACTOR: 1.18
   };
 
   /** Amaç → önerilen bağlam uzunluğu (token). */
@@ -68,7 +75,8 @@
   function budget(model, device, opts) {
     const ctx = opts.ctx;
     const weightsMiB = model.file_gib * 1024;
-    const kvMiB = mib(kvBytes(model, ctx, opts.kvK, opts.kvV));
+    // Ölçülmüş düzeltme: teorik KV, gerçek büyümenin 1.18'de 1'i.
+    const kvMiB = mib(kvBytes(model, ctx, opts.kvK, opts.kvV)) * CAL.KV_MEASURED_FACTOR;
     const scratchMiB = device.unified ? 0 : CAL.SCRATCH_MIB;
     const osMiB = osReserveMiB(device, opts.osReserveMiB);
     const usableMiB = device.vramGb * 1024;

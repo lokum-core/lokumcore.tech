@@ -1,0 +1,49 @@
+{
+  "source": "kv_scaling_Qwen2.5-1.5B-Instruct-Q4_K_M_q8_0-q4_0.json",
+  "model": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+  "kv": "q8_0/q4_0",
+  "layers": 28,
+  "kv_dim": 256,
+  "measured_rows": [
+    {
+      "ctx": 2048,
+      "base_vram_mib": 2129.0,
+      "peak_vram_mib": 3273.0,
+      "delta_vram_mib": 1144.0,
+      "predicted_kv_mib": 21.0
+    },
+    {
+      "ctx": 4096,
+      "base_vram_mib": 2123.0,
+      "peak_vram_mib": 3292.0,
+      "delta_vram_mib": 1169.0,
+      "predicted_kv_mib": 42.0
+    },
+    {
+      "ctx": 8192,
+      "base_vram_mib": 2123.0,
+      "peak_vram_mib": 3342.0,
+      "delta_vram_mib": 1219.0,
+      "predicted_kv_mib": 84.0
+    },
+    {
+      "ctx": 16384,
+      "base_vram_mib": 2123.0,
+      "peak_vram_mib": 3441.0,
+      "delta_vram_mib": 1318.0,
+      "predicted_kv_mib": 168.0
+    },
+    {
+      "ctx": 32768,
+      "base_vram_mib": 2123.0,
+      "peak_vram_mib": 3639.0,
+      "delta_vram_mib": 1516.0,
+      "predicted_kv_mib": 336.0
+    }
+  ],
+  "slope_observed_mib_per_token": 0.012109,
+  "slope_predicted_mib_per_token": 0.010254,
+  "slope_ratio": 1.181,
+  "recommended_kv_correction": 1.18,
+  "note": "Ölçülen KV büyümesi formülün %18 üstünde. Sebep: llama.cpp ctx ile birlikte hesap tamponu ve grafik bağlamını da büyütüyor; formül yalnız teorik KV'yi sayıyor. Panel bu faktörü uygulamazsa marjı iyimser gösterir."
+}

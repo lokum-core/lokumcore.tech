@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lokum Core — Yerel Ölçüm</title>
+<style>
+:root{--bg:#050c10;--bg2:#071218;--line:rgba(122,255,214,.14);--text:#effffb;
+--muted:#93aaa8;--cyan:#08d9e5;--mint:#63ed8b;--warn:#f2b544;--bad:#ff6b6b;
+--r:10px;--mono:'DM Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 60px;color:var(--text);line-height:1.55;
+background:radial-gradient(circle at 72% 5%,rgba(0,218,191,.10),transparent 25%),var(--bg);
+font-family:'Space Grotesk',system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(11,28,34,.82),rgba(7,18,24,.62));
+border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:12px}
+.lbl{display:flex;align-items:center;gap:10px;margin:0 0 12px;
+font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lbl::after{content:'';flex:1;height:1px;background:var(--line)}
+label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+text-transform:uppercase;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);
+background:rgba(5,12,16,.8);color:var(--text);font-family:var(--mono);font-size:12px}
+input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{padding:10px 14px;border-radius:6px;border:1px solid var(--cyan);
+background:rgba(8,217,229,.10);color:var(--cyan);font-family:var(--mono);font-size:12px;
+cursor:pointer;margin-top:14px;width:100%}
+button:hover{background:rgba(8,217,229,.18)}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{border-color:var(--line);background:transparent;color:var(--muted)}
+.kv{display:grid;grid-template-columns:104px 1fr auto;gap:8px;padding:6px 0;
+border-bottom:1px solid rgba(122,255,214,.06);align-items:center;font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv dt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.kv dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.tier{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+padding:2px 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.t-measured{color:var(--mint)}.t-inferred{color:var(--muted)}.t-none{color:var(--bad)}
+.verdict{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:4px;
+border:1px solid currentColor;display:inline-block;margin-bottom:12px}
+.v-recommended{color:var(--mint)}.v-conditional{color:var(--warn)}
+.v-unsuitable{color:var(--bad)}.v-not_measured{color:var(--muted)}
+.log{font-family:var(--mono);font-size:11px;color:var(--muted);max-height:200px;
+overflow-y:auto;white-space:pre-wrap;line-height:1.5}
+.foot{margin-top:24px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.foot code{color:var(--cyan);font-family:var(--mono)}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lokum Core — yerel ölçüm</h1>
+  <p class="sub">Bu araç cihazınızda çalışır, hiçbir veri dışarı gitmez. Çıktı bir Çalıştırma Kanıt Kartı'dır.</p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <p class="lbl">Cihaz</p>
+        <div id="device"><span class="muted">algılanıyor…</span></div>
+      </div>
+
+      <div class="card">
+        <p class="lbl">Ölçüm</p>
+        <label for="model">Model dosyası (GGUF)</label>
+        <input id="model" placeholder="D:\modeller\model.gguf" autocomplete="off" spellcheck="false">
+
+        <div class="row2">
+          <div><label for="ctx">Bağlam</label>
+            <select id="ctx">
+              <option>2048</option><option selected>4096</option>
+              <option>8192</option><option>16384</option><option>32768</option>
+            </select></div>
+          <div><label for="ngl">GPU katman</label>
+            <input id="ngl" value="99" inputmode="numeric"></div>
+        </div>
+
+        <div class="row2">
+          <div><label for="kvk">KV K</label>
+            <select id="kvk"><option>f16</option><option selected>q8_0</option><option>q4_0</option></select></div>
+          <div><label for="kvv">KV V</label>
+            <select id="kvv"><option>f16</option><option>q8_0</option><option selected>q4_0</option></select></div>
+        </div>
+
+        <label for="gpus">GPU indeksleri</label>
+        <input id="gpus" placeholder="0  veya  0,1">
+
+        <label for="split">Çift GPU bölme</label>
+        <input id="split" placeholder="0.6,0.4  (boş = otomatik)">
+
+        <button id="go">Ölçümü başlat</button>
+        <button id="quit" class="ghost">Aracı kapat</button>
+      </div>
+
+      <div class="card">
+        <p class="lbl">Günlük</p>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="result">
+        <p class="lbl">Kanıt kartı</p>
+        <div class="muted">Henüz ölçüm yok. Model yolu verip “Ölçümü başlat”a basın.</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">
+    Yönetici yetkisi istemez · servis kurmaz · registry'ye yazmaz · telemetri yok ·
+    geçici klasörü çıkışta siler. Ağa yalnız “siteye gönder” düğmesi için çıkar.<br>
+    Ayrıntı: <code>README.md</code> · Kaynak ve SHA-256: <code>github.com/lokum-core/lokumcore.tech</code>
+  </p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function tier(text, cls) { return `<span class="tier ${cls}">${esc(text)}</span>`; }
+
+async function loadDevice() {
+  try {
+    const d = await fetch('api/device', {cache: 'no-store'}).then(r => r.json());
+    const rows = [];
+    rows.push(`<div class="kv"><dt>İşletim</dt><dd>${esc(d.os)} ${esc(d.os_version || '')}</dd>${tier('tespit','t-measured')}</div>`);
+    if (d.cpu && d.cpu.name) {
+      rows.push(`<div class="kv"><dt>CPU</dt><dd>${esc(d.cpu.name)} (${d.cpu.logical_cores})</dd>${tier('tespit','t-measured')}</div>`);
+    }
+    if (d.memory && d.memory.total_mib) {
+      const g = (d.memory.total_mib / 1024).toFixed(1);
+      const f = d.memory.free_mib ? (d.memory.free_mib / 1024).toFixed(1) : '?';
+      rows.push(`<div class="kv"><dt>RAM</dt><dd>${g} GiB · boş ${f}</dd>${tier('tespit','t-measured')}</div>`);
+    }
+    (d.gpus || []).forEach(g => {
+      const v = g.vram_total_mib ? g.vram_total_mib.toFixed(0) + ' MiB' : '—';
+      rows.push(`<div class="kv"><dt>GPU ${g.index}</dt><dd>${esc(g.name)} · ${v}</dd>${tier(g.source === 'nvidia-smi' ? 'tespit' : 'çıkarım', g.source === 'nvidia-smi' ? 't-measured' : 't-inferred')}</div>`);
+      if (g.driver_version) {
+        rows.push(`<div class="kv"><dt>Sürücü</dt><dd>${esc(g.driver_version)} ${esc(g.driver_model || '')}</dd>${tier('tespit','t-measured')}</div>`);
+      }
+    });
+    if (!d.gpus || !d.gpus.length) {
+      rows.push(`<div class="kv"><dt>GPU</dt><dd>algılanmadı</dd>${tier('yok','t-none')}</div>`);
+    }
+    if (d.llamacpp_path) {
+      rows.push(`<div class="kv"><dt>llama.cpp</dt><dd>${esc(d.llamacpp_path)}</dd>${tier('tespit','t-measured')}</div>`);
+    } else {
+      rows.push(`<div class="kv"><dt>llama.cpp</dt><dd>bulunamadı</dd>${tier('yok','t-none')}</div>`);
+    }
+    $('device').innerHTML = rows.join('');
+    if (!busy && (!d.llamacpp_path)) {
+      $('log').textContent = 'Uyarı: llama-server bulunamadı. Ölçüm için PATH\'e ekleyin ya da --llama-server verin.';
+    }
+  } catch (e) {
+    $('device').innerHTML = `<span class="muted">Algılanamadı: ${esc(e.message)}</span>`;
+  }
+}
+
+async function pollLog() {
+  try {
+    const s = await fetch('api/state', {cache:'no-store'}).then(r => r.json());
+    const el = $('log');
+    el.textContent = (s.log || []).join('\n');
+    el.scrollTop = el.scrollHeight;
+  } catch (e) { /* yoksay */ }
+}
+
+function fmtCard(c) {
+  const cls = 'v-' + (c.verdict || 'not_measured');
+  const out = [`<div class="verdict ${cls}">${esc(c.verdict)} · ${esc(c.confidence)}</div>`];
+  out.push(`<div class="kv"><dt>Kart</dt><dd>${esc(c.card_id)}</dd>${tier(c.confidence === 'measured' ? 'ölçüm' : 'algılama', c.confidence === 'measured' ? 't-measured' : 't-inferred')}</div>`);
+  if (c.model) out.push(`<div class="kv"><dt>Model</dt><dd>${esc(c.model.file)} ${esc(c.model.quant || '')}</dd>${tier('tespit','t-measured')}</div>`);
+  if (c.model && c.model.sha256) out.push(`<div class="kv"><dt>SHA-256</dt><dd>${esc(c.model.sha256.slice(0,24))}…</dd>${tier('tespit','t-measured')}</div>`);
+  if (c.params) out.push(`<div class="kv"><dt>Parametre</dt><dd>ctx=${c.params.ctx} kv=${esc(c.params.kv_k)}/${esc(c.params.kv_v)} ngl=${c.params.n_gpu_layers}</dd>${tier('tespit','t-measured')}</div>`);
+  if (c.measured) {
+    const m = c.measured;
+    if (m.peak_vram_mib) out.push(`<div class="kv"><dt>Tepe VRAM</dt><dd>${m.peak_vram_mib.toFixed(0)} MiB${m.peak_delta_mib ? ' (+' + m.peak_delta_mib.toFixed(0) + ')' : ''}</dd>${tier('ölçüm','t-measured')}</div>`);
+    if (m.gen_tokens_per_sec) out.push(`<div class="kv"><dt>Üretim</dt><dd>${m.gen_tokens_per_sec.toFixed(2)} tok/s</dd>${tier('ölçüm','t-measured')}</div>`);
+    if (m.prompt_tokens_per_sec) out.push(`<div class="kv"><dt>Prompt</dt><dd>${m.prompt_tokens_per_sec.toFixed(2)} tok/s</dd>${tier('ölçüm','t-measured')}</div>`);
+    if (m.load_s) out.push(`<div class="kv"><dt>Yükleme</dt><dd>${m.load_s.toFixed(2)} s</dd>${tier('ölçüm','t-measured')}</div>`);
+    if (m.error) out.push(`<div class="kv"><dt>Hata</dt><dd>${esc(m.error)}</dd>${tier('ölçüm','t-measured')}</div>`);
+  }
+  (c.notes || []).forEach(n => out.push(`<div class="kv"><dt>Not</dt><dd>${esc(n)}</dd></div>`));
+  return out.join('');
+}
+
+$('go').onclick = async () => {
+  if (busy) return;
+  const model = $('model').value.trim();
+  if (!model) { alert('Model dosyası yolu gerekli'); return; }
+  busy = true;
+  $('go').disabled = true;
+  $('result').innerHTML = '<p class="lbl">Kanıt kartı</p><div class="muted">Ölçüm sürüyor… 30–180 saniye.</div>';
+  const t = setInterval(pollLog, 800);
+  try {
+    const body = {
+      model,
+      ctx: parseInt($('ctx').value, 10) || 4096,
+      ngl: parseInt($('ngl').value, 10) || 99,
+      kv_k: $('kvk').value,
+      kv_v: $('kvv').value,
+      gpus: $('gpus').value.trim(),
+      tensor_split: $('split').value.trim()
+    };
+    const r = await fetch('api/measure', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const card = await r.json();
+    $('result').innerHTML = '<p class="lbl">Kanıt kartı</p>' + fmtCard(card);
+    window.__card = card;
+  } catch (e) {
+    $('result').innerHTML = `<p class="lbl">Kanıt kartı</p><div class="muted">Hata: ${esc(e.message)}</div>`;
+  } finally {
+    clearInterval(t);
+    await pollLog();
+    busy = false;
+    $('go').disabled = false;
+  }
+};
+
+$('quit').onclick = async () => {
+  try { await fetch('api/quit', {method: 'POST'}); } catch (e) {}
+  document.body.innerHTML = '<div class="wrap"><h1>Araç kapatıldı</h1>' +
+    '<p class="sub">Geçici klasör silindi. Sekmeyi kapatabilirsiniz.</p></div>';
+};
+
+loadDevice();
+pollLog();
+setInterval(pollLog, 3000);
+</script>
+</body>
+</html>
