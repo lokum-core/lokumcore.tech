@@ -474,6 +474,75 @@ test('tarayıcı: her iki dilde konsol hatası yok, i18n eksik yok, sızıntı y
   console.log('[canlı] DOM hazır:', live.perf.domMs, 'ms');
 });
 
+test('tarayıcı: kanıt kartındaki birden çok GPU panelde ayrı ölçüm satırı olur', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandı] tarayıcı yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const lang of LANGS) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+      page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.waitForSelector('#gpu-select option[value="rtx3060_12"]', { timeout: 15000 });
+
+      const accepted = await page.evaluate(() => {
+        if (!window.LokumProofSlot) return 'proof-slot yok';
+        window.LokumProofSlot.accept({
+          schema: 'lokum.proofcard/1', card_id: 'testcard0001',
+          created_at: new Date().toISOString(),
+          device: {
+            os: 'windows', arch: 'amd64', gpus: [
+              { index: 0, name: 'NVIDIA GeForce RTX 3060', vram_total_mib: 12288, source: 'nvidia-smi' },
+              { index: 1, name: 'NVIDIA GeForce RTX 2080', vram_total_mib: 8192, source: 'nvidia-smi' }
+            ]
+          },
+          verdict: 'recommended', confidence: 'measured',
+          measured: { load_s: 1.2, gen_tokens_per_sec: 24.5, peak_vram_mib: 11000 }
+        }, 'test');
+        return 'gönderildi';
+      });
+      assert.strictEqual(accepted, 'gönderildi');
+
+      await page.waitForFunction(
+        () => window.LokumPanel && window.LokumPanel.state.measuredDevices &&
+          window.LokumPanel.state.measuredDevices.length === 2,
+        { timeout: 15000 }
+      );
+
+      const out = await page.evaluate(() => {
+        const el = document.getElementById('device-card');
+        return {
+          text: el.textContent.replace(/\s+/g, ' '),
+          measuredRows: [...el.querySelectorAll('.row')]
+            .filter(r => r.querySelector('.tier--measured') && /RTX/.test(r.textContent)).length
+        };
+      });
+      assert.ok(/RTX 3060/.test(out.text), `${lang}: 3060 panelde yok`);
+      assert.ok(/RTX 2080/.test(out.text), `${lang}: 2080 panelde yok`);
+      assert.ok(out.measuredRows >= 2, `${lang}: ölçüm satırı ${out.measuredRows}, ≥2 olmalı`);
+      assert.ok(!/20\s*GB/.test(out.text), `${lang}: VRAM toplamları birleştirilmiş (20 GB iddiası)`);
+
+      const note = await page.evaluate(() => {
+        const n = document.getElementById('multi-gpu-note');
+        return n ? { exists: true, hidden: n.hidden, len: n.textContent.trim().length } : { exists: false };
+      });
+      assert.ok(note.exists, `${lang}: tek-GPU sınır notu yok`);
+      assert.ok(!note.hidden && note.len > 20, `${lang}: sınır notu görünür değil`);
+
+      assert.deepStrictEqual(errors, [], `${lang}: konsol hatası\n` + errors.join('\n'));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('tarayıcı: istatistik satırlarında açılır TR/EN açıklama var', async () => {
   const chrome = findChrome();
   if (!chrome) { console.log('[atlandı] tarayıcı yok'); return; }

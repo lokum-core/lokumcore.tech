@@ -1084,6 +1084,10 @@
     "Bu satır ne demek?",
     "What does this row mean?"
   ],
+  "p.multiGpuNote": [
+    "Tarayıcı tek ekran kartı görür; ön analiz bu yüzden tek kart içindir. Birden çok kartın varsa yerel ölçüm aracını çalıştır — kanıt kartı geldiğinde her kart ayrı ve ölçülmüş olarak listelenir.",
+    "A browser sees only one GPU, so this pre-analysis covers a single card. With several cards, run the local measurement tool: once the proof card arrives, every card is listed separately as measured."
+  ],
   "stat.constraint": [
     "Kısıt",
     "Constraint"
