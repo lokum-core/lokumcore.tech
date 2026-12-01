@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 :root{
-  --bg:#050c10;--bg2:#071218;--text:#effffb;--muted:#93aaa8;--cyan:#08d9e5;--mint:#63ed8b;
-  --amber:#f2b544;--line:rgba(122,255,214,.14);--mono:'DM Mono',ui-monospace,Consolas,monospace;
+  --bg:#04090c;--bg2:#071016;--text:#e9f3f0;--muted:#8ba6a1;--cyan:#08d9e5;--mint:#63ed8b;
+  --amber:#f2b544;--line:rgba(139,166,161,.16);--mono:'DM Mono',ui-monospace,Consolas,monospace;
   --sans:'Space Grotesk',system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
@@ -88,6 +88,8 @@ td.lo{color:#ff8b8b}
 tbody tr:last-child td{border-bottom:0}
 caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;color:var(--muted)}
 .note{margin-top:clamp(14px,2.4vh,26px);font:400 12px/1.6 var(--mono);color:var(--muted)}
+.note--wide{max-width:74ch}
+.closing-h{margin-top:clamp(18px,4vh,42px)}
 .path{display:grid;gap:10px;counter-reset:step}
 .path div{
   display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);
@@ -146,7 +148,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
 @media print{
   /* PDF olarak paylasilabilir olmali: her slayt bir sayfa, ekran efekti yok. */
   html,body{height:auto;overflow:visible}
-  body{background:#050c10}
+  body{background:#04090c}
   body:before{display:none}
   .deck{height:auto}
   .slide{
@@ -280,7 +282,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
       <div class="card"><b class="plan">6–9 ay</b><span class="lbl">Lokum Eval</span><p>Türkçe kurumsal görev paketi + marka bağımsız, ölçülebilir kabul maddeleri. Amacımız satın almak değil, kabul kriterinin kendisini ölçülebilir hale getirmek.</p></div>
       <div class="card"><b class="plan">9–12 ay</b><span class="lbl">Kurumsal doğrulama raporu</span><p>“Bu donanım + bu model + bu ayar = bu doğruluk, bu hız, bu maliyet.” Denetimde gösterilebilir, tekrar koşulabilir, kaynak kodu ile hash bağı kurulu.</p></div>
     </div>
-    <p class="note">Ayrıca: kataloğun pinlediği model dosyasının kendi kopyasını yayınladık (Apache-2.0, SHA-256 sabitli) — panelin girdisi de doğrulanabilir olsun diye. Ölçüm profilimiz ayrı ve anonim bir dosya; ayna bunu iddia etmiyor. 2 GiB varlık tavanına sığmayanlar katalogdaki özetle kaynaktan doğrulanıyor.</p>
+    <p class="note">Ayrıca: ölçtüğümüz model dosyasının kendi kopyasını yayınladık (Apache-2.0, SHA-256 sabitli) — yayınladığımız dosya, ölçümü yaptığımız dosyanın kendisi. Kamuya açık veride kimlikler anonim; ham kayıt kanıt kartlarında. 2 GiB tavanına sığmayanlar katalogdaki özetle kaynaktan doğrulanır.</p>
   </section>
 
   <!-- 10 -->
@@ -292,8 +294,8 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
       <div class="card"><span class="lbl">Kabul / doğrulama testi</span><p>Canlıya almadan önce ölçüm; ölçümden sonra regresyon. Model değişirse fark istatistikle görünür.</p></div>
       <div class="card"><span class="lbl">Süreklilik</span><p>Sürücü, sürüm ve yapılandırma değişir; ölçümün tarihi geçer. Yıllık tazelik sözleşmesi buradan doğar.</p></div>
     </div>
-    <p class="note" style="max-width:74ch">Dürüst not: destek programları satın alma garantisi değil, zaman ve kaynak satın alır. İlk gelir kanalı olarak entegratör PoC’ları ve doğrulama raporlarını hedefliyoruz; kurumsal ihale döngüsü bundan uzun sürer ve teknik şartnameye girecek maddelerin <b>marka bağımsız ve ölçülebilir</b> olması zorunlu — bizim ürettiğimiz tam olarak bu.</p>
-    <h1 style="margin-top:clamp(18px,4vh,42px)">Ölçmediysek <em>iddia etmiyoruz.</em></h1>
+    <p class="note note--wide">Kurumsal doğrulama: 27 Kasım 2026 — İTÜ Çekirdek jürisinin değerlendirmesiyle grubumuz İTÜ Çekirdek | BİGG (TÜBİTAK 1812) sürecine kabul edildi. BİGG Ar-Ge finansmanıdır: satın alma garantisi ya da ürün onayı değil, zaman ve kaynak satın alır. İlk gelir kanalı olarak entegratör PoC’ları ve doğrulama raporlarını hedefliyoruz; kurumsal ihale döngüsü bundan uzun sürer ve teknik şartnameye girecek maddelerin <b>marka bağımsız ve ölçülebilir</b> olması zorunlu — bizim ürettiğimiz tam olarak bu.</p>
+    <h1 class="closing-h">Ölçmediysek <em>iddia etmiyoruz.</em></h1>
   </section>
 </main>
 

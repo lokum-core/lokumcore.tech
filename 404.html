@@ -4,27 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>404 | Lokum Core</title>
-<link rel="icon" href="assets/favicon-64.png" sizes="64x64"><link rel="apple-touch-icon" href="assets/symbol-256.webp">
+<title>404 — kayıt bulunamadı | Lokum Core</title>
+<link rel="icon" href="/lokumcore.tech/assets/favicon-64.png" sizes="64x64">
+<link rel="apple-touch-icon" href="/lokumcore.tech/assets/symbol-256.webp">
 <style>
-:root{color-scheme:dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#061015;color:#e7f0f4;
-font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
-.box{max-width:34rem;padding:2rem;text-align:center}
-h1{font-size:3rem;margin:0 0 .25rem;letter-spacing:-.02em}
-p{margin:0 0 1.5rem;color:#9fb3bd}
-a.btn{display:inline-block;padding:.75rem 1.25rem;border-radius:.6rem;background:#22d3ee;color:#04141a;
-text-decoration:none;font-weight:600}
-a.btn:hover{background:#67e8f9}
-small{color:#6b8794}
+/* Site diliyle aynı enstrüman kimliği; sayfalar derin URL'lerden de servis
+   edilebildiği için tüm yollar köke sabitlenmiştir. */
+@import url('/lokumcore.tech/assets/fonts/fonts.css');
+:root{
+  color-scheme:dark;
+  --bg:#04090c; --bg-1:#071016; --text:#e9f3f0; --muted:#8ba6a1; --dim:#6e8883;
+  --mint:#63ed8b; --amber:#f2b544; --line:rgba(139,166,161,.16); --line-soft:rgba(139,166,161,.07);
+  --sans:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'DM Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;
+  background:var(--bg);color:var(--text);
+  font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(139,166,161,.055) 1px,transparent 1.4px);
+  background-size:34px 34px;
+}
+.box{
+  position:relative;width:min(640px,100% - 48px);
+  border:1px solid var(--line);border-radius:12px;background:var(--bg-1);
+  padding:clamp(26px,5vw,48px);
+  box-shadow:0 30px 80px -50px rgba(0,0,0,.9),inset 0 1px 0 rgba(233,243,240,.04);
+}
+.rec{
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--amber);display:flex;align-items:center;gap:12px;margin:0 0 22px;
+}
+.rec::after{content:'';flex:1;height:1px;background:var(--line)}
+h1{
+  margin:0;font-family:var(--mono);font-weight:500;
+  font-size:clamp(56px,14vw,96px);line-height:1;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+h1 span{color:var(--mint)}
+.tr{margin-top:18px;font-size:16px}
+.tr b{color:var(--text)}
+.tr, .en{color:var(--muted)}
+.en{margin-top:10px;font-size:13.5px}
+.en em{font-style:normal;color:var(--dim)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+a.btn,a.ghost{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:6px;
+  font-size:14px;font-weight:700;text-decoration:none;
+}
+a.btn{background:var(--mint);color:#02060a}
+a.btn:hover{background:#7df2a0}
+a.ghost{border:1px solid var(--line);color:var(--text);font-weight:400;font-family:var(--mono);font-size:12px}
+a.ghost:hover{border-color:var(--mint)}
+a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.meta{
+  margin-top:26px;padding-top:14px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:10px;color:var(--dim);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
 </style>
 </head>
 <body>
 <main class="box">
-<h1>404</h1>
-<p>Bu adres Lokum Core'da yok. Ana sayfadan devam edebilirsiniz.</p>
-<a class="btn" href="/lokumcore.tech/">Ana sayfaya dön</a>
-<p style="margin-top:1.5rem"><small>This page was not found in Lokum Core. <a style="color:#22d3ee" href="/lokumcore.tech/?lang=en">Continue in English</a></small></p>
+  <p class="rec">kayıt defteri · hata 404</p>
+  <h1>4<span>04</span></h1>
+  <p class="tr"><b>Bu adres Lokum Core kayıtlarında yok.</b> Ana sayfadan devam edebilirsiniz.</p>
+  <p class="en"><em>This address is not in the Lokum Core records.</em>
+    <a href="/lokumcore.tech/?lang=en" style="color:inherit">Continue in English</a></p>
+  <div class="actions">
+    <a class="btn" href="/lokumcore.tech/">Ana sayfaya dön <span aria-hidden="true">→</span></a>
+    <a class="ghost" href="/lokumcore.tech/#console">Ölçüm paneli</a>
+  </div>
+  <p class="meta"><span>lokumcore.tech</span><span>nginx 404 · no such record</span></p>
 </main>
 </body>
 </html>

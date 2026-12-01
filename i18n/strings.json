@@ -21,8 +21,8 @@
     "Model"
   ],
   "hero.badge": [
-    "İTÜ Çekirdek BiGG 2027-1 programına kabul edildi",
-    "Accepted into the İTÜ Çekirdek BiGG 2027-1 programme"
+    "SIFIR ÜÇÜNCÜ TARAF İSTEĞİ · ÖLÇÜM TARAYICIDA · VERİ DOSYALARI AÇIK",
+    "ZERO THIRD-PARTY REQUESTS · MEASUREMENT STAYS IN YOUR BROWSER · DATA FILES ARE OPEN"
   ],
   "hero.kicker": [
     "YEREL YAPAY ZEKÂ İÇİN DONANIM FARKINDALIKLI KARAR MOTORU",
@@ -33,8 +33,8 @@
     "Lokum Core analyses GPU, CPU, memory and runtime conditions to determine suitable local models, quantisation, context length and CPU/GPU workload split. Every recommendation is backed by short measurements taken on the user's own device and a reproducible proof record."
   ],
   "hero.cta1": [
-    "Motoru keşfet <span>↓</span>",
-    "Explore the engine <span>↓</span>"
+    "Paneli aç <span>↓</span>",
+    "Open the panel <span>↓</span>"
   ],
   "hero.cta2": [
     "İş birliği görüşmesi <span>↗</span>",
@@ -301,12 +301,12 @@
     "The formula is validated against measurement."
   ],
   "method.h2b": [
-    "Sapma sıfır.",
-    "Deviation is zero."
+    "Sapma ±26 MiB bandında.",
+    "Deviation inside a ±26 MiB band."
   ],
   "method.intro": [
-    "Bellek denklemi, iki GPU mimarisinde yapılmış 10 ölçülmüş koşunun tamamını birebir üretir. Aşağıdaki tablo ham ölçümlerden türetilmiştir; testler bu fikstüre karşı koşar.",
-    "The memory equation reproduces all ten measured runs across two GPU architectures exactly. The table below is derived from raw measurements; the test suite runs against this fixture."
+    "Bellek denklemi, iki GPU mimarisinde yapılmış 10 ölçülmüş koşunun tamamında tepe belleği ölçülenle ±26 MiB bandı içinde üretir; 9/10 durumda tutucudur. Aşağıdaki tablo ham ölçümlerden türetilmiştir; testler bu fikstüre karşı koşar.",
+    "Across all ten measured runs on two GPU architectures the memory equation reproduces peak memory within a ±26 MiB band of the measurement; it is conservative in 9 of 10 runs. The table below is derived from raw measurements; the test suite runs against this fixture."
   ],
   "method.th.run": [
     "Koşu",
@@ -512,37 +512,125 @@
     "Sıfırdan başlamıyoruz.<br><span>Çalışan ölçüm laboratuvarını kanıt üreten ürüne dönüştürüyoruz.</span>",
     "We are not starting from zero.<br><span>We are turning a working measurement lab into a product that produces proof.</span>"
   ],
+  "sig.kicker": [
+    "Kurumsal doğrulama",
+    "Institutional signal"
+  ],
+  "sig.title": [
+    "İTÜ Çekirdek jüri değerlendirmesi",
+    "İTÜ Çekirdek jury evaluation"
+  ],
+  "sig.body": [
+    "27 Kasım 2026 — İTÜ Çekirdek jürisinin değerlendirmesiyle grubumuz İTÜ Çekirdek | BİGG (TÜBİTAK 1812) sürecine kabul edildi.",
+    "27 November 2026 — our team was accepted into the İTÜ Çekirdek | BİGG (TÜBİTAK 1812) programme following the İTÜ Çekirdek jury evaluation."
+  ],
+  "sig.pill": [
+    "kabul yazısı elimizde",
+    "acceptance letter on file"
+  ],
+  "sig.logoAlt": [
+    "TÜBİTAK BİGG — Bireysel Genç Girişimci programı logosu",
+    "TUBITAK BIGG (Individual Young Entrepreneur) programme logo"
+  ],
+  "sig.note": [
+    "BİGG bir Ar-Ge finansmanıdır: satın alma garantisi ya da ürün onayı değildir. Kaynak gösteren ölçümlerimiz ve indirilebilir aracımız bu finanmandan bağımsız olarak doğrulanabilir.",
+    "BİGG is R&D funding: it is not a purchase guarantee or a product endorsement. Our cited measurements and downloadable tool remain verifiable independently of this funding."
+  ],
   "proof.m1": [
-    "GPU mimarisi",
-    "GPU architectures"
+    "ölçülmüş cihaz koşusu",
+    "measured device runs"
   ],
   "proof.m1s": [
-    "Ampere ve Turing üzerinde gerçek ölçümler",
-    "Real measurements on Ampere and Turing"
+    "iki GPU mimarisi: Ampere ve Turing",
+    "two GPU architectures: Ampere and Turing"
   ],
   "proof.m2": [
-    "Yerel model sınıfı",
-    "Local model classes"
+    "eşleşmiş McNemar karşılaştırması",
+    "paired McNemar comparisons"
   ],
   "proof.m2s": [
-    "Farklı büyüklük ve bellek baskısı profilleri",
-    "Different sizes and memory-pressure profiles"
+    "192 kısıt birimi, %95 Wilson aralıklarıyla",
+    "192 constraint units, with 95% Wilson intervals"
   ],
   "proof.m3": [
-    "Türkçe görev",
-    "Turkish tasks"
+    "kayıt, tek değerlendirme koşusunda",
+    "records in one evaluation run"
   ],
   "proof.m3s": [
-    "Kalibrasyon, geliştirme ve kör sınama ayrımı",
-    "Calibration, development and blind test split"
+    "531 biçim kurtarma + 140 IFEval",
+    "531 format-recovery + 140 IFEval"
   ],
   "proof.m4": [
-    "Kör sınama görevi",
-    "Blind test tasks"
+    "kör görev, koşu başına",
+    "held-out tasks per run"
   ],
   "proof.m4s": [
-    "Geliştirme sırasında kullanılmayan ayrı bölüm",
-    "A separate split never used during development"
+    "geliştirmede hiç kullanılmayan ayrı bölüm",
+    "a separate split never used during development"
+  ],
+  "proof.m5": [
+    "katalog modeli",
+    "catalog models"
+  ],
+  "proof.m5s": [
+    "SHA-256 özeti katalogda pimlenmiş",
+    "each with a SHA-256 digest pinned in the catalog"
+  ],
+  "proof.m6": [
+    "katalog GPU profili",
+    "GPU profiles in the catalog"
+  ],
+  "proof.m6s": [
+    "panel bu kadar kartı VRAM ve bant genişliğiyle çözer",
+    "the panel resolves this many cards by VRAM and bandwidth"
+  ],
+  "proof.m7": [
+    "değerlendirme koşusu",
+    "evaluation runs"
+  ],
+  "proof.m7s": [
+    "2 model sınıfı, 4 KV yapılandırması",
+    "2 model classes, 4 KV configurations"
+  ],
+  "ledger.label": [
+    "MASTADA: 10 ÖLÇÜLMÜŞ KOŞU — TEPE VRAM VE ÜRETİM HIZI",
+    "UP FRONT: 10 MEASURED RUNS — PEAK VRAM AND GEN SPEED"
+  ],
+  "ledger.src": [
+    "kaynak: data/measured_runs.json — grafik kütüphanesiz, tarayıcıda çizilir",
+    "source: data/measured_runs.json — drawn in the browser, no chart library"
+  ],
+  "ledger.note": [
+    "Bar, tepe belleğin kart limitine oranını gösterir; sonda yazılı sayı ölçülmüş üretim hızıdır.",
+    "The bar shows peak memory as a share of the card limit; the trailing number is measured gen speed."
+  ],
+  "ledger.aria": [
+    "Ölçülmüş koşuların bellek ve hız kaydının grafiği",
+    "Chart of the measured run memory and speed record"
+  ],
+  "ledger.th.run": [
+    "koşu",
+    "run"
+  ],
+  "ledger.th.card": [
+    "kart",
+    "card"
+  ],
+  "ledger.th.kv": [
+    "KV önbellek",
+    "KV cache"
+  ],
+  "ledger.th.peak": [
+    "tepe MiB",
+    "peak MiB"
+  ],
+  "ledger.th.speed": [
+    "hız tok/s",
+    "speed tok/s"
+  ],
+  "ledger.limit": [
+    "kart limiti",
+    "card limit"
   ],
   "proof.s1": [
     "LOW LEVEL",
@@ -685,8 +773,8 @@
     "Decision engine and catalog"
   ],
   "roadmap.p1p": [
-    "15 model × 7 GPU profili, bellek denklemi ve hız modeli; panel tarayıcıda canlı.",
-    "15 models x 7 GPU profiles, the memory equation and a speed model; the panel is live in the browser."
+    "15 model × 56 GPU profili, bellek denklemi ve hız modeli; panel tarayıcıda canlı.",
+    "15 models x 56 GPU profiles, the memory equation and a speed model; the panel is live in the browser."
   ],
   "roadmap.p2t": [
     "Cihazda ölçüm aracı",
@@ -772,42 +860,6 @@
     "© 2026 Lokum Core",
     "© 2026 Lokum Core"
   ],
-  "hero.fc1a": [
-    "GPU PROFİLİ",
-    "GPU PROFILE"
-  ],
-  "hero.fc1b": [
-    "12 GB VRAM",
-    "12 GB VRAM"
-  ],
-  "hero.fc1c": [
-    "CUDA • WDDM",
-    "CUDA • WDDM"
-  ],
-  "hero.fc2a": [
-    "MODEL ADAYI",
-    "MODEL CANDIDATE"
-  ],
-  "hero.fc2b": [
-    "GGUF • Q4/Q5",
-    "GGUF • Q4/Q5"
-  ],
-  "hero.fc2c": [
-    "Bağlam / hız dengesi",
-    "Context / speed balance"
-  ],
-  "hero.fc3a": [
-    "YEREL DOĞRULAMA",
-    "LOCAL VERIFICATION"
-  ],
-  "hero.fc3b": [
-    "ÖLÇ → KANITLA",
-    "MEASURE → PROVE"
-  ],
-  "hero.fc3c": [
-    "Bellek • hız • bağlam • kararlılık",
-    "Memory • speed • context • stability"
-  ],
   "p.selectGpu": [
     "— Kart seç —",
     "— Select a card —"
@@ -885,8 +937,8 @@
     "Lokum Core is a hardware-aware model selection engine that analyses a machine and determines which local AI models and runtime configurations fit, then verifies them with on-device measurements."
   ],
   "note.labProfile": [
-    "Laboratuvar ölçüm kaydı: model dosyası yerel derleme, kamuya açık indirme değil.",
-    "Lab measurement record: the model file is a local build, not a public download."
+    "Laboratuvar ölçüm kaydı: ölçüm, kanıt kartındaki model dosyası üzerinde yapıldı; kamuya açık veri setinde kimlikler anonim (M1/M2).",
+    "Lab measurement record: measured on the model file listed in the proof card; identifiers are anonymised (M1/M2) in the published dataset."
   ],
   "proof.title": [
     "Çalıştırma Kanıt Kartı",
@@ -1421,7 +1473,7 @@
     "This row was measured on our lab machine; it is not your PC's speed. Run the local tool for your own figure."
   ],
   "mir.kicker": [
-    "MODEL AYNASI",
+    "MODEL DOSYASI KENDİ REPOMUZDA",
     "MODEL MIRROR"
   ],
   "mir.intro": [
@@ -1441,16 +1493,16 @@
     "Verify after download: Get-FileHash (Windows) or sha256sum -c model_SHA256SUMS.txt (Linux/macOS). The digest must match the value below exactly."
   ],
   "mir.note": [
-    "Dürüst sınır: «Ölçülmüş» rozetli sayılar laboratuvar profilimizden gelir; o dosya anonimleştirilmiş, aynı sınıf yerel bir derlemedir ve bu dosya değildir. Bu aynanın garanti ettiği şey indirdiğin baytların kataloğun pinlediği özetle birebir aynı olmasıdır.",
-    "Honest boundary: the MEASURED-badged figures come from our lab profile, an anonymized same-class local build that is not this file. What this mirror guarantees is that the bytes you download match the digest our catalog pins."
+    "Dürüst sınır: yayınladığımız dosya, değerlendirme ve held-out koşularını yaptığımız dosyanın kendisidir — özet, kanıt kartlarındaki model.sha256 değeriyle birebir aynıdır (9 kartın 8'i bu dosyayı kaydediyor). VRAM/hız tablosundaki laboratuvar koşuları ise aynı model sınıfının ayrı bir yerel derlemesiyle ölçüldü; o derlemenin özeti kataloğun lab satırında pimli, dosya bizde duruyor. Kalan sınır şu: kamuya açık veri setinde model ve makine kimlikleri anonimleştirildi (M1/M2, yol yok); ölçümün ham kaydı laboratuvar kanıt kartlarında duruyor.",
+    "Honest boundary: the file we publish is the file our evaluation and held-out runs used — its digest matches the model.sha256 value in the lab proof cards exactly (8 of the 9 cards record this file). The lab runs in the VRAM/speed table were measured with a separate local build of the same model class; that build's digest is pinned in the lab row of the catalog and the file stays with us. The remaining boundary: in the public dataset, model and machine identifiers are anonymised (M1/M2, no paths); the raw measurement record lives in the proof cards."
   ],
   "mir.skipped": [
-    "Aynalanmayan: {file} ({license}, {size}) — GitHub'ın asset başına 2 GiB tavanına sığmıyor. Katalogdaki özetle kaynağından doğrula.",
+    "Repoya alınmayan: {file} ({license}, {size}) — GitHub'ın dosya başına 2 GiB tavanına sığmıyor. Katalogdaki özetle kaynağından doğrula.",
     "Not mirrored: {file} ({license}, {size}) — exceeds GitHub's 2 GiB per-asset limit. Verify it at the source using the digest in the catalog."
   ],
   "mir.unavailable": [
-    "Model aynası listesi alınamadı; katalogdaki SHA-256 pinleri yine de geçerli.",
-    "Could not load the model mirror list; the SHA-256 pins in the catalog still stand."
+    "Model dosyası listesi alınamadı; katalogdaki SHA-256 pinleri yine de geçerli.",
+    "Could not load the published model file list; the SHA-256 pins in the catalog still stand."
   ],
   "mir.release": [
     "Release notu ve sınırlar",

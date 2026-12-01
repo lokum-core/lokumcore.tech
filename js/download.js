@@ -77,9 +77,10 @@
       esc(T('dl.source')) + '</a></p>';
   }
 
-  /* Model aynası: kataloğun SHA-256 pinini yayınladığımız dosyanın kendi kopyamızda
-   * duran hali. İddia küçük ve doğru: indirdiğin bayt = pinlediğimiz özet. Ölçüm
-   * sayılarının kaynağı olan laboratuvar profili farklı bir dosyadır; not orada. */
+  /* Model dosyası: kataloğun SHA-256 pinini yayınladığımız dosyanın kendi
+   * kopyamızda duran hali. İddia küçük ve doğru: indirdiğin bayt = pinlediğimiz
+   * özet — ve ölçtüğümüz dosyanın kendisi. Kimlikler kamuya açık veride anonim;
+   * ham kayıt laboratuvar kanıt kartlarında. */
   function renderMirror() {
     const out = document.getElementById('mirror-slot');
     if (!out) return;

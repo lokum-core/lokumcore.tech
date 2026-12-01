@@ -62,7 +62,7 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const html = readIndex();
   const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
   const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
-  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js', 'js/probe-ui.js']
+  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js', 'js/probe-ui.js', 'js/readouts.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('');
   const all = html + panel + solver + extra;
   // Dinamik aileler: kodda harfiyen geçmez, veriden ya da değişkenden kurulur.
@@ -211,6 +211,81 @@ test('i18n: EN sözlüğünde Türkçe karakter sızıntısı yok (özel adlar h
     .filter(k => trChars.test(dict[k][1].replace(PROPER, '')));
   assert.deepStrictEqual(bad, [],
     'EN metninde Türkçe karakter var:\n' + bad.map(k => `${k}: ${dict[k][1]}`).join('\n'));
+});
+
+/* ---------- 3b. Metrik rayı: sayılar veriden türemek zorunda ---------- */
+function deriveTiles() {
+  const measured = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/measured_runs.json'), 'utf8'));
+  const stats = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/statistics.json'), 'utf8'));
+  const models = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/model_catalog.json'), 'utf8')).models;
+  const gpus = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gpu_catalog.json'), 'utf8')).entries;
+  const maxTasks = Math.max(...stats.runs.map(r => r.mc_n + r.if_n));
+  return {
+    deviceRuns: measured.length,          // ölçülmüş cihaz koşusu
+    evalRuns: stats.runs.length,          // değerlendirme koşusu
+    tasksPerRun: maxTasks,                // 531 biçim + 140 IFEval = 671
+    heldout: stats.meta.heldout_per_run,  // veride yayınlanıyor; aşağıdaki çıtpa 120'ye kilitler
+    pairs: stats.pairs.length,            // McNemar karşılaştırması
+    models: models.length,                // SHA-256 pinli katalog modeli
+    gpus: gpus.length                     // GPU profili
+  };
+}
+
+test('metrik rayı: HTML varsayılanları data türeviyle birebir aynı (no-JS dürüstlüğü)', () => {
+  const html = readIndex();
+  const tiles = {};
+  for (const m of html.matchAll(/data-metric="([a-zA-Z]+)">([^<]+)</g)) tiles[m[1]] = m[2].trim();
+  const want = deriveTiles();
+  for (const k of Object.keys(want)) {
+    assert.ok(tiles[k] !== undefined, `tile yok: ${k}`);
+    assert.strictEqual(Number(tiles[k]), want[k], `${k}: HTML varsayılanı ${tiles[k]} != data türevi ${want[k]}`);
+  }
+  assert.ok(want.tasksPerRun === 671 && want.heldout === 120,
+    'çıtpa bozuldu: 671 görev / 120 held-out beklenir');
+});
+
+test('metrik rayı + mastad: DOM data türevini gösteriyor', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    await page.goto(`${BASE}/index.html?lang=tr`, { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForFunction(() => window.LokumReadouts && window.LokumReadouts.values, { timeout: 15000 });
+    const dom = await page.evaluate(() => {
+      const tiles = {};
+      document.querySelectorAll('[data-metric]').forEach(el => {
+        tiles[el.getAttribute('data-metric')] = Number(el.textContent.trim());
+      });
+      const rows = [...document.querySelectorAll('.ledger-table tbody tr')].map(tr =>
+        [...tr.children].map(td => td.textContent.trim()));
+      return { tiles, rows, hasSvg: !!document.querySelector('#ledger-viz svg') };
+    });
+    const want = deriveTiles();
+    for (const k of Object.keys(want)) {
+      assert.strictEqual(dom.tiles[k], want[k], `${k}: DOM ${dom.tiles[k]} != data ${want[k]}`);
+    }
+    // mastad tablosu ham ölçümle birebir: run, kart, tepe MiB, hız
+    const measured = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/measured_runs.json'), 'utf8'));
+    assert.strictEqual(dom.rows.length, measured.length, 'mastad satır sayısı ölçümle aynı değil');
+    for (const r of measured) {
+      const row = dom.rows.find(x => x[0] === r.run_id);
+      assert.ok(row, `satır yok: ${r.run_id}`);
+      assert.strictEqual(row[1], r.device_id);
+      assert.strictEqual(Number(row[3]), r.measured.peak_mib);
+      assert.strictEqual(Number(row[4]), r.measured.gen_ts);
+    }
+    assert.ok(dom.hasSvg, 'mastad grafiği çizilmedi');
+    assert.deepStrictEqual(errors, [], errors.join(' | '));
+  } finally {
+    await browser.close();
+  }
 });
 
 /* ---------- 4. Çözücü: 84 kombinasyon (tarayıcısız, Node) ---------- */

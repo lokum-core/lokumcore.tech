@@ -1,5 +1,7 @@
 {
   "meta": {
+    "heldout_per_run": 120,
+    "heldout_source": "Koşu başına held-out görev sayısı; bakıcının ham kayıtlarındaki *_heldout.jsonl dosyalarının satır sayısı (8 koşu × 120 satır). Kamuya açık veri setinde ham satırlar yayınlanmıyor, yalnız sayısı yayınlanıyor.",
     "notes": [
       "Wilson aralığı, McNemar eşleşmiş tasarım için doğru belirsizlik ölçüsüdür.",
       "IFEval kısıt satırları görev değil kısıt birimidir; aynı görev birden çok kısıt üretir.",

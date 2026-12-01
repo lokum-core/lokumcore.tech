@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#061015">
+  <meta name="theme-color" content="#04090c">
   <meta name="description" content="Lokum Core, mevcut donanımı analiz ederek uygun yerel yapay zekâ modellerini ve çalıştırma yapılandırmalarını belirlemeyi ve yerel testlerle doğrulamayı hedefleyen donanım farkındalıklı model seçim motorudur.">
   <meta property="og:title" content="Lokum Core | Yerel Yapay Zekâ için Donanım Farkındalıklı Karar Motoru">
   <meta property="og:description" content="Donanımı tanı. Uygun modeli seç. Yerinde doğrula.">
@@ -25,22 +25,20 @@
   <link rel="alternate" hreflang="x-default" href="https://lokum-core.github.io/lokumcore.tech/">
   <title>Lokum Core | Donanımı Tanı. Modeli Seç. Yerinde Doğrula.</title>
   <link rel="icon" href="assets/favicon-64.png" sizes="64x64"><link rel="apple-touch-icon" href="assets/symbol-256.webp">
-  <link rel="stylesheet" href="styles.css?v=11">
-  <link rel="stylesheet" href="panel.css?v=11">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="panel.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
-  <div class="noise" aria-hidden="true"></div>
-  <div class="cursor-glow" aria-hidden="true"></div>
-
   <header class="topbar" id="top">
     <a class="brand" href="#top" aria-label="Lokum Core ana sayfa">
       <img src="assets/symbol-256.webp" width="36" height="36" alt="Lokum Core amblemi">
-      <span>LOKUM CORE</span>
+      <span>LOKUM&nbsp;CORE</span>
     </a>
     <nav aria-label="Ana menü">
-      <a href="#engine" data-i18n="nav.engine">Motor</a>
       <a href="#console" data-i18n="nav.console">Panel</a>
       <a href="#tool" data-i18n="nav.tool">Araç</a>
+      <a href="#engine" data-i18n="nav.engine">Motor</a>
       <a href="#calibration" data-i18n="nav.calib">Kalibrasyon</a>
       <a href="#statistics" data-i18n="nav.stats">İstatistik</a>
       <a href="#proof" data-i18n="nav.proof">Kanıt altyapısı</a>
@@ -57,72 +55,66 @@
   </header>
 
   <main>
+    <!-- MASTHEAD: başlık solda, ölçüm kaydı sağda — site bir ölçüm cihazı gibi açılır -->
     <section class="hero section-shell">
       <div class="hero-copy reveal">
-        <div class="status-pill"><span class="pulse"></span> <span data-i18n="hero.badge">İTÜ Çekirdek BiGG 2027-1 programına kabul edildi</span></div>
+        <div class="status-chip"><span class="pulse" aria-hidden="true"></span><span data-i18n="hero.badge">SIFIR ÜÇÜNCÜ TARAF İSTEĞİ · ÖLÇÜM TARAYICIDA · VERİ DOSYALARI AÇIK</span></div>
         <p class="kicker" data-i18n="hero.kicker">YEREL YAPAY ZEKÂ İÇİN DONANIM FARKINDALIKLI KARAR MOTORU</p>
         <h1 data-i18n-html="hero.h1">Donanımı tanı.<br><span>Modeli seç.</span><br>Yerinde doğrula.</h1>
         <p class="hero-text" data-i18n="hero.text">Lokum Core; GPU, CPU, bellek ve çalışma koşullarını analiz ederek uygun yerel yapay zekâ modeli, kuantizasyon, bağlam uzunluğu ve CPU/GPU yük paylaşımı seçeneklerini belirlemeyi hedefler. Her öneri, kullanıcının cihazında yapılan kısa ölçümler ve tekrar üretilebilir bir kanıt kaydıyla doğrulanır.</p>
         <div class="hero-actions">
-          <a class="primary-btn" href="#engine" data-i18n-html="hero.cta1">Motoru keşfet <span>↓</span></a>
+          <a class="primary-btn" href="#console" data-i18n-html="hero.cta1">Paneli aç <span>↓</span></a>
           <a class="secondary-btn" href="mailto:eren_can@anadolu.edu.tr?subject=Lokum%20Core%20İş%20Birliği" data-i18n-html="hero.cta2">İş birliği görüşmesi <span>↗</span></a>
         </div>
-        <div class="trust-row">
-          <div><b data-i18n="hero.t1">Kanıtlı</b><span data-i18n="hero.t1s">Her önerinin ölçüm kaydı</span></div>
-          <div><b data-i18n="hero.t2">Açıklanabilir</b><span data-i18n="hero.t2s">Gerekçe, güven düzeyi ve risk</span></div>
-          <div><b data-i18n="hero.t3">Tekrar üretilebilir</b><span data-i18n="hero.t3s">Model, çalışma zamanı ve profil kimliği</span></div>
-        </div>
+        <ul class="trust-row">
+          <li><b data-i18n="hero.t1">Kanıtlı</b><span data-i18n="hero.t1s">Her önerinin ölçüm kaydı</span></li>
+          <li><b data-i18n="hero.t2">Açıklanabilir</b><span data-i18n="hero.t2s">Gerekçe, güven düzeyi ve risk</span></li>
+          <li><b data-i18n="hero.t3">Tekrar üretilebilir</b><span data-i18n="hero.t3s">Model, çalışma zamanı ve profil kimliği</span></li>
+        </ul>
       </div>
 
-      <div class="hero-visual reveal" aria-label="Lokum Core karar motoru görseli">
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="scan-line"></div>
-        <img class="core-logo" src="assets/symbol-512.webp" width="320" height="320" alt="Lokum Core sembolü">
-        <div class="float-card card-gpu"><small data-i18n="hero.fc1a">GPU PROFİLİ</small><strong data-i18n="hero.fc1b">12 GB VRAM</strong><span data-i18n="hero.fc1c">CUDA • WDDM</span></div>
-        <div class="float-card card-model"><small data-i18n="hero.fc2a">MODEL ADAYI</small><strong data-i18n="hero.fc2b">GGUF • Q4/Q5</strong><span data-i18n="hero.fc2c">Bağlam / hız dengesi</span></div>
-        <div class="float-card card-verify"><small data-i18n="hero.fc3a">YEREL DOĞRULAMA</small><strong data-i18n="hero.fc3b">ÖLÇ → KANITLA</strong><span data-i18n="hero.fc3c">Bellek • hız • bağlam • kararlılık</span></div>
-      </div>
+      <figure class="hero-visual reveal" id="ledger" data-i18n-attr="aria-label:ledger.aria">
+        <figcaption class="ledger-head"><span data-i18n="ledger.label">MASTADA: 10 ÖLÇÜLMÜŞ KOŞU — TEPE VRAM VE ÜRETİM HIZI</span></figcaption>
+        <div id="ledger-viz" data-lights="off"></div>
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="ledger.th.run">koşu</th>
+              <th scope="col" data-i18n="ledger.th.card">kart</th>
+              <th scope="col" data-i18n="ledger.th.kv">KV önbellek</th>
+              <th scope="col" data-i18n="ledger.th.peak">tepe MiB</th>
+              <th scope="col" data-i18n="ledger.th.speed">hız tok/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-run="M1_1.5B_P_STRICT"><td>M1_1.5B_P_STRICT</td><td>RTX_3060</td><td>q8_0/q8_0</td><td>3085.56</td><td>125.5</td></tr>
+            <tr data-run="M1_1.5B_P_BALANCED"><td>M1_1.5B_P_BALANCED</td><td>RTX_3060</td><td>q8_0/q4_0</td><td>3078.06</td><td>121.1</td></tr>
+            <tr data-run="M1_1.5B_B1_UPSTREAM_FIT"><td>M1_1.5B_B1_UPSTREAM_FIT</td><td>RTX_3060</td><td>f16/f16</td><td>3095.56</td><td>153.4</td></tr>
+            <tr data-run="M1_1.5B_B4_FIXED_Q4"><td>M1_1.5B_B4_FIXED_Q4</td><td>RTX_3060</td><td>q4_0/q4_0</td><td>3075.56</td><td>124.2</td></tr>
+            <tr data-run="M1_1.5B_B5_MANUAL_EXPERT"><td>M1_1.5B_B5_MANUAL_EXPERT</td><td>RTX_3060</td><td>q8_0/q8_0</td><td>3082.56</td><td>126.2</td></tr>
+            <tr data-run="M2_4B_P_STRICT"><td>M2_4B_P_STRICT</td><td>RTX_2080</td><td>q8_0/q8_0</td><td>2858.32</td><td>67.2</td></tr>
+            <tr data-run="M2_4B_P_BALANCED"><td>M2_4B_P_BALANCED</td><td>RTX_2080</td><td>q8_0/q4_0</td><td>2840.32</td><td>67.5</td></tr>
+            <tr data-run="M2_4B_B1_UPSTREAM_FIT"><td>M2_4B_B1_UPSTREAM_FIT</td><td>RTX_2080</td><td>f16/f16</td><td>2930.32</td><td>70.7</td></tr>
+            <tr data-run="M2_4B_B4_FIXED_Q4"><td>M2_4B_B4_FIXED_Q4</td><td>RTX_2080</td><td>q4_0/q4_0</td><td>2822.32</td><td>68.5</td></tr>
+            <tr data-run="M2_4B_B5_MANUAL_EXPERT"><td>M2_4B_B5_MANUAL_EXPERT</td><td>RTX_2080</td><td>q8_0/q8_0</td><td>2858.32</td><td>67.8</td></tr>
+          </tbody>
+        </table>
+        <p class="ledger-note" data-i18n="ledger.note">Bar, tepe belleğin kart limitine oranını gösterir; sonda yazılı sayı ölçülmüş üretim hızıdır.</p>
+        <p class="ledger-src" data-i18n="ledger.src">kaynak: data/measured_runs.json — grafik kütüphanesiz, tarayıcıda çizilir</p>
+      </figure>
     </section>
 
-    <section class="signal-strip" aria-label="Lokum Core temel yetenekler">
-      <div class="ticker">
-        <span data-i18n="strip.1">DONANIM PROFİLLEME</span><i></i><span data-i18n="strip.2">MODEL SEÇİMİ</span><i></i><span data-i18n="strip.3">KUANTİZASYON</span><i></i><span data-i18n="strip.4">CPU/GPU YÜK PAYLAŞIMI</span><i></i><span data-i18n="strip.5">YEREL DOĞRULAMA</span><i></i><span data-i18n="strip.6">TÜRKÇE BAŞARIM</span><i></i>
-      </div>
+    <!-- YETENEK RAYI: animasyonlu kaşın değil, sabit ölçüm bandı -->
+    <section class="cap-rail" aria-label="Lokum Core temel yetenekler">
+      <span data-i18n="strip.1">DONANIM PROFİLLEME</span>
+      <span data-i18n="strip.2">MODEL SEÇİMİ</span>
+      <span data-i18n="strip.3">KUANTİZASYON</span>
+      <span data-i18n="strip.4">CPU/GPU YÜK PAYLAŞIMI</span>
+      <span data-i18n="strip.5">YEREL DOĞRULAMA</span>
+      <span data-i18n="strip.6">TÜRKÇE BAŞARIM</span>
     </section>
 
-    <section class="problem section-shell">
-      <div class="section-heading reveal">
-        <p class="kicker" data-i18n="problem.kicker">PROBLEM</p>
-        <h2 data-i18n-html="problem.h2">Bir modelin açılması,<br><span>doğru yatırım olduğu anlamına gelmez.</span></h2>
-        <p data-i18n="problem.p">Yerel yapay zekâya geçmek isteyen ekipler bugün dosya boyutu, genel karşılaştırmalar ve deneme-yanılma arasında karar veriyor. Oysa gerçek sonuç; model, kuantizasyon, bağlam, çalışma zamanı ve donanımın birlikte değerlendirilmesine bağlı.</p>
-      </div>
-      <div class="problem-grid">
-        <article class="glass reveal"><em>01</em><h3 data-i18n="problem.c1t">Yanlış model seçimi</h3><p data-i18n="problem.c1p">Belleğe sığan model, hedef iş yükünde yeterli hız veya kalite sunmayabilir.</p></article>
-        <article class="glass reveal"><em>02</em><h3 data-i18n="problem.c2t">Gereksiz donanım yatırımı</h3><p data-i18n="problem.c2p">Mevcut sistemin gerçek kapasitesi ölçülmeden pahalı yükseltmelere yönelinebilir.</p></article>
-        <article class="glass reveal"><em>03</em><h3 data-i18n="problem.c3t">Parçalı deneme süreci</h3><p data-i18n="problem.c3p">Model, kuantizasyon ve yük paylaşımı kararları uzman zamanını tüketir.</p></article>
-        <article class="glass reveal"><em>04</em><h3 data-i18n="problem.c4t">Belirsiz çalışma sınırları</h3><p data-i18n="problem.c4p">Bağlam, bellek yükü ve gecikme sınırları üretime geçildikten sonra ortaya çıkabilir.</p></article>
-      </div>
-    </section>
-
-    <section id="engine" class="engine section-shell">
-      <div class="engine-panel reveal">
-        <div class="engine-copy">
-          <p class="kicker" data-i18n="engine.kicker">HEDEFLENEN ÜRÜN AKIŞI</p>
-          <h2 data-i18n-html="engine.h2">Tarayıcıda başlar.<br>Yerel ölçümle kesinleşir.</h2>
-          <p data-i18n="engine.p">Lokum Core iki katmanlı bir deneyim olarak tasarlanıyor: hızlı web ön değerlendirmesi ve daha kesin sonuçlar için izinli, taşınabilir yerel ölçüm aracı.</p>
-        </div>
-        <div class="flow" role="list">
-          <div class="flow-node" role="listitem"><span>01</span><b data-i18n="engine.f1t">Donanımı algıla</b><small data-i18n="engine.f1s">Kullanıcı girişi veya izinli sistem bilgisi</small></div>
-          <div class="flow-line"></div>
-          <div class="flow-node" role="listitem"><span>02</span><b data-i18n="engine.f2t">Adayları sırala</b><small data-i18n="engine.f2s">Model • kuantizasyon • bağlam • lisans</small></div>
-          <div class="flow-line"></div>
-          <div class="flow-node" role="listitem"><span>03</span><b data-i18n="engine.f3t">Yerinde ölç</b><small data-i18n="engine.f3s">Yükleme • tepe bellek • üretim hızı</small></div>
-          <div class="flow-line"></div>
-          <div class="flow-node active" role="listitem"><span>04</span><b data-i18n="engine.f4t">Profili üret</b><small data-i18n="engine.f4s">Öneri • risk • alternatif yapılandırma</small></div>
-        </div>
-      </div>
-    </section>
-
+    <!-- ÜRÜN: çalışan panel, pazarlamanın önünde -->
     <section id="console" class="console">
       <div class="console-head">
         <p class="kicker" data-i18n="console.kicker">ÇALIŞAN PANEL</p>
@@ -168,7 +160,7 @@
               <button type="button" goal="doc" aria-pressed="false" data-i18n="goal.doc">Belge analizi</button>
             </div>
 
-            <p class="card-label" style="margin-top:18px"><span data-i18n="c.ctx">Bağlam uzunluğu</span></p>
+            <p class="card-label card-label--gap"><span data-i18n="c.ctx">Bağlam uzunluğu</span></p>
             <div class="seg" id="ctx-group" role="group">
               <button type="button" data-ctx="2048" aria-pressed="false">2K</button>
               <button type="button" data-ctx="4096" aria-pressed="true">4K</button>
@@ -177,7 +169,7 @@
               <button type="button" data-ctx="32768" aria-pressed="false">32K</button>
             </div>
 
-            <p class="card-label" style="margin-top:18px"><span data-i18n="c.priority">Öncelik</span></p>
+            <p class="card-label card-label--gap"><span data-i18n="c.priority">Öncelik</span></p>
             <div class="seg" id="priority-group" role="group">
               <button type="button" priority="speed" aria-pressed="false" data-i18n="prio.speed">Hız</button>
               <button type="button" priority="balanced" aria-pressed="true" data-i18n="prio.balanced">Dengeli</button>
@@ -204,7 +196,7 @@
             </div>
           </div>
 
-          <div class="card" id="probe-card" style="margin-top:14px">
+          <div class="card" id="probe-card">
             <p class="card-label"><span data-i18n="probe.label">Tarayıcı ölçümü</span></p>
             <p class="hint" data-i18n="probe.intro">Bu düğme hiçbir şey indirmez, hiçbir yere veri göndermez; yalnızca senin tarayıcından bellek bant genişliğini ölçer.</p>
             <div class="btn-row">
@@ -215,14 +207,14 @@
             <p class="hint" id="probe-status" aria-live="polite"></p>
             <div id="probe-out" aria-live="polite"></div>
 
-            <p class="card-label" style="margin-top:18px"><span data-i18n="ref.label">Ölçüm yapamayan cihazlar için: laboratuvar referansı</span></p>
+            <p class="card-label card-label--gap"><span data-i18n="ref.label">Ölçüm yapamayan cihazlar için: laboratuvar referansı</span></p>
             <div class="ctl">
               <select id="ref-select" aria-describedby="ref-out"></select>
             </div>
             <div id="ref-out" aria-live="polite"></div>
           </div>
 
-          <div class="card" id="proof-slot" style="margin-top:14px">
+          <div class="card" id="proof-slot">
             <p class="card-label"><span data-i18n="proof.title">Çalıştırma Kanıt Kartı</span></p>
             <div id="proof-out" aria-live="polite">
               <div class="empty" data-i18n="proof.empty">Henüz doğrulanmış kanıt kartı yok.</div>
@@ -238,13 +230,14 @@
       </div>
     </section>
 
-    <section id="tool" class="console" style="padding-bottom:40px">
+    <!-- ARAÇ: tek binary, cihazda ölçüm -->
+    <section id="tool" class="console console--tight">
       <div class="console-head">
         <p class="kicker" data-i18n="dl.kicker">ÖLÇÜM ARACI</p>
         <h2 class="console-h2"><span data-i18n="dl.h2a">Çıkarım değil,</span><br><em data-i18n="dl.h2b">cihazında ölçüm.</em></h2>
         <p class="console-intro" data-i18n="dl.intro">Tek binary. Kurulum yok, yönetici yetkisi yok. İndir, çalıştır, kanıt kartını al.</p>
       </div>
-      <div class="console-grid" style="grid-template-columns:1fr">
+      <div class="console-grid console-grid--single">
         <div class="card" id="download-slot">
           <div class="empty" data-i18n="dl.unavailable">İkili dosyalar bu depoya henüz yüklenmedi.</div>
         </div>
@@ -257,80 +250,116 @@
           </dl>
         </div>
         <div class="card" id="mirror-slot">
-          <p class="card-label"><span data-i18n="mir.kicker">MODEL AYNASI</span></p>
-          <div class="empty" data-i18n="mir.unavailable">Model aynası listesi alınamadı; katalogdaki SHA-256 pinleri yine de geçerli.</div>
+          <p class="card-label"><span data-i18n="mir.kicker">MODEL DOSYASI KENDİ REPOMUZDA</span></p>
+          <div class="empty" data-i18n="mir.unavailable">Model dosyası listesi alınamadı; katalogdaki SHA-256 pinleri yine de geçerli.</div>
         </div>
       </div>
     </section>
 
-
-
-    <section id="calibration" class="method section-shell">
+    <!-- PROBLEM: kart ızgarası değil, numaralı editoryal liste -->
+    <section class="problem section-shell">
       <div class="section-heading reveal">
+        <p class="kicker" data-i18n="problem.kicker">PROBLEM</p>
+        <h2 data-i18n-html="problem.h2">Bir modelin açılması,<br><span>doğru yatırım olduğu anlamına gelmez.</span></h2>
+      </div>
+      <div class="problem-list reveal">
+        <p class="problem-lead" data-i18n="problem.p">Yerel yapay zekâya geçmek isteyen ekipler bugün dosya boyutu, genel karşılaştırmalar ve deneme-yanılma arasında karar veriyor. Oysa gerçek sonuç; model, kuantizasyon, bağlam, çalışma zamanı ve donanımın birlikte değerlendirilmesine bağlı.</p>
+        <ol>
+          <li><em>01</em><div><h3 data-i18n="problem.c1t">Yanlış model seçimi</h3><p data-i18n="problem.c1p">Belleğe sığan model, hedef iş yükünde yeterli hız veya kalite sunmayabilir.</p></div></li>
+          <li><em>02</em><div><h3 data-i18n="problem.c2t">Gereksiz donanım yatırımı</h3><p data-i18n="problem.c2p">Mevcut sistemin gerçek kapasitesi ölçülmeden pahalı yükseltmelere yönelinebilir.</p></div></li>
+          <li><em>03</em><div><h3 data-i18n="problem.c3t">Parçalı deneme süreci</h3><p data-i18n="problem.c3p">Model, kuantizasyon ve yük paylaşımı kararları uzman zamanını tüketir.</p></div></li>
+          <li><em>04</em><div><h3 data-i18n="problem.c4t">Belirsiz çalışma sınırları</h3><p data-i18n="problem.c4p">Bağlam, bellek yükü ve gecikme sınırları üretime geçildikten sonra ortaya çıkabilir.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MOTOR: yatay sinyal yolu -->
+    <section id="engine" class="engine">
+      <div class="engine-band reveal">
+        <div class="engine-copy">
+          <p class="kicker" data-i18n="engine.kicker">HEDEFLENEN ÜRÜN AKIŞI</p>
+          <h2 data-i18n-html="engine.h2">Tarayıcıda başlar.<br>Yerel ölçümle kesinleşir.</h2>
+          <p data-i18n="engine.p">Lokum Core iki katmanlı bir deneyim olarak tasarlanıyor: hızlı web ön değerlendirmesi ve daha kesin sonuçlar için izinli, taşınabilir yerel ölçüm aracı.</p>
+        </div>
+        <div class="flow" role="list">
+          <div class="flow-node" role="listitem"><span>01</span><b data-i18n="engine.f1t">Donanımı algıla</b><small data-i18n="engine.f1s">Kullanıcı girişi veya izinli sistem bilgisi</small></div>
+          <div class="flow-node" role="listitem"><span>02</span><b data-i18n="engine.f2t">Adayları sırala</b><small data-i18n="engine.f2s">Model • kuantizasyon • bağlam • lisans</small></div>
+          <div class="flow-node" role="listitem"><span>03</span><b data-i18n="engine.f3t">Yerinde ölç</b><small data-i18n="engine.f3s">Yükleme • tepe bellek • üretim hızı</small></div>
+          <div class="flow-node active" role="listitem"><span>04</span><b data-i18n="engine.f4t">Profili üret</b><small data-i18n="engine.f4s">Öneri • risk • alternatif yapılandırma</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERİ ODALARI: kalibrasyon / istatistik / yöntem -->
+    <section id="calibration" class="method room section-shell">
+      <div class="room-aside reveal">
         <p class="kicker" data-i18n="kv.kicker">KALİBRASYON</p>
         <h2><span data-i18n="kv.h2a">Formül teorik.</span><br><em data-i18n="kv.h2b">Ölçüm 1.18 katı.</em></h2>
         <p data-i18n="kv.intro">Bellek denklemi yalnız tensörleri sayar.</p>
       </div>
-      <div class="card reveal">
-        <div id="kv-table"><div class="empty">…</div></div>
-        <p class="method-note" data-i18n="kv.note">Bu düzeltme olmadan panel marjı iyimser gösterir.</p>
+      <div class="room-main">
+        <div class="card reveal">
+          <div id="kv-table"><div class="empty">…</div></div>
+          <p class="method-note" data-i18n="kv.note">Bu düzeltme olmadan panel marjı iyimser gösterir.</p>
+        </div>
       </div>
     </section>
 
-    <section id="statistics" class="method section-shell">
-      <div class="section-heading reveal">
+    <section id="statistics" class="method room room--wide section-shell">
+      <div class="room-aside reveal">
         <p class="kicker" data-i18n="stat.kicker">İSTATİSTİK</p>
         <h2><span data-i18n="stat.h2a">Fark var mı,</span><br><em data-i18n="stat.h2b">yoksa gürültü mü?</em></h2>
         <p data-i18n="stat.intro">Aynı görevler tüm konfigürasyonlarda koştu. Eşleştirilmiş tasarım McNemar testine izin verir.</p>
       </div>
-
-      <div class="card reveal">
-        <p class="card-label"><span data-i18n="stat.runsTitle">Koşumlar ve %95 Wilson aralığı</span></p>
-        <div id="stat-runs"><div class="empty">…</div></div>
-      </div>
-
-      <div class="card reveal">
-        <p class="card-label"><span data-i18n="stat.pairsTitle">Eşleşmiş karşılaştırmalar</span></p>
-        <div id="stat-pairs"><div class="empty">…</div></div>
-        <p class="method-note" data-i18n="stat.methodNote">p &lt; 0.001 iki yönlü kesin McNemar.</p>
-      </div>
-
-      <div class="card reveal">
-        <p class="card-label"><span data-i18n="stat.consTitle">IFEval kısıt türü başına</span></p>
-        <div id="stat-cons"><div class="empty">…</div></div>
-      </div>
-    </section>
-
-    <section id="method" class="method section-shell">
-      <div class="section-heading reveal">
-        <p class="kicker" data-i18n="method.kicker">YÖNTEM</p>
-        <h2><span data-i18n="method.h2a">Formül ölçümle doğrulandı.</span><br><em data-i18n="method.h2b">Sapma sıfır.</em></h2>
-        <p data-i18n="method.intro">Bellek denklemi, iki GPU mimarisinde yapılmış 10 ölçülmüş koşunun tamamını birebir üretir. Aşağıdaki tablo ham ölçümlerden türetilmiştir; testler bu fikstüre karşı koşar.</p>
-      </div>
-
-      <div class="card reveal">
-        <div class="proof-scroll">
-          <table class="proof-table">
-            <thead>
-              <tr>
-                <th data-i18n="method.th.run">Koşu</th>
-                <th data-i18n="method.th.model">Model</th>
-                <th data-i18n="method.th.kv">KV tipi</th>
-                <th data-i18n="method.th.kvMem">KV bellek</th>
-                <th data-i18n="method.th.peak">Tepe bellek</th>
-                <th data-i18n="method.th.speed">Hız</th>
-                <th data-i18n="method.th.delta">Sapma</th>
-              </tr>
-            </thead>
-            <tbody id="proof-body">
-              <tr><td colspan="7" class="muted">…</td></tr>
-            </tbody>
-          </table>
+      <div class="room-main">
+        <div class="card reveal">
+          <p class="card-label"><span data-i18n="stat.runsTitle">Koşumlar ve %95 Wilson aralığı</span></p>
+          <div id="stat-runs"><div class="empty">…</div></div>
         </div>
-        <p class="method-note" data-i18n="method.note">Tablodaki her satır gerçek bir llama.cpp koşusudur. Sapma sütunu, çözücünün aynı girdiyle ürettiği tepe bellek ile ölçülen arasındaki farkı gösterir.</p>
+        <div class="card reveal">
+          <p class="card-label"><span data-i18n="stat.pairsTitle">Eşleşmiş karşılaştırmalar</span></p>
+          <div id="stat-pairs"><div class="empty">…</div></div>
+          <p class="method-note" data-i18n="stat.methodNote">p &lt; 0.001 iki yönlü kesin McNemar.</p>
+        </div>
+        <div class="card reveal">
+          <p class="card-label"><span data-i18n="stat.consTitle">IFEval kısıt türü başına</span></p>
+          <div id="stat-cons"><div class="empty">…</div></div>
+        </div>
       </div>
     </section>
 
+    <section id="method" class="method room section-shell">
+      <div class="room-aside reveal">
+        <p class="kicker" data-i18n="method.kicker">YÖNTEM</p>
+        <h2><span data-i18n="method.h2a">Formül ölçümle doğrulandı.</span><br><em data-i18n="method.h2b">Sapma ±26 MiB bandında.</em></h2>
+        <p data-i18n="method.intro">Bellek denklemi, iki GPU mimarisinde yapılmış 10 ölçülmüş koşunun tamamında tepe belleği ölçülenle ±26 MiB bandı içinde üretir; 9/10 durumda tutucudur. Aşağıdaki tablo ham ölçümlerden türetilmiştir; testler bu fikstüre karşı koşar.</p>
+      </div>
+      <div class="room-main">
+        <div class="card reveal">
+          <div class="proof-scroll">
+            <table class="proof-table">
+              <thead>
+                <tr>
+                  <th data-i18n="method.th.run">Koşu</th>
+                  <th data-i18n="method.th.model">Model</th>
+                  <th data-i18n="method.th.kv">KV tipi</th>
+                  <th data-i18n="method.th.kvMem">KV bellek</th>
+                  <th data-i18n="method.th.peak">Tepe bellek</th>
+                  <th data-i18n="method.th.speed">Hız</th>
+                  <th data-i18n="method.th.delta">Sapma</th>
+                </tr>
+              </thead>
+              <tbody id="proof-body">
+                <tr><td colspan="7" class="muted">…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="method-note" data-i18n="method.note">Tablodaki her satır gerçek bir llama.cpp koşusudur. Sapma sütunu, çözücünün aynı girdiyle ürettiği tepe bellek ile ölçülen arasındaki farkı gösterir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÜRÜN İLKESİ + örnek kanıt kartı -->
     <section class="evidence section-shell">
       <div class="evidence-panel reveal">
         <div class="evidence-copy">
@@ -352,16 +381,32 @@
       </div>
     </section>
 
+    <!-- KANIT ALTYAPISI: sayılar veri dosyalarından yükte türetilir -->
     <section id="proof" class="proof section-shell">
       <div class="section-heading reveal">
         <p class="kicker" data-i18n="proof.kicker">BUGÜNKÜ KANIT ALTYAPISI</p>
         <h2 data-i18n-html="proof.h2">Sıfırdan başlamıyoruz.<br><span>Çalışan ölçüm laboratuvarını kanıt üreten ürüne dönüştürüyoruz.</span></h2>
       </div>
-      <div class="metric-grid">
-        <article class="metric reveal"><strong data-count="2">2</strong><span data-i18n="proof.m1">GPU mimarisi</span><small data-i18n="proof.m1s">Ampere ve Turing üzerinde gerçek ölçümler</small></article>
-        <article class="metric reveal"><strong data-count="4">4</strong><span data-i18n="proof.m2">Yerel model sınıfı</span><small data-i18n="proof.m2s">Farklı büyüklük ve bellek baskısı profilleri</small></article>
-        <article class="metric reveal"><strong data-count="200">200</strong><span data-i18n="proof.m3">Türkçe görev</span><small data-i18n="proof.m3s">Kalibrasyon, geliştirme ve kör sınama ayrımı</small></article>
-        <article class="metric reveal"><strong>120</strong><span data-i18n="proof.m4">Kör sınama görevi</span><small data-i18n="proof.m4s">Geliştirme sırasında kullanılmayan ayrı bölüm</small></article>
+      <div class="readout reveal" id="proof-tiles">
+        <article class="metric"><strong data-metric="deviceRuns">10</strong><span data-i18n="proof.m1">ölçülmüş cihaz koşusu</span><small data-i18n="proof.m1s">iki GPU mimarisi: Ampere ve Turing</small></article>
+        <article class="metric"><strong data-metric="evalRuns">8</strong><span data-i18n="proof.m7">değerlendirme koşusu</span><small data-i18n="proof.m7s">2 model sınıfı, 4 KV yapılandırması</small></article>
+        <article class="metric"><strong data-metric="tasksPerRun">671</strong><span data-i18n="proof.m3">kayıt, tek değerlendirme koşusunda</span><small data-i18n="proof.m3s">531 biçim kurtarma + 140 IFEval</small></article>
+        <article class="metric"><strong data-metric="heldout">120</strong><span data-i18n="proof.m4">kör görev, koşu başına</span><small data-i18n="proof.m4s">geliştirmede hiç kullanılmayan ayrı bölüm</small></article>
+        <article class="metric"><strong data-metric="pairs">12</strong><span data-i18n="proof.m2">eşleşmiş McNemar karşılaştırması</span><small data-i18n="proof.m2s">192 kısıt birimi, %95 Wilson aralıklarıyla</small></article>
+        <article class="metric"><strong data-metric="models">15</strong><span data-i18n="proof.m5">katalog modeli</span><small data-i18n="proof.m5s">SHA-256 özeti katalogda pimlenmiş</small></article>
+        <article class="metric"><strong data-metric="gpus">56</strong><span data-i18n="proof.m6">katalog GPU profili</span><small data-i18n="proof.m6s">panel bu kadar kartı VRAM ve bant genişliğiyle çözer</small></article>
+      </div>
+      <div class="cert-line reveal">
+        <p class="cert-title" data-i18n="sig.kicker">Kurumsal doğrulama</p>
+        <div class="cert-main">
+          <img class="cert-logo" src="assets/bigg-logo-240.png" srcset="assets/bigg-logo-240.png 1x, assets/bigg-logo-480.png 2x" width="240" height="141" alt="TÜBİTAK BİGG — Bireysel Genç Girişimci programı logosu" data-i18n-attr="alt:sig.logoAlt" loading="lazy" decoding="async">
+          <div class="cert-text">
+            <h3 class="cert-h" data-i18n="sig.title">İTÜ Çekirdek jüri değerlendirmesi</h3>
+            <p class="cert-body"><span data-i18n="sig.body">27 Kasım 2026 — İTÜ Çekirdek jürisinin değerlendirmesiyle grubumuz İTÜ Çekirdek | BİGG (TÜBİTAK 1812) sürecine kabul edildi.</span></p>
+            <em class="cert-pill" data-i18n="sig.pill">kabul yazısı elimizde</em>
+            <p class="cert-note" data-i18n="sig.note">BİGG bir Ar-Ge finansmanıdır: satın alma garantisi ya da ürün onayı değildir. Kaynak gösteren ölçümlerimiz ve indirilebilir aracımız bu finanmandan bağımsız olarak doğrulanabilir.</p>
+          </div>
+        </div>
       </div>
       <div class="proof-stack reveal">
         <div><span data-i18n="proof.s1">LOW LEVEL</span><b data-i18n="proof.s1b">llama.cpp • GGML • GGUF • C++ • CUDA</b></div>
@@ -371,14 +416,15 @@
       </div>
     </section>
 
+    <!-- BUGÜN / HEDEF: iki tahta, aynı hizalı cetvelde -->
     <section class="state section-shell">
-      <div class="state-grid">
-        <article class="state-card current reveal">
+      <div class="state-grid reveal">
+        <article class="state-card current">
           <p class="kicker" data-i18n="state.nowKicker">BUGÜN</p>
           <h3 data-i18n="state.nowTitle">Çalışan teknik çekirdek</h3>
           <ul><li data-i18n="state.now1">Gerçek donanım ve model ölçümleri</li><li data-i18n="state.now2">Profil karşılaştırma ve Türkçe görev altyapısı</li><li data-i18n="state.now3">Tek / çift GPU ve CPU yük paylaşımı deneyleri</li><li data-i18n="state.now4">Tekrar üretilebilir raporlama</li></ul>
         </article>
-        <article class="state-card target reveal">
+        <article class="state-card target">
           <p class="kicker" data-i18n="state.nextKicker">ÜRÜNLEŞTİRME HEDEFİ</p>
           <h3 data-i18n="state.nextTitle">Kurumsal karar motoru</h3>
           <ul><li data-i18n="state.next1">Tarayıcı tabanlı ön değerlendirme</li><li data-i18n="state.next2">Taşınabilir yerel ölçüm aracı</li><li data-i18n="state.next3">Canlı model ve donanım kataloğu</li><li data-i18n="state.next4">SDK, kanıt kartı ve filo uyumluluk matrisi</li></ul>
@@ -386,6 +432,7 @@
       </div>
     </section>
 
+    <!-- İŞ MODELİ: kart değil, spesifikasyon satırları -->
     <section id="market" class="market">
       <div class="section-shell market-inner">
         <div class="section-heading reveal">
@@ -393,22 +440,23 @@
           <h2 data-i18n-html="market.h2">Danışmanlık değil,<br><span>ürünlere gömülebilen karar motoru.</span></h2>
           <p data-i18n="market.p">Özel analiz ve teknik danışmanlık ek gelir olabilir. Yatırım yapılabilir ana yön ise farklı müşteri cihazlarında tekrar kullanılabilecek model-donanım seçim ve doğrulama motorudur.</p>
         </div>
-        <div class="market-cards">
-          <article class="target-card reveal"><div class="target-icon">01</div><h3 data-i18n="market.c1t">Sistem entegratörleri</h3><p data-i18n="market.c1p">Müşteri donanımını hızla boyutlandırmak ve kurulum risklerini azaltmak için.</p><span data-i18n="market.c1s">Uygunluk raporu • Kurulum profili • Teknik destek</span></article>
-          <article class="target-card reveal"><div class="target-icon">02</div><h3 data-i18n="market.c2t">Yazılım firmaları</h3><p data-i18n="market.c2p">Yerel yapay zekâ özelliğini farklı kullanıcı cihazlarına güvenle dağıtmak için.</p><span data-i18n="market.c2s">SDK • Otomatik profil seçimi • Sürüm takibi</span></article>
-          <article class="target-card reveal"><div class="target-icon">03</div><h3 data-i18n="market.c3t">Donanım sağlayıcıları</h3><p data-i18n="market.c3p">Sistemlerini gerçek model ve kullanım senaryolarıyla eşleştirerek sunmak için.</p><span data-i18n="market.c3s">Model matrisi • Performans kartı • White-label rapor</span></article>
+        <div class="market-rows reveal">
+          <article class="target-card"><div class="target-icon">01</div><div class="target-body"><h3 data-i18n="market.c1t">Sistem entegratörleri</h3><p data-i18n="market.c1p">Müşteri donanımını hızla boyutlandırmak ve kurulum risklerini azaltmak için.</p></div><span class="target-tags" data-i18n="market.c1s">Uygunluk raporu • Kurulum profili • Teknik destek</span></article>
+          <article class="target-card"><div class="target-icon">02</div><div class="target-body"><h3 data-i18n="market.c2t">Yazılım firmaları</h3><p data-i18n="market.c2p">Yerel yapay zekâ özelliğini farklı kullanıcı cihazlarına güvenle dağıtmak için.</p></div><span class="target-tags" data-i18n="market.c2s">SDK • Otomatik profil seçimi • Sürüm takibi</span></article>
+          <article class="target-card"><div class="target-icon">03</div><div class="target-body"><h3 data-i18n="market.c3t">Donanım sağlayıcıları</h3><p data-i18n="market.c3p">Sistemlerini gerçek model ve kullanım senaryolarıyla eşleştirerek sunmak için.</p></div><span class="target-tags" data-i18n="market.c3s">Model matrisi • Performans kartı • White-label rapor</span></article>
         </div>
       </div>
     </section>
 
+    <!-- YOL HARİTASI: beş durak, tek rozet disiplini -->
     <section id="roadmap" class="roadmap section-shell">
       <div class="section-heading reveal">
         <p class="kicker" data-i18n="roadmap.kicker">12 AYLIK YOL HARİTASI</p>
         <h2 data-i18n-html="roadmap.h2">Ölçen çekirdekten<br><span>buna özel yapılar inşa etmeye.</span></h2>
-        <p data-i18n="roadmap.legend">Yayında = bugün dokunabileceğin şey. Plan = tarih verdiğimiz iş; henüz yok, varmış gibi de yazılmadı.</p>
+        <p class="roadmap-legend" data-i18n="roadmap.legend">Yayında = bugün dokunabileceğin şey. Plan = tarih verdiğimiz iş; henüz yok, varmış gibi de yazılmadı.</p>
       </div>
       <div class="timeline">
-        <div class="phase reveal"><span>01</span><small data-i18n="roadmap.p1m">AY 0–1</small><em class="pstat" data-i18n="roadmap.done">Yayında</em><h3 data-i18n="roadmap.p1t">Karar motoru ve katalog</h3><p data-i18n="roadmap.p1p">15 model × 7 GPU profili, bellek denklemi ve hız modeli; panel tarayıcıda canlı.</p></div>
+        <div class="phase reveal"><span>01</span><small data-i18n="roadmap.p1m">AY 0–1</small><em class="pstat" data-i18n="roadmap.done">Yayında</em><h3 data-i18n="roadmap.p1t">Karar motoru ve katalog</h3><p data-i18n="roadmap.p1p">15 model × 56 GPU profili, bellek denklemi ve hız modeli; panel tarayıcıda canlı.</p></div>
         <div class="phase reveal"><span>02</span><small data-i18n="roadmap.p2m">AY 1–2</small><em class="pstat" data-i18n="roadmap.done">Yayında</em><h3 data-i18n="roadmap.p2t">Cihazda ölçüm aracı</h3><p data-i18n="roadmap.p2p">Altı platformda tek ikili, SHA-256 özetli; ölçümünü kanıt kartına bağlar.</p></div>
         <div class="phase reveal"><span>03</span><small data-i18n="roadmap.p3m">AY 2–5</small><em class="pstat pstat--plan" data-i18n="roadmap.plan">Plan</em><h3 data-i18n="roadmap.p3t">Kendi llama.cpp çatalımız</h3><p data-i18n="roadmap.p3p">KV politikası çalışma zamanında zorlanır, ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir.</p></div>
         <div class="phase reveal"><span>04</span><small data-i18n="roadmap.p4m">AY 3–6</small><em class="pstat pstat--plan" data-i18n="roadmap.plan">Plan</em><h3 data-i18n="roadmap.p4t">Cihaz → yapılandırma veri tabanı</h3><p data-i18n="roadmap.p4p">Bugün iki kartın ölçülmüş profili var. Ölçülen her kart, o kart için iddiaya dönüşür; ölçeklenen şey kanıt.</p></div>
@@ -416,14 +464,17 @@
       </div>
     </section>
 
-    <section class="vision section-shell reveal">
-      <div class="vision-orb"></div>
-      <p class="kicker" data-i18n="vision.kicker">UZUN VADELİ VİZYON</p>
-      <h2 data-i18n-html="vision.h2">Yerel yapay zekâ için<br><span>uyumluluk ve karar katmanı.</span></h2>
-      <p data-i18n="vision.p">Model seçimiyle başlayan Lokum Core; zamanla her donanım, model dosyası, çalışma zamanı ve görev sonucunu birbirine bağlayan bir kanıt ağı oluşturmayı hedefliyor. Böylece ekipler yalnız “hangi model?” sorusunu değil, “bu öneri hangi ölçümlere dayanıyor ve başka bir cihazda tekrar üretilebilir mi?” sorusunu da yanıtlayabilecek.</p>
-      <div class="vision-chips"><span data-i18n="vision.chip1">Model seçimi</span><span data-i18n="vision.chip2">Donanım uygunluğu</span><span data-i18n="vision.chip3">Türkçe değerlendirme</span><span data-i18n="vision.chip4">Sürüm karşılaştırma</span><span data-i18n="vision.chip5">Kanıt kartı ve denetim izi</span></div>
+    <!-- VİZYON: ızgarayı bilinçli kıran tam kanat kapanış cümlesi -->
+    <section class="vision reveal">
+      <div class="vision-inner">
+        <p class="kicker" data-i18n="vision.kicker">UZUN VADELİ VİZYON</p>
+        <h2 data-i18n-html="vision.h2">Yerel yapay zekâ için<br><span>uyumluluk ve karar katmanı.</span></h2>
+        <p data-i18n="vision.p">Model seçimiyle başlayan Lokum Core; zamanla her donanım, model dosyası, çalışma zamanı ve görev sonucunu birbirine bağlayan bir kanıt ağı oluşturmayı hedefliyor. Böylece ekipler yalnız “hangi model?” sorusunu değil, “bu öneri hangi ölçümlere dayanıyor ve başka bir cihazda tekrar üretilebilir mi?” sorusunu da yanıtlayabilecek.</p>
+        <div class="vision-chips"><span data-i18n="vision.chip1">Model seçimi</span><span data-i18n="vision.chip2">Donanım uygunluğu</span><span data-i18n="vision.chip3">Türkçe değerlendirme</span><span data-i18n="vision.chip4">Sürüm karşılaştırma</span><span data-i18n="vision.chip5">Kanıt kartı ve denetim izi</span></div>
+      </div>
     </section>
 
+    <!-- KAPANIŞ ÇAĞRISI -->
     <section class="cta section-shell reveal">
       <div>
         <p class="kicker" data-i18n="cta.kicker">PİLOT VE İŞ BİRLİĞİ</p>
@@ -436,23 +487,31 @@
     </section>
   </main>
 
-  <footer class="footer section-shell">
-    <a class="brand" href="#top"><img src="assets/symbol-256.webp" width="36" height="36" alt=""><span>LOKUM CORE</span></a>
-    <p data-i18n="footer.tag">Donanım farkındalıklı yerel yapay zekâ model seçimi ve doğrulaması.</p>
-    <span data-i18n="footer.copy">© 2026 Lokum Core</span>
-    <a class="deck-link" href="sunum.html" data-i18n="footer.deck">Sunum</a>
+  <footer class="footer">
+    <div class="footer-inner section-shell">
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="assets/symbol-512.webp" width="56" height="56" alt=""><span>LOKUM&nbsp;CORE</span></a>
+        <p data-i18n="footer.tag">Donanım farkındalıklı yerel yapay zekâ model seçimi ve doğrulaması.</p>
+      </div>
+      <div class="footer-meta">
+        <p class="footer-rail">data/*.json · tools/ · SHA-256</p>
+        <a class="deck-link" href="sunum.html" data-i18n="footer.deck">Sunum</a>
+      </div>
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 Lokum Core</span>
+    </div>
   </footer>
 
-  <script src="js/solver.js?v=11"></script>
-  <script src="js/i18n.js?v=11"></script>
-  <script src="js/panel.js?v=11"></script>
-  <script src="js/proof.js?v=11"></script>
-  <script src="js/download.js?v=11"></script>
-  <script src="js/stats.js?v=11"></script>
-    <script src="js/browser-probe.js?v=11"></script>
-    <script src="js/probe-ui.js?v=11"></script>
-  <script src="js/kv.js?v=11"></script>
-  <script src="js/proof-slot.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="js/solver.js?v=13"></script>
+  <script src="js/i18n.js?v=13"></script>
+  <script src="js/panel.js?v=13"></script>
+  <script src="js/proof.js?v=13"></script>
+  <script src="js/download.js?v=13"></script>
+  <script src="js/stats.js?v=13"></script>
+  <script src="js/browser-probe.js?v=13"></script>
+  <script src="js/probe-ui.js?v=13"></script>
+  <script src="js/kv.js?v=13"></script>
+  <script src="js/proof-slot.js?v=13"></script>
+  <script src="js/readouts.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
