@@ -1405,19 +1405,19 @@
     "Calibration"
   ],
   "probe.label": [
-    "Tarayici olcumu",
+    "Tarayıcı ölçümü",
     "Browser measurement"
   ],
   "probe.intro": [
-    "Bu dugme hicbir sey indirmez, hicbir yere veri gondermez; yalnizca senin tarayicindan bellek bant genisligini olcer. Olculen sey cihazinin bellek yoludur, LLM hizi degil.",
+    "Bu düğme hiçbir şey indirmez, hiçbir yere veri göndermez; yalnızca senin tarayıcından bellek bant genişliğini ölçer. Ölçülen şey cihazının bellek yoludur, LLM hızı değil.",
     "This button downloads nothing and sends no data anywhere; it only measures memory bandwidth from your own browser. What is measured is your device memory path, not an LLM speed."
   ],
   "probe.run": [
-    "Bant genisligini olc (~5 sn)",
+    "Bant genişliğini ölç (~5 sn)",
     "Measure bandwidth (~5s)"
   ],
   "probe.running": [
-    "Olculuyor...",
+    "Ölçülüyor...",
     "Measuring..."
   ],
   "probe.probing": [
@@ -1425,19 +1425,19 @@
     "Trial"
   ],
   "probe.badge": [
-    "TARAYICI OLCUMU",
+    "TARAYICI ÖLÇÜMÜ",
     "BROWSER MEASUREMENT"
   ],
   "probe.measuredAgo": [
-    "az once olculdu; motor ve yontem asagida.",
+    "az önce ölçüldü; motor ve yöntem aşağıda.",
     "measured moments ago; engine and method below."
   ],
   "probe.failed": [
-    "OLCUM ALINAMADI",
+    "ÖLÇÜM ALINAMADI",
     "NO MEASUREMENT"
   ],
   "probe.failedBody": [
-    "Bu tarayici olcume izin vermedi (WebGPU/WebGL2 kapali). Panel kart secimiyle CIKARIM uretmeye devam eder; kendi cihazindaki gercek sayi icin yerel araci gerekir.",
+    "Bu tarayıcı ölçüme izin vermedi (WebGPU/WebGL2 kapalı). Panel, seçtiğin kartla ÇIKARIM üretmeye devam eder; kendi cihazındaki gerçek sayı için yerel araç gerekir.",
     "This browser refused to measure (WebGPU/WebGL2 unavailable). The panel still produces INFERENCES from the card you pick; for real numbers on your own device the local tool is required."
   ],
   "probe.attempts": [
@@ -1449,11 +1449,11 @@
     "Engine"
   ],
   "probe.renderer": [
-    "Ekrani surucusu",
+    "Ekran kartı",
     "Rendering GPU"
   ],
   "probe.backend": [
-    "Arka uc",
+    "Arka uç",
     "Backend"
   ],
   "probe.splits": [
@@ -1469,27 +1469,71 @@
     "reps"
   ],
   "probe.time": [
-    "Sure",
+    "Süre",
     "Duration"
   ],
   "probe.share": [
-    "{device} icin katalog tavani {spec} GB/s; tarayicin az once {pct}% iletti. Bu oran surucuye ve acik sekme sayisina gore degisir.",
+    "{device} için katalog tavanı {spec} GB/s; tarayıcın az önce {pct}% iletti. Bu oran sürücüye ve açık sekme sayısına göre değişir.",
     "Catalog ceiling for {device} is {spec} GB/s; your browser delivered {pct}% just now. This ratio moves with the driver and the number of open tabs."
   ],
+  "probe.mCompute": [
+    "compute kopya (oku+yaz) ve salt-okuma",
+    "compute copy (read+write) and read-only"
+  ],
+  "probe.mCpuCopy": [
+    "tek çekirdek bellek kopyası (oku+yaz)",
+    "single-core memory copy (read+write)"
+  ],
+  "probe.mTexCopy": [
+    "doku kopyası ({fmt}, {passes} geçiş)",
+    "texture copy ({fmt}, {passes} passes)"
+  ],
+  "probe.rCpu": [
+    "CPU (GPU erişimi yoktu)",
+    "CPU (no GPU access)"
+  ],
+  "probe.rUnknownGpu": [
+    "bilinmeyen GPU",
+    "unknown GPU"
+  ],
+  "probe.rUnknownAdapter": [
+    "bilinmeyen adaptör",
+    "unknown adapter"
+  ],
+  "probe.nInsecure": [
+    "Güvensiz bağlam: tarayıcı GPU erişimini kapattı.",
+    "Insecure context: the browser disabled GPU access."
+  ],
+  "probe.nNoCoi": [
+    "crossOriginIsolated = false (GitHub Pages üstveri ekleyemez); paylaşımlı bellek/çekirdek kullanımı kapalı, CPU yolu tek çekirdek ölçer.",
+    "crossOriginIsolated = false (GitHub Pages cannot send the header); shared memory/cores are off, the CPU path measures one core."
+  ],
+  "probe.nSaveData": [
+    "Tarayıcı \"veri koruma\" modunda.",
+    "Browser is in \"data saver\" mode."
+  ],
+  "probe.errGeneric": [
+    "hata",
+    "error"
+  ],
+  "probe.bUnknown": [
+    "bilinmiyor",
+    "unknown"
+  ],
   "probe.roofline": [
-    "Ayni model ({model}) laboratuvarda {labDevice} uzerinde llama.cpp ile {lab} tok/s uretti (OLCUM). Az once olcülen bant genisliginle camtavan {lo}-{hi} tok/s civari; tarayici motoru masaustunde native in ~%24-31 ini iletir.",
+    "Aynı model ({model}) laboratuvarımızda {labDevice} üzerinde llama.cpp ile {lab} tok/s üretti (ÖLÇÜM). Az önce ölçtüğün bant genişliğiyle roofline tavanı kabaca {lo}-{hi} tok/s; tarayıcı motoru masaüstünde native'in ~%24-31'ini iletiyor.",
     "The same model ({model}) produced {lab} tok/s on {labDevice} in our lab with llama.cpp (MEASURED). With the bandwidth just measured, the roofline ceiling is roughly {lo}-{hi} tok/s; a browser engine delivers about 24-31% of native on desktop."
   ],
   "probe.notComparable": [
-    "Bu sayi tarayici motorunun kullandigi olcumdur; OLCUM rozetli llama.cpp sayilariyla kiyaslanmaz.",
+    "Bu sayı tarayıcı motorunun ölçümüdür; ÖLÇÜM rozetli llama.cpp sayılarıyla kıyaslanmaz.",
     "This number belongs to the browser engine; it is not comparable with llama.cpp figures carrying the MEASURED badge."
   ],
   "ref.label": [
-    "Olcum yapamayan cihazlar icin: laboratuvar referansi",
+    "Ölçüm yapamayan cihazlar için: laboratuvar referansı",
     "For devices that cannot measure: lab reference"
   ],
   "ref.headline": [
-    "{device} uzerinde olculmus kosu - sizin cihaziniz degil.",
+    "{device} üzerinde ölçülmüş koşu - sizin cihazınız değil.",
     "Run measured on {device} - not your device."
   ],
   "ref.vram": [
@@ -1497,7 +1541,7 @@
     "Memory"
   ],
   "ref.config": [
-    "Yapilandirma",
+    "Yapılandırma",
     "Configuration"
   ],
   "ref.peak": [
@@ -1509,15 +1553,15 @@
     "Engine"
   ],
   "ref.runId": [
-    "Kosum",
+    "Koşum",
     "Run"
   ],
   "ref.none": [
-    "Referans verisi yuklenemedi",
+    "Referans verisi yüklenemedi",
     "Reference data could not be loaded"
   ],
   "ref.notYours": [
-    "Bu satir laboratuvar cihazimizda olculdu; senin PC nin hizi degil. Kendi sayin icin yerel araciyi calistir.",
+    "Bu satır laboratuvar cihazımızda ölçüldü; senin PC'nin hızı değil. Kendi sayın için yerel aracı çalıştır.",
     "This row was measured on our lab machine; it is not your PC's speed. Run the local tool for your own figure."
   ],
   "mir.kicker": [

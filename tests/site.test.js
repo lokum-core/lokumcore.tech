@@ -791,6 +791,54 @@ test('tarayıcı: istatistik satırlarında açılır TR/EN açıklama var', asy
   }
 });
 
+test('probe kodlari: uretilen her kodun iki dilde karsiligi var', () => {
+  const probe = fs.readFileSync(path.join(ROOT, 'js/browser-probe.js'), 'utf8');
+  const ui = fs.readFileSync(path.join(ROOT, 'js/probe-ui.js'), 'utf8');
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+
+  const codes = new Set();
+  for (const m of probe.matchAll(/'((?:m|r|b|n|err)-[a-z-]+)'/g)) codes.add(m[1]);
+  assert.ok(codes.size >= 8, `beklenenden az kod bulundu: ${codes.size}`);
+
+  const map = {};
+  const body = ui.slice(ui.indexOf('PROBE_CODES'), ui.indexOf('function probeText'));
+  for (const m of body.matchAll(/'([^']+)':\s*'(probe\.[A-Za-z]+)'/g)) map[m[1]] = m[2];
+
+  const unmapped = [...codes].filter(c => !map[c]);
+  assert.deepStrictEqual(unmapped, [],
+    'cevirisiz kod: ' + unmapped.join(', ') + ' (probe-ui.js PROBE_CODES + iki dil gerekli)');
+  const orphans = Object.keys(map).filter(c => !codes.has(c));
+  assert.deepStrictEqual(orphans, [], 'kodu olmayan ceviri birakilmis: ' + orphans.join(', '));
+  for (const [code, key] of Object.entries(map)) {
+    const e = dict[key];
+    assert.ok(Array.isArray(e), `${code} -> ${key} sozlukte yok`);
+    assert.ok(String(e[0]).trim() && String(e[1]).trim(), `${key} bos birakilmis`);
+  }
+});
+
+/* Aksansız yazılmış Türkçe kelimeler: doğru yazımda bu harf dizileri geçmez
+ * (ölç-, genişlik, düğme, hiçbir, yöntem, kıyasla, çekirdek…). Test hem TR
+ * sözlüğünü hem de tarayıcı çıktısını bunlara karşı tarıyor; Türkçe karakter
+ * taraması ASCII'ye düşmüş metni göremiyor çünkü. */
+const ASCII_TR = ['olc', 'genislik', 'dugme', 'hicbir', 'yontem', 'kiyasla',
+  'cekirdek', 'erisimi', 'kopyasi', 'gecis', 'yapilandirma',
+  'yuklenemedi', 'camtavan', 'islemci', 'surucu', 'kosu', 'uyarli'];
+
+function asciiTrHits(text) {
+  return ASCII_TR.filter(w => new RegExp(`(^|[^a-z])${w}`, 'i').test(String(text || '')));
+}
+
+test('i18n: TR sözlüğünde aksansız Türkçe kelime yok', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const bad = [];
+  for (const k of Object.keys(dict)) {
+    if (k.startsWith('_')) continue;
+    const hits = asciiTrHits(dict[k][0]);
+    if (hits.length) bad.push(`${k} [${hits.join(',')}]: ${String(dict[k][0]).slice(0, 70)}`);
+  }
+  assert.deepStrictEqual(bad, [], 'TR metinlerinde aksansız Türkçe:\n' + bad.join('\n'));
+});
+
 /* ---------- 6. Tarayici olcum probu ---------- */
 /* Panelin isi netlesmedi: kullaniciya "tahmin mi, olcum mu?" sorusunu tek
  * bakista cevaplayan bir sey gerekiyordu. Probe, ziyaretçinin kendi cihazindan
@@ -920,6 +968,9 @@ test('tarayici: probe sayilabilir sonuc uretir ve OLCUM rozetine bürünmez', as
         assert.ok(Number(out.num.replace(',', '.')) > 0, `${lang}: GB/s sayisi pozitif olmali (${out.num})`);
         assert.ok(/motor|engine|Motor/i.test(out.text), `${lang}: hangi motorun olctugu yazmali`);
         if (lang === 'en') assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(out.text), `${lang}: EN cikisinda Turkce karakter`);
+        // Motor/yontem satiri dile uymali: kodlar cevrilmezse aksansiz Turkce kalir.
+        const ascii = asciiTrHits(out.text);
+        assert.deepStrictEqual(ascii, [], `${lang}: probe ciktilari cevrilmemis (aksansiz Turkce: ${ascii.join(',')})`);
       } else {
         assert.ok(out.text.length > 30, `${lang}: olcum basarisizsa aciklama yazilmali`);
       }

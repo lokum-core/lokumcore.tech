@@ -170,14 +170,16 @@
     const best = Math.max(copyGbps || 0, readGbps || 0);
     return {
       engine: 'webgpu',
-      method: 'compute kopya (oku+yaz) ve salt-okuma',
+      /* method/renderer/notlar dil bağımsız kod; çeviri probe-ui.js'te.
+       * Böylece İngilizce sayfada Türkçe yöntem satırı görünmüyor. */
+      method: 'm-compute-copy',
       bufferMiB: Math.round(bytes / MIB),
       copyGbps,
       readGbps,
       bandwidthGbs: best || null,
       reps: results,
-      renderer: [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ') || 'bilinmeyen adaptor',
-      backend: info.backend || 'bilinmiyor'
+      renderer: [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ') || 'r-unknown-adapter',
+      backend: info.backend || 'b-unknown'
     };
   }
   /* ---------- 2. WebGL2 ---------- */
@@ -267,13 +269,14 @@
     const g2 = median(samples);
     return {
       engine: 'webgl2',
-      method: 'doku kopyasi (' + (floatOk ? 'RGBA32F' : 'RGBA8') + ', ' + PASSES + ' gecis)',
+      method: 'm-tex-copy',
+      methodInfo: { fmt: floatOk ? 'RGBA32F' : 'RGBA8', passes: PASSES },
       bufferMiB: Math.round((texBytes * 2) / MIB),
       copyGbps: g2,
       readGbps: null,
       bandwidthGbs: g2,
       reps: { copy: samples },
-      renderer: renderer || 'bilinmeyen GPU',
+      renderer: renderer || 'r-unknown-gpu',
       backend: backend
     };
   }
@@ -300,13 +303,13 @@
     const g3 = median(samples);
     return {
       engine: 'cpu',
-      method: 'tek cekirdek bellek kopyasi (oku+yaz)',
+      method: 'm-cpu-copy',
       bufferMiB: Math.round((count * 4 * 2) / MIB),
       copyGbps: g3,
       readGbps: null,
       bandwidthGbs: g3,
       reps: { copy: samples },
-      renderer: 'CPU (GPU erisimi yoktu)',
+      renderer: 'r-cpu',
       backend: 'Float32Array.set'
     };
   }
@@ -349,12 +352,12 @@
       notes: []
     };
     if (env.isSecureContext === false) {
-      base.notes.push('Guvensiz baglam: tarayici GPU erisimini kapatti.');
+      base.notes.push('n-insecure');
     }
     if (!env.crossOriginIsolated && (env.gpu || env.canvases.webgl2)) {
-      base.notes.push('crossOriginIsolated = false (GitHub Pages baslik ekleyemez); paylasimli bellek/cekirdek kullanimi kapali, CPU yolu tek cekirdek olcer.');
+      base.notes.push('n-no-coi');
     }
-    if (env.saveData) base.notes.push('Tarayici "veri koruma" modunda.');
+    if (env.saveData) base.notes.push('n-save-data');
 
     const want = chooseEngine(env);
     const order = want === 'webgpu' ? ['webgpu', 'webgl2', 'cpu']
@@ -375,7 +378,7 @@
         r.durationMs = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
         return Object.assign(base, r);
       } catch (e) {
-        attempts.push(engine + ': ' + (e && e.message ? e.message : 'hata'));
+        attempts.push(engine + ': ' + (e && e.message ? e.message : 'err-generic'));
       }
     }
 

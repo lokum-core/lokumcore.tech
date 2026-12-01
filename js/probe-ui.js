@@ -70,6 +70,40 @@
     return null;
   }
 
+  /* browser-probe.js dil bilmeyen kodlar üretir (m-, r-, b-, n-, err- önekleri);
+   * burada çevrilir. Böylece İngilizce sayfada Türkçe yöntem satırı görünmüyor. */
+  const PROBE_CODES = {
+    'm-compute-copy': 'probe.mCompute',
+    'm-cpu-copy': 'probe.mCpuCopy',
+    'm-tex-copy': 'probe.mTexCopy',
+    'r-cpu': 'probe.rCpu',
+    'r-unknown-gpu': 'probe.rUnknownGpu',
+    'r-unknown-adapter': 'probe.rUnknownAdapter',
+    'b-unknown': 'probe.bUnknown',
+    'n-insecure': 'probe.nInsecure',
+    'n-no-coi': 'probe.nNoCoi',
+    'n-save-data': 'probe.nSaveData',
+    'err-generic': 'probe.errGeneric'
+  };
+
+  function probeText(v, info) {
+    if (v == null) return '';
+    const key = PROBE_CODES[v];
+    if (!key) return String(v);
+    /* fill() HTML kaçışı da yapıyor; buradan düz metin çıkıyor, çağıran esc()liyor. */
+    const tpl = T(key);
+    const vars = { fmt: (info && info.fmt) || '', passes: (info && info.passes) != null ? info.passes : '' };
+    return Object.keys(vars).reduce((s, k) => s.split('{' + k + '}').join(String(vars[k])), tpl);
+  }
+
+  /* "webgpu: err-generic" gibi deneme satırlarının yalnız son kısmı çevrilir. */
+  function probeAttempt(a) {
+    const s = String(a == null ? '' : a);
+    const i = s.indexOf(': ');
+    if (i < 0) return probeText(s);
+    return s.slice(0, i + 2) + probeText(s.slice(i + 2));
+  }
+
   /* ---------- olcum ---------- */
 
   async function onProbeClick() {
@@ -115,8 +149,8 @@
       els['probe-status'].innerHTML = '<span class="tier tier--unknown">' + esc(T('probe.failed')) + '</span>';
       els['probe-out'].innerHTML =
         '<div class="empty">' + esc(T('probe.failedBody')) + '</div>' +
-        '<p class="hint">' + esc(T('probe.attempts')) + ': ' + esc((r.attempts || []).join(' · ')) + '</p>' +
-        ((r.notes || []).length ? '<p class="hint">' + esc(r.notes.join(' · ')) + '</p>' : '');
+        '<p class="hint">' + esc(T('probe.attempts')) + ': ' + esc((r.attempts || []).map(probeAttempt).join(' · ')) + '</p>' +
+        ((r.notes || []).length ? '<p class="hint">' + esc((r.notes || []).map(probeText).join(' · ')) + '</p>' : '');
       return;
     }
 
@@ -133,9 +167,9 @@
       rows.push('<p class="hint">' + fill(T('probe.share'), { spec: num(spec, 0), device: esc(dev.label), pct: share }) + '</p>');
     }
     rows.push('<table class="probe-table"><tbody>');
-    rows.push('<tr><th>' + esc(T('probe.engine')) + '</th><td>' + esc(r.engine.toUpperCase()) + ' · ' + esc(r.method || '') + '</td></tr>');
-    rows.push('<tr><th>' + esc(T('probe.renderer')) + '</th><td>' + esc(r.renderer || '—') + '</td></tr>');
-    if (r.backend) rows.push('<tr><th>' + esc(T('probe.backend')) + '</th><td>' + esc(r.backend) + '</td></tr>');
+    rows.push('<tr><th>' + esc(T('probe.engine')) + '</th><td>' + esc(r.engine.toUpperCase()) + ' · ' + esc(probeText(r.method, r.methodInfo)) + '</td></tr>');
+    rows.push('<tr><th>' + esc(T('probe.renderer')) + '</th><td>' + esc(r.renderer ? probeText(r.renderer) : '—') + '</td></tr>');
+    if (r.backend) rows.push('<tr><th>' + esc(T('probe.backend')) + '</th><td>' + esc(probeText(r.backend)) + '</td></tr>');
     if (r.copyGbps != null && r.readGbps != null) {
       rows.push('<tr><th>' + esc(T('probe.splits')) + '</th><td>' + num(r.copyGbps) + ' / ' + num(r.readGbps) + ' GB/s</td></tr>');
     }
@@ -144,7 +178,7 @@
     rows.push('</tbody></table>');
     rows.push(rooflineLine(r));
     rows.push('<p class="hint probe-warn">' + esc(T('probe.notComparable')) + '</p>');
-    if ((r.notes || []).length) rows.push('<p class="hint">' + esc(r.notes.join(' · ')) + '</p>');
+    if ((r.notes || []).length) rows.push('<p class="hint">' + esc((r.notes || []).map(probeText).join(' · ')) + '</p>');
     els['probe-out'].innerHTML = rows.join('');
   }
 
