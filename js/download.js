@@ -12,6 +12,13 @@
   let manifest = null;
   let mirror = null;
 
+  /* Manifest garantileri sırayla bu anahtarlardan çevrilir. Anahtarlar bilerek
+   * harfiyen yazılı: ölü-anahtar testi çevirilerin sözlükte kalmasını izliyor.
+   * Manifest'e garanti eklenirse buraya da eklenir (pariteyi test kilitleyen). */
+  const GUARANTEE_KEYS = [
+    'dl.g1', 'dl.g2', 'dl.g3', 'dl.g4', 'dl.g5', 'dl.g6', 'dl.g7'
+  ];
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -50,11 +57,12 @@
     const preferred = rows.filter(b => !os || b.os === os);
     const others = rows.filter(b => os && b.os !== os);
 
-    const mk = (list, label) => {
+    const mk = (list, label, first) => {
       if (!list.length) return '';
-      return '<p class="card-label" style="margin-top:14px"><span>' + esc(label) + '</span></p>' +
+      /* Bölüm başlığındaki cümle kartın içinde tekrarlanmıyor; ilk blok üst boşluğunu sıfırlıyor. */
+      return '<p class="card-label" style="margin-top:' + (first ? 0 : 14) + 'px"><span>' + esc(label) + '</span></p>' +
         '<div class="proof-scroll"><table class="proof-table"><thead><tr>' +
-        '<th>Platform</th><th>Boyut</th><th>SHA-256</th><th></th></tr></thead><tbody>' +
+        '<th>' + esc(T('dl.thPlatform')) + '</th><th>' + esc(T('dl.thSize')) + '</th><th>SHA-256</th><th></th></tr></thead><tbody>' +
         list.map(b =>
           '<tr><td>' + esc(b.os) + ' · ' + esc(b.arch) + '</td>' +
           '<td>' + fmtSize(b.size_bytes) + '</td>' +
@@ -64,13 +72,19 @@
         '</tbody></table></div>';
     };
 
+    const mine = mk(preferred, os ? T('dl.yours') : T('dl.all'), true);
     out.innerHTML =
-      '<p class="hint" style="margin-top:0">' + esc(T('dl.intro')) + '</p>' +
-      mk(preferred, os ? T('dl.yours') : T('dl.all')) +
-      (others.length ? mk(others, T('dl.others')) : '') +
+      mine +
+      (others.length ? mk(others, T('dl.others'), !mine) : '') +
       '<ul class="risks" style="margin-top:14px">' +
-      (manifest.guarantees || []).map(g =>
-        '<li data-sev="info"><span class="rtag">✓</span><span>' + esc(g) + '</span></li>').join('') +
+      (manifest.guarantees || []).map((g, i) => {
+        /* Metnin asıl kaynağı manifest (Go tarafı). Çeviri yoksa İngilizce
+         * metne düşeriz; test, her garanti için çeviri olduğunu doğrular. */
+        const key = GUARANTEE_KEYS[i];
+        const tr = key ? T(key) : null;
+        return '<li data-sev="info"><span class="rtag">✓</span><span>' +
+          esc(tr && tr !== key ? tr : g) + '</span></li>';
+      }).join('') +
       '</ul>' +
       '<p class="hint">' + esc(T('dl.unsigned')) + '</p>' +
       '<p class="hint"><a href="https://github.com/lokum-core/lokumcore.tech/tree/main/lokumrun" target="_blank" rel="noreferrer">' +
@@ -108,7 +122,7 @@
     out.innerHTML = head +
       '<p class="hint" style="margin-top:0">' + esc(T('mir.intro')) + '</p>' +
       '<div class="proof-scroll"><table class="proof-table"><thead><tr>' +
-      '<th>dosya</th><th>boyut</th><th>lisans</th><th>SHA-256</th><th></th></tr></thead>' +
+      '<th>' + esc(T('dl.thFile')) + '</th><th>' + esc(T('dl.thSizeL')) + '</th><th>' + esc(T('dl.thLicense')) + '</th><th>SHA-256</th><th></th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint">' + esc(T('mir.verify')) + '</p>' +
       '<ul class="risks">' +

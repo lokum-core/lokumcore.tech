@@ -213,6 +213,27 @@ test('i18n: EN sözlüğünde Türkçe karakter sızıntısı yok (özel adlar h
     'EN metninde Türkçe karakter var:\n' + bad.map(k => `${k}: ${dict[k][1]}`).join('\n'));
 });
 
+/* ---------- 3c. Araç garantileri: manifest ile çeviri aynı sayfada kalmalı ---------- */
+test('araç garantileri: her maddenin iki dili var, EN metin manifestle birebir', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const guarantees = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'data/tool_manifest.json'), 'utf8')
+  ).guarantees;
+  const norm = s => String(s).replace(/\s+/g, ' ').trim();
+  assert.ok(guarantees.length >= 5, `manifest'te yalnız ${guarantees.length} garanti var`);
+  guarantees.forEach((g, i) => {
+    const key = `dl.g${i + 1}`;
+    const entry = dict[key];
+    assert.ok(Array.isArray(entry), `${key} yok: araç TR sayfada İngilizce çizilir`);
+    assert.ok(norm(entry[0]).length > 0 && norm(entry[1]).length > 0, `${key} boş`);
+    assert.strictEqual(norm(entry[1]), norm(g), `${key} EN metni manifest'ten sapmış`);
+    assert.notStrictEqual(norm(entry[0]), norm(entry[1]), `${key} Türkçeye çevrilmemiş`);
+  });
+  const translated = Object.keys(dict).filter(k => /^dl\.g\d+$/.test(k)).length;
+  assert.strictEqual(translated, guarantees.length,
+    `çevirili garanti ${translated}, manifest garantisi ${guarantees.length} — ikisi aynı anda değişmeli`);
+});
+
 /* ---------- 3b. Metrik rayı: sayılar veriden türemek zorunda ---------- */
 function deriveTiles() {
   const measured = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/measured_runs.json'), 'utf8'));
@@ -466,6 +487,11 @@ async function liveCheck() {
           deviceRows: document.querySelectorAll('#device-card .row').length,
           gpuOptions: document.querySelectorAll('#gpu-select option').length,
           leaks: [...new Set(leaks)].slice(0, 20),
+          // JS ile çizilen araç bölümü: tablo başlıkları + manifest garantileri
+          toolHeads: [...document.querySelectorAll('#download-slot th, #mirror-slot th')]
+            .map(e => e.textContent.trim()).filter(Boolean),
+          guarantees: [...document.querySelectorAll('#download-slot .risks li')]
+            .map(e => e.textContent.replace(/\s+/g, ' ').trim()),
           title: document.title,
           // Her etiketli elemanın gerçekten çevrildiğini doğrula:
           // data-i18n ve data-i18n-html ikisi de ayrı seçici gerektirir.
@@ -563,6 +589,21 @@ test('tarayıcı: her iki dilde konsol hatası yok, i18n eksik yok, sızıntı y
     assert.strictEqual(r.proofRows, 10, `${lang}: kanıt satırı ${r.proofRows}, 10 olmalı`);
     assert.ok(r.gpuOptions > 20, `${lang}: GPU seçeneği az`);
     assert.deepStrictEqual(r.leaks, [], `${lang}: dil sızıntısı\n` + r.leaks.join('\n'));
+
+    // download.js manifest'ten çiziyor: başlıklar ve garantiler de dile uymalı.
+    const manGuarantees = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'data/tool_manifest.json'), 'utf8')
+    ).guarantees.map(s => s.replace(/\s+/g, ' ').trim());
+    assert.strictEqual(r.guarantees.length, manGuarantees.length,
+      `${lang}: garanti satırı ${r.guarantees.length}, manifest ${manGuarantees.length}`);
+    if (lang === 'tr') {
+      const english = r.guarantees.filter(t => manGuarantees.includes(t));
+      assert.deepStrictEqual(english, [],
+        `tr: araç garantileri İngilizce kalmış\n` + english.join('\n'));
+    } else {
+      const trHeads = r.toolHeads.filter(h => /^(boyut|dosya|lisans)$/i.test(h));
+      assert.deepStrictEqual(trHeads, [], `en: tablo başlıkları Türkçe kalmış: ${trHeads.join(', ')}`);
+    }
 
     // EN modunda hiçbir etiketli eleman TR metnini göstermemeli.
     // data-i18n-html ayrı seçici gerektirdiği için bu kontrol şart.

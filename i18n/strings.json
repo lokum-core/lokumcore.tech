@@ -1057,12 +1057,60 @@
     "Binaries are not yet in this repository. The source is; build with go build."
   ],
   "dl.unsigned": [
-    "İmzasız. Kaynak açık, SHA-256 yayınlı, yönetici istemez, kalıcılık kurmaz, telemetri yok.",
-    "Unsigned. Source open, SHA-256 published, no admin, no persistence, no telemetry."
+    "İmzasız dağıtıyoruz: Authenticode imzası yok. Yukarıdaki SHA-256 özetlerini indirdikten sonra kendin doğrulayabilirsin.",
+    "Distributed unsigned: no Authenticode signature. Verify the SHA-256 digests above yourself after downloading."
   ],
   "dl.source": [
     "Kaynak kodu görüntüle",
     "View the source"
+  ],
+  "dl.thPlatform": [
+    "Platform",
+    "Platform"
+  ],
+  "dl.thSize": [
+    "Boyut",
+    "Size"
+  ],
+  "dl.thFile": [
+    "dosya",
+    "file"
+  ],
+  "dl.thSizeL": [
+    "boyut",
+    "size"
+  ],
+  "dl.thLicense": [
+    "lisans",
+    "license"
+  ],
+  "dl.g1": [
+    "Yönetici yetkisi istemez.",
+    "Does not request administrator rights"
+  ],
+  "dl.g2": [
+    "Hizmet kurmaz, başlangıca yerleşmez; tek bir isteğe bağlı HKCU protokol anahtarı dışında kalıcı kayıt bırakmaz.",
+    "No service, no startup entry, no persistent registry beyond one optional HKCU protocol key"
+  ],
+  "dl.g3": [
+    "Telemetri yok; araç kendi kendine hiçbir bağlantı açmaz.",
+    "No telemetry; the tool never opens a connection on its own"
+  ],
+  "dl.g4": [
+    "Dışa giden trafik yalnızca bir düğmeye bastığında olur: girdi indirmeleri dosyaları GitHub'dan çeker, kanıt kartı ise yalnızca gönder'e tıkladığında gider.",
+    "Outbound traffic happens only when you press a button: dependency downloads pull files from GitHub, and the proof card is sent only if you click send"
+  ],
+  "dl.g5": [
+    "Ölçüm verileri kendi kendine makineden ayrılmaz.",
+    "No measurement data leaves the machine on its own"
+  ],
+  "dl.g6": [
+    "İndirilenler çalıştırılabilir dosyanın yanındaki lokum-cache klasöründe durur; Temizle düğmesi hepsini siler.",
+    "Downloads are stored in a lokum-cache folder next to the executable and are removed by the Clean button"
+  ],
+  "dl.g7": [
+    "Geçici bir çalışma klasörü açar ve çıkışta siler.",
+    "Creates a temporary working folder and removes it on exit"
   ],
   "dl.howTo": [
     "Nasıl çalışır",
