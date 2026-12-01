@@ -1142,35 +1142,75 @@ test('model aynasi: arayuzde gorunur ve iki dilde de baglanti veriyor', async ()
 });
 
 /* ---------- 12. Yol haritasi durulugu ---------- */
-/* Yol haritasi pazarlama malzemesi degil, tarih sozu. Her faz ya yayinda ya plan
- * olarak etiketlenmek zorunda; ikisi de yoksa test kirilir. */
-test('yol haritasi: her faz yayinda ya da plan olarak etiketli', () => {
+/* Yol haritasi pazarlama malzemesi degil, tarih sozu. Uc sey zorunlu:
+ *  1) her faz tam olarak bir durum rozeti tasir (yayinda | plan),
+ *  2) ay araliklari iki dilde de ayni sayilari tasir ve faz sirasini bozmaz,
+ *  3) sunumdaki "N–M ay" bantlari sitedeki bir faz bandinin icinde kalir.
+ * Fazlar regex'le degil etiket sinirindan dogranir; ici yapi degisse de kirilmasin. */
+test('yol haritasi: rozet, tarih sirasi ve site/sunum tutarliligi', () => {
   const html = readIndex();
-  const block = html.match(/<div class="timeline">([\s\S]*?)<\/div>\s*<\/div>\s*\n\s*<\/section>/);
-  assert.ok(block, 'timeline blogu bulunamadi');
-  const phases = [...block[1].matchAll(/<div class="phase[^"]*">([\s\S]*?)<\/div>/g)];
-  assert.ok(phases.length >= 4, `faz sayisi ${phases.length}`);
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'strings.json'), 'utf8'));
 
+  const start = html.indexOf('<div class="timeline">');
+  assert.ok(start >= 0, 'timeline blogu bulunamadi');
+  const timeline = html.slice(start, html.indexOf('</section>', start));
+  const marks = [...timeline.matchAll(/<div class="phase[^"]*">/g)];
+  assert.ok(marks.length >= 4, `faz sayisi ${marks.length}`);
+  const phases = marks.map((m, i) =>
+    timeline.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : timeline.length));
+
+  const band = s => {
+    const m = /AY\s*(\d+)\s*[–-]\s*(\d+)/.exec(s) || /MONTH\s*(\d+)\s*[–-]\s*(\d+)/.exec(s);
+    return m ? { a: Number(m[1]), b: Number(m[2]) } : null;
+  };
+
+  const bands = [];
   let done = 0, plan = 0;
   phases.forEach((p, i) => {
-    const chips = [...p[1].matchAll(/<em class="pstat([^"]*)" data-i18n="(roadmap\.(?:done|plan))">/g)];
+    const chips = [...p.matchAll(/<em class="pstat([^"]*)" data-i18n="(roadmap\.(?:done|plan))">/g)];
     assert.strictEqual(chips.length, 1, `faz ${i + 1}: tam olarak bir durum rozeti olmali`);
     if (chips[0][2] === 'roadmap.done') done++; else plan++;
-    const month = p[1].match(/<small>([^<]+)<\/small>/);
-    assert.ok(month && /AY\s*\d/.test(month[1]), `faz ${i + 1}: tarih araligi yok`);
-    const title = p[1].match(/data-i18n="(roadmap\.p\dt)"/);
-    const body = p[1].match(/data-i18n="(roadmap\.p\dp)"/);
-    assert.ok(title && body, `faz ${i + 1}: baslik/metin anahtari eksik`);
+
+    // Ay etiketi iki dilli olmali; EN modunda "AY" gosterilmez.
+    const mk = `roadmap.p${i + 1}m`;
+    assert.ok(new RegExp(`<small data-i18n="${mk}">`).test(p), `faz ${i + 1}: ay etiketi i18n'e bagli degil`);
+    const v = dict[mk];
+    assert.ok(Array.isArray(v) && v[0] && v[1], `${mk} iki dilde de dolu olmali`);
+    const tr = band(v[0]), en = band(v[1]);
+    assert.ok(tr && en, `${mk} "AY a–b" / "MONTH a–b" biciminde olmali`);
+    assert.deepStrictEqual(tr, en, `${mk}: TR ve EN ayni ay araligini soylemeli`);
+    assert.ok(tr.b > tr.a && tr.a >= 0 && tr.b <= 12, `${mk}: 0-12 ay cakisi disinda: ${v[0]}`);
+    bands.push(tr);
+
+    assert.ok(new RegExp(`data-i18n="roadmap\\.p${i + 1}t"`).test(p), `faz ${i + 1}: baslik anahtari eksik`);
+    assert.ok(new RegExp(`data-i18n="roadmap\\.p${i + 1}p"`).test(p), `faz ${i + 1}: metin anahtari eksik`);
   });
+
   assert.ok(done >= 1, 'hicbir faz "yayinda" degil — yapilan is gorunmuyor');
   assert.ok(plan >= 1, 'hicbir faz "plan" degil — yapilacaklar oldugu gibi yazilmamis');
+  bands.forEach((b, i) => {
+    if (i) assert.ok(b.a >= bands[i - 1].a, `faz ${i + 1} geriye gidiyor: ${bands[i - 1].a} -> ${b.a}. ay`);
+  });
 
-  // Efsane (legend) da ekranda olmali; rozetin anlami okuyucuya gecmeli.
-  assert.ok(/data-i18n="roadmap\.legend"/.test(html), 'yol haritasi efsanesi yok');
-  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'strings.json'), 'utf8'));
-  for (const k of ['roadmap.done', 'roadmap.plan', 'roadmap.legend']) {
-    assert.ok(dict[k] && dict[k][0] && dict[k][1], `${k} iki dilde de dolu olmali`);
+  // Efsane (legend) ekranda olmali ve sozlukle ayni metni tasimali (JS'siz gorunum dahil).
+  const legend = html.match(/data-i18n="roadmap\.legend">([^<]+)</);
+  assert.ok(legend, 'yol haritasi efsanesi yok');
+  assert.strictEqual(legend[1].trim(), dict['roadmap.legend'][0],
+    'index.html varsayilan efsane metni sozlukten sapmis');
+
+  // Sunumdaki plan bantlari sitedeki faz bantlarinin icinde kalmali; iki anlati ayni tarihi soylemeli.
+  const deck = fs.readFileSync(path.join(ROOT, 'sunum.html'), 'utf8');
+  const deckBands = [...deck.matchAll(/class="plan"\s*>\s*(\d+)\s*[–-]\s*(\d+)\s*ay/g)]
+    .map(m => ({ a: Number(m[1]), b: Number(m[2]) }));
+  assert.ok(deckBands.length >= 3, 'sunumda plan bandi bulunamadi');
+  for (const d of deckBands) {
+    assert.ok(bands.some(s => d.a >= s.a && d.b <= s.b),
+      `sunum bandi ${d.a}–${d.b} ay sitedeki hicbir faz bandinin icinde degil`);
   }
+  deckBands.forEach((d, i) => {
+    if (i) assert.ok(d.a >= deckBands[i - 1].a, 'sunum bantlari ay sirasini bozuyor');
+  });
+
   // Rozetler gorsel olarak ayrismali; aksi halde etiket dekorasyona doner.
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
   assert.ok(/pstat--plan\{[^}]*rgba\(242,181,68/.test(css.replace(/\s+/g, '')),

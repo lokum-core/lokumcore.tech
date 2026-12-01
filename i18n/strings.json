@@ -1467,5 +1467,29 @@
   "roadmap.plan": [
     "Plan",
     "Plan"
+  ],
+  "footer.deck": [
+    "Sunum",
+    "Slides"
+  ],
+  "roadmap.p1m": [
+    "AY 0–1",
+    "MONTH 0–1"
+  ],
+  "roadmap.p2m": [
+    "AY 1–2",
+    "MONTH 1–2"
+  ],
+  "roadmap.p3m": [
+    "AY 2–5",
+    "MONTH 2–5"
+  ],
+  "roadmap.p4m": [
+    "AY 3–6",
+    "MONTH 3–6"
+  ],
+  "roadmap.p5m": [
+    "AY 6–12",
+    "MONTH 6–12"
   ]
 }

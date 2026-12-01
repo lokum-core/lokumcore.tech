@@ -142,9 +142,19 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
   .note{font-size:11px;margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){.slide,.bar i{transition:none}}
+@page{size:A4 landscape;margin:0}
 @media print{
-  body{overflow:visible;background:#050c10}
-  .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;min-height:100vh}
+  /* PDF olarak paylasilabilir olmali: her slayt bir sayfa, ekran efekti yok. */
+  html,body{height:auto;overflow:visible}
+  body{background:#050c10}
+  body:before{display:none}
+  .deck{height:auto}
+  .slide{
+    position:relative;opacity:1;visibility:visible;transform:none;
+    height:auto;min-height:0;overflow:hidden;
+    padding:20mm 18mm;break-after:page;page-break-after:always;
+  }
+  .slide:last-of-type{break-after:auto;page-break-after:auto}
   .dots,.hud,.bar{display:none}
 }
 </style>
@@ -265,10 +275,10 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
     <p class="kicker">Sıradakiler <span class="chip chip--plan">plan</span></p>
     <h1>Bu işe <em>özel yapılar</em> kuruyoruz.</h1>
     <div class="grid g2">
-      <div class="card"><b class="plan">0–3 ay</b><span class="lbl">Kendi llama.cpp çatalımız</span><p>KV politikası çalışma zamanında zorlanır (yanlış ayar seçilemez), ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir. Kanıt kartı çatalın imzasıyla gelir.</p></div>
-      <div class="card"><b class="plan">0–4 ay</b><span class="lbl">Cihaz → yapılandırma veri tabanı</span><p>Şu an 2 kartın ölçülmüş profili var. Ölçülen her yeni kart, o kart için tahmini iddiaya dönüştürür; ölçeklenen şey pazarlama değil, kanıt.</p></div>
-      <div class="card"><b class="plan">3–9 ay</b><span class="lbl">Lokum Eval</span><p>Türkçe kurumsal görev paketi + marka bağımsız, ölçülebilir kabul maddeleri. Amacımız satın almak değil, kabul kriterinin kendisini ölçülebilir hale getirmek.</p></div>
-      <div class="card"><b class="plan">6–12 ay</b><span class="lbl">Kurumsal doğrulama raporu</span><p>“Bu donanım + bu model + bu ayar = bu doğruluk, bu hız, bu maliyet.” Denetimde gösterilebilir, tekrar koşulabilir, kaynak kodu ile hash bağı kurulu.</p></div>
+      <div class="card"><b class="plan">2–5 ay</b><span class="lbl">Kendi llama.cpp çatalımız</span><p>KV politikası çalışma zamanında zorlanır (yanlış ayar seçilemez), ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir. Kanıt kartı çatalın imzasıyla gelir.</p></div>
+      <div class="card"><b class="plan">3–6 ay</b><span class="lbl">Cihaz → yapılandırma veri tabanı</span><p>Şu an 2 kartın ölçülmüş profili var. Ölçülen her yeni kart, o kart için tahmini iddiaya dönüştürür; ölçeklenen şey pazarlama değil, kanıt.</p></div>
+      <div class="card"><b class="plan">6–9 ay</b><span class="lbl">Lokum Eval</span><p>Türkçe kurumsal görev paketi + marka bağımsız, ölçülebilir kabul maddeleri. Amacımız satın almak değil, kabul kriterinin kendisini ölçülebilir hale getirmek.</p></div>
+      <div class="card"><b class="plan">9–12 ay</b><span class="lbl">Kurumsal doğrulama raporu</span><p>“Bu donanım + bu model + bu ayar = bu doğruluk, bu hız, bu maliyet.” Denetimde gösterilebilir, tekrar koşulabilir, kaynak kodu ile hash bağı kurulu.</p></div>
     </div>
     <p class="note">Ayrıca: kataloğun pinlediği model dosyasının kendi kopyasını yayınladık (Apache-2.0, SHA-256 sabitli) — panelin girdisi de doğrulanabilir olsun diye. Ölçüm profilimiz ayrı ve anonim bir dosya; ayna bunu iddia etmiyor. 2 GiB varlık tavanına sığmayanlar katalogdaki özetle kaynaktan doğrulanıyor.</p>
   </section>
@@ -291,6 +301,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
   <button type="button" id="prev" aria-label="Önceki slayt">← geri</button>
   <button type="button" id="next" aria-label="Sonraki slayt">ileri →</button>
   <button type="button" id="full" aria-label="Tam ekran (F)">tam ekran</button>
+  <button type="button" id="pdf" aria-label="PDF olarak kaydet (P)">PDF</button>
 </div>
 <nav class="dots" id="dots" aria-label="Slaytlar"></nav>
 <div class="bar"><i id="barfill"></i></div>
@@ -343,6 +354,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
       if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
       else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
     }
+    else if (k === "p" || k === "P") { window.print(); }
   });
 
   document.getElementById("prev").addEventListener("click", function () { go(i - 1); });
@@ -351,6 +363,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
     if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   });
+  document.getElementById("pdf").addEventListener("click", function () { window.print(); });
 
   var x0 = null, y0 = null;
   deck.addEventListener("touchstart", function (e) {
