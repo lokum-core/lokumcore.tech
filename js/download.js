@@ -10,6 +10,7 @@
   const T = (k) => (window.LokumI18n ? window.LokumI18n.t(k) : k);
   const BASE = 'tools/';
   let manifest = null;
+  let mirror = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -28,6 +29,11 @@
   function fmtSize(b) {
     if (!b) return '—';
     return (b / 1048576).toFixed(1) + ' MB';
+  }
+
+  function fmtGib(b) {
+    if (!b) return '—';
+    return (b / 1073741824).toFixed(2) + ' GiB';
   }
 
   function render() {
@@ -71,18 +77,65 @@
       esc(T('dl.source')) + '</a></p>';
   }
 
-  async function boot() {
-    try {
-      manifest = await fetch('data/tool_manifest.json', { cache: 'no-cache' }).then(r => {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      });
-    } catch (e) {
-      manifest = null;
+  /* Model aynası: kataloğun SHA-256 pinini yayınladığımız dosyanın kendi kopyamızda
+   * duran hali. İddia küçük ve doğru: indirdiğin bayt = pinlediğimiz özet. Ölçüm
+   * sayılarının kaynağı olan laboratuvar profili farklı bir dosyadır; not orada. */
+  function renderMirror() {
+    const out = document.getElementById('mirror-slot');
+    if (!out) return;
+    const head = '<p class="card-label"><span>' + esc(T('mir.kicker')) + '</span></p>';
+    const files = (mirror && Array.isArray(mirror.files)) ? mirror.files : [];
+    if (!files.length) {
+      out.innerHTML = head + '<div class="empty">' + esc(T('mir.unavailable')) + '</div>';
+      return;
     }
+    const rel = (mirror.release && mirror.release.url) || '#';
+    const sum = (mirror.release && mirror.release.sums_url) || rel;
+    const rows = files.map(f =>
+      '<tr><td><code>' + esc(f.file) + '</code></td>' +
+      '<td>' + fmtGib(f.size_bytes) + '</td>' +
+      '<td>' + esc(f.license || '—') + '</td>' +
+      '<td style="max-width:220px;word-break:break-all"><code>' + esc(String(f.sha256 || '').slice(0, 24)) + '…</code></td>' +
+      '<td><a href="' + esc(f.download_url) + '" target="_blank" rel="noreferrer" class="btn" style="padding:5px 10px;font-size:11px">' +
+      esc(T('mir.download')) + '</a></td></tr>').join('');
+
+    const skipped = (mirror.not_mirrored || []).map(s =>
+      '<li data-sev="info"><span class="rtag">—</span><span>' +
+      esc(T('mir.skipped').replace('{file}', s.file).replace('{license}', s.license || '')
+        .replace('{size}', fmtGib(s.size_bytes))) + '</span></li>').join('');
+
+    out.innerHTML = head +
+      '<p class="hint" style="margin-top:0">' + esc(T('mir.intro')) + '</p>' +
+      '<div class="proof-scroll"><table class="proof-table"><thead><tr>' +
+      '<th>dosya</th><th>boyut</th><th>lisans</th><th>SHA-256</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+      '<p class="hint">' + esc(T('mir.verify')) + '</p>' +
+      '<ul class="risks">' +
+      '<li data-sev="info"><span class="rtag">i</span><span>' + esc(T('mir.note')) + '</span></li>' +
+      skipped +
+      '</ul>' +
+      '<p class="hint"><a href="' + esc(sum) + '" target="_blank" rel="noreferrer">' + esc(T('mir.sums')) +
+      '</a> · <a href="' + esc(rel) + '" target="_blank" rel="noreferrer">' + esc(T('mir.release')) + '</a></p>';
+  }
+
+  function renderAll() {
     render();
+    renderMirror();
+  }
+
+  async function boot() {
+    const grab = (url) => fetch(url, { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(() => null);
+    const [mf, mm] = await Promise.all([
+      grab('data/tool_manifest.json'),
+      grab('data/model_mirror.json')
+    ]);
+    manifest = mf;
+    mirror = mm;
+    renderAll();
     if (window.LokumI18n && window.LokumI18n.onChange) {
-      window.LokumI18n.onChange(render);
+      window.LokumI18n.onChange(renderAll);
     }
   }
 

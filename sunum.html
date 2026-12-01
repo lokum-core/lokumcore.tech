@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lokum Core — Sunum: eldekiler, yapılanlar, sıradakiler</title>
+<meta name="description" content="Lokum Core sunumu: ölçülmüş sonuçlar, tamamlanan işler ve yol haritası. Her sayı ya ölçüldü ya da plan olarak etiketlendi.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lokum-core.github.io/lokumcore.tech/sunum.html">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64"><link rel="apple-touch-icon" href="assets/symbol-256.webp">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+:root{
+  --bg:#050c10;--bg2:#071218;--text:#effffb;--muted:#93aaa8;--cyan:#08d9e5;--mint:#63ed8b;
+  --amber:#f2b544;--line:rgba(122,255,214,.14);--mono:'DM Mono',ui-monospace,Consolas,monospace;
+  --sans:'Space Grotesk',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+body:before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 78% 8%,rgba(8,217,229,.16),transparent 34%),
+    radial-gradient(circle at 8% 82%,rgba(99,237,139,.10),transparent 30%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+}
+.deck{position:relative;z-index:1;height:100%}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(22px,5vw,86px) clamp(20px,7vw,116px) clamp(74px,10vh,110px);
+  opacity:0;visibility:hidden;transform:translateY(16px);
+  transition:opacity .45s ease,transform .45s ease,visibility .45s;
+  overflow-y:auto;
+}
+.slide.is-active{opacity:1;visibility:visible;transform:none}
+.slide.is-prev{transform:translateY(-16px)}
+.kicker{
+  font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);
+  margin:0 0 18px;display:flex;align-items:center;gap:10px;
+}
+.kicker:before{content:'';width:26px;height:1px;background:var(--cyan);opacity:.6}
+h1{font-size:clamp(34px,6.2vw,76px);line-height:.98;letter-spacing:-.045em;margin:0 0 20px;font-weight:700}
+h1 em{
+  font-style:normal;color:var(--mint);
+  text-decoration:underline;text-decoration-color:rgba(8,217,229,.5);
+  text-underline-offset:.14em;text-decoration-thickness:max(2px,.04em);
+}
+h2{font-size:clamp(17px,2.1vw,25px);line-height:1.3;font-weight:500;color:var(--muted);margin:0 0 clamp(20px,4vh,40px);max-width:62ch}
+.lead{font-size:clamp(14px,1.35vw,17px);color:var(--muted);max-width:66ch}
+.grid{display:grid;gap:clamp(10px,1.3vw,18px)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  padding:clamp(15px,1.7vw,24px);border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(155deg,rgba(17,42,49,.5),rgba(7,18,24,.42));
+}
+.card b{display:block;font:500 clamp(26px,3.5vw,44px)/1 var(--mono);letter-spacing:-.03em;color:var(--mint)}
+.card b.plan{color:var(--amber)}
+.card .lbl{display:block;text-decoration:none;font-weight:700;font-size:clamp(13px,1.15vw,15px);margin:12px 0 5px}
+.card p{margin:0;font-size:clamp(11.5px,1vw,13px);color:var(--muted);line-height:1.55}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
+  font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+}
+.chip:before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.chip--measured{color:var(--mint);border:1px solid rgba(99,237,139,.3);background:rgba(99,237,139,.07)}
+.chip--plan{color:var(--amber);border:1px solid rgba(242,181,68,.3);background:rgba(242,181,68,.07)}
+.chip--browser{color:var(--cyan);border:1px solid rgba(8,217,229,.3);background:rgba(8,217,229,.07)}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:clamp(9px,1.4vh,15px)}
+ul li{position:relative;padding-left:26px;font-size:clamp(13.5px,1.35vw,17px);color:#cfe4e1}
+ul li:before{
+  content:'';position:absolute;left:0;top:.55em;width:9px;height:9px;
+  border:1px solid var(--cyan);transform:rotate(45deg);
+}
+ul li b{color:var(--text)}
+ul li span{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:clamp(12px,1.15vw,14.5px)}
+th,td{text-align:left;padding:clamp(9px,1.2vh,14px) 12px;border-bottom:1px solid var(--line)}
+th{font:500 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td{font-family:var(--mono);color:#d6ece9}
+td.hi{color:var(--mint)}
+td.lo{color:#ff8b8b}
+tbody tr:last-child td{border-bottom:0}
+caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;color:var(--muted)}
+.note{margin-top:clamp(14px,2.4vh,26px);font:400 12px/1.6 var(--mono);color:var(--muted)}
+.path{display:grid;gap:10px;counter-reset:step}
+.path div{
+  display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);
+  border-radius:14px;background:rgba(255,255,255,.02);
+}
+.path div:before{
+  counter-increment:step;content:counter(step);flex:0 0 auto;width:26px;height:26px;
+  display:grid;place-items:center;border-radius:8px;border:1px solid var(--cyan);
+  color:var(--cyan);font:500 12px var(--mono);
+}
+.path strong{display:block;font-size:clamp(13.5px,1.3vw,16px)}
+.path small{color:var(--muted);font-size:clamp(11.5px,1vw,13px)}
+.foot{
+  position:absolute;left:clamp(20px,7vw,116px);right:clamp(20px,7vw,116px);bottom:clamp(22px,4vh,44px);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  font:500 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+}
+.bar{position:fixed;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.06);z-index:5}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mint));transform-origin:left;transform:scaleX(0);transition:transform .4s ease}
+.dots{position:fixed;right:clamp(14px,2.4vw,30px);top:50%;transform:translateY(-50%);z-index:6;display:grid;gap:9px}
+.dots button{
+  width:9px;height:9px;padding:0;border-radius:50%;border:1px solid rgba(147,170,168,.5);
+  background:transparent;cursor:pointer;transition:.25s;
+}
+.dots button[aria-current=true]{background:var(--mint);border-color:var(--mint);transform:scale(1.35)}
+.hud{
+  position:fixed;left:clamp(20px,7vw,116px);bottom:clamp(22px,4vh,44px);z-index:6;display:none;gap:8px;
+}
+@media(min-width:900px) and (min-height:620px){.hud{display:flex}}
+.hud button{
+  padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(5,12,16,.7);
+  color:var(--muted);font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+}
+.hud button:hover{color:var(--cyan);border-color:var(--cyan)}
+@media(max-width:820px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:1fr}
+  .dots{display:none}
+  .foot{position:static;margin-top:26px}
+  .slide{justify-content:flex-start;padding-bottom:40px}
+}
+@media(prefers-reduced-motion:reduce){.slide,.bar i{transition:none}}
+@media print{
+  body{overflow:visible;background:#050c10}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;min-height:100vh}
+  .dots,.hud,.bar{display:none}
+}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+  <!-- 1 -->
+  <section class="slide" data-title="Kapak">
+    <p class="kicker">Lokum Core · Aralık 2026</p>
+    <h1>Yerel yapay zekâda<br><em>karar anını</em> ölçüyoruz.</h1>
+    <h2>Hangi model senin cihazında sığar, hangi ayarla kaçıncı hız bandında koşar, ve bu sayının hangisi ölçüm hangisi tahmin — üçünü birlikte, cihazın üzerinde söylüyoruz.</h2>
+    <div class="grid g3">
+      <div class="card"><b>10</b><span class="lbl">ölçümlü performans koşusu</span><p>2 ekran kartı × 5 yapılandırma, llama.cpp + CUDA, gerçek tepe bellek ve token/s.</p></div>
+      <div class="card"><b>531</b><span class="lbl">eşleştirilmiş doğruluk örneği</span><p>McNemar ile çift çift karşılaştırılmış Türkçe kurumsal görevler.</p></div>
+      <div class="card"><b>%0,9</b><span class="lbl">bellek tahmini hatası</span><p>Tepe VRAM tahmini 10/10 koşumda ±26 MiB içinde; 9/10 durumda tutucu.</p></div>
+    </div>
+    <p class="note">Bu sunumdaki her sayı ya ölçüldü ya da <span class="chip chip--plan">plan</span> olarak etiketlendi.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title="Problem">
+    <p class="kicker">Problem</p>
+    <h1>“Bu model benim PC’mde <em>çalışır mı?</em>”</h1>
+    <h2>İnternetteki cevap bir tahmin. Satıcının verdiği sayı ise genelde kapalı kasada, ekran kapalı, batch=1 koşullarda alınmış bir ekran görüntüsü.</h2>
+    <ul>
+      <li><b>Kağıt üstü VRAM, gerçek tepe değil.</b> Ekranın açık olması tek başına ~1,8 GB yiyor; biz bunu ölçüp modele göre ayırıyoruz.</li>
+      <li><b>Hız tek başına bir şey söylemiyor.</b> Aynı model, aynı kart, tek bir önbellek ayarı seçimi doğruluğu çökertebiliyor (aşağıda ölçümü var).</li>
+      <li><b>Kurum tarafında tartışma ölçümsüz.</b> “Çalışır / çalışmaz” ve “güvenilir / güvenilir değil” cümlelerinin ikisi de denetlenebilir bir çıktı üretmiyor.</li>
+      <li><b>Küçük örneklem yanıltıyor.</b> 10 birimlik bir testte %60 demek, gerçekte [%31 – %83] demek. Bunu söylemeyen tablo, tablo değil.</li>
+    </ul>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-title="Ne yapıyoruz">
+    <p class="kicker">Lokum Core nedir</p>
+    <h1>Donanımı tanıyan, <em>yerelde ölçen</em>, sonucu imzalayan karar motoru.</h1>
+    <h2>Model satmıyoruz. Modeli senin makinende koşturup sayı üreten, o sayıyı doğrulanabilir bir kanıta bağlayan katmanı yapıyoruz.</h2>
+    <div class="path">
+      <div><strong>Cihazı tanı</strong><small>GPU adı, VRAM, bellek yolu. Tarayıcıda tek kart görünür; çoklu kart yerel araçtan gelir.</small></div>
+      <div><strong>Bütçeyi çöz</strong><small>Ağırlık + KV önbellek + 192 MiB sabit artı alan + işletim sistemi payı. Hangi model, hangi bağlamla sığar.</small></div>
+      <div><strong>Ölç</strong><small>Yerel araç cihazda 30–90 saniye koşar; tarayıcı probu bellek bant genişliğini ~5 saniyede ölçer.</small></div>
+      <div><strong>Kanıta bağla</strong><small>SHA-256 özetli kanıt kartı. Panelde ÖLÇÜM rozeti, kanıt kartı geri yüklenince açılır.</small></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title="Eldekiler">
+    <p class="kicker">Eldekiler <span class="chip chip--measured">ölçüldü</span></p>
+    <h1>Masada pazarlama yok, <em>koşmuş ölçüm</em> var.</h1>
+    <div class="grid g4">
+      <div class="card"><b>121–153</b><span class="lbl">tok/s · 1,5B sınıfı · RTX 3060 12 GB</span><p>Beş yapılandırmanın tamamı; en yükseği üst akış (f16 KV) koşumu.</p></div>
+      <div class="card"><b>67–71</b><span class="lbl">tok/s · 4B sınıfı · RTX 2080 8 GB</span><p>Aynı protokol, ikinci kart. Kart değişince tahmin değil ölçüm konuşuyor.</p></div>
+      <div class="card"><b>12</b><span class="lbl">McNemar karşılaştırması</span><p>8 değerlendirme koşumu, 192 kısıt gözetimi, çift çift eşleştirilmiş test.</p></div>
+      <div class="card"><b>6</b><span class="lbl">platform ikilisi</span><p>Windows / Linux / macOS × amd64 / arm64. Her sürümün SHA-256 özeti yayında.</p></div>
+    </div>
+    <p class="note">Bellek denklemi: ağırlıklar + KV × 1,18 (ölçülmüş düzeltme) + 192 MiB ara tampon + işletim sistemi payı. 10/10 koşumda ±26 MiB.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-title="Bulgu">
+    <p class="kicker">Ölçülmüş bulgu <span class="chip chip--measured">p &lt; 10⁻⁶</span></p>
+    <h1>Hız tek başına <em>anlamsız.</em></h1>
+    <h2>Aynı model, aynı kart, tek bir yapılandırma farkı. Simetrik q4_0 KV önbelleği, küçük modellerde doğruluğu götürüyor.</h2>
+    <table>
+      <thead>
+        <tr><th>KV önbelleği</th><th>Doğruluk (531 örnek)</th><th>Hız</th><th>Tepe VRAM</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>q8_0 / q8_0</td><td class="hi">%46,52 — 247 doğru</td><td>125,5 tok/s</td><td>3.086 MiB</td></tr>
+        <tr><td>q4_0 / q4_0</td><td class="lo">%0,94 — 5 doğru</td><td>124,2 tok/s</td><td>3.076 MiB</td></tr>
+      </tbody>
+      <caption>Fark: 45,57 yüzde puanı · Cohen’s h = 1,307 · 245 örnek yalnız ilk koşulda, 3 örnek yalnız ikinci koşulda geçti. Karşılığında kazanılan bellek: 10 MiB.</caption>
+    </table>
+    <p class="note">Bunu bilmeden satılan “optimize edilmiş kurulum”, gerçekte bozuk bir sistemi hızlı diye satıyor. Bizim panel bu yapılandırmayı küçük modellerde <b>önermiyor</b> ve gerekçesini ekranda gösteriyor.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title="Dürüstlük altyapısı">
+    <p class="kicker">Neye güvenebilirsin</p>
+    <h1>Sayıların kaynağı <em>ekranda yazılı.</em></h1>
+    <div class="grid g2">
+      <div class="card"><span class="lbl">Dört rozet, dört farklı hakikat</span><p><span class="chip chip--measured">ölçüm</span> cihazda koştu &nbsp; <span class="chip chip--browser">tarayıcı ölçümü</span> bellek yolu, tarayıcı motoru &nbsp; <span class="chip">tespit / çıkarım</span> katalog + çatı hesabı. Aynı satırda karışmazlar; tarayıcı sayısı asla ÖLÇÜM rozeti almaz.</p></div>
+      <div class="card"><span class="lbl">Küçük örneklem dürüst okunur</span><p>10 birimlik kısıt testi “%60” değil, <b>%60 · %95 Wilson aralığı [%31,3 – %83,2]</b>. Kısıt birimlerinin tamamı 3–20 aralığında; yüzdenin tek başına kararı yok.</p></div>
+      <div class="card"><span class="lbl">24 koşum türü iki dilde tanımlı</span><p>“Başlık olmalı” deyince ne denetlendiği yazılı: <b>&lt;&lt;başlık&gt;&gt;</b>. Tanımların tek kaynağı puanlayıcı kodun kendisi, folklor değil.</p></div>
+      <div class="card"><span class="lbl">Veri senden çıkmıyor</span><p>Sayfa açılırken üçüncü taraf bir adrese tek istek gitmiyor — yazı tipi dahil. Ölçüm verisi cihazından çıkmıyor; kanıt paylaşımı bağlantının içine kodlanmış metinle oluyor, açma kararı sende. Yerel arayüz yalnız 127.0.0.1’e bağlanır.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-title="Yaptıklarımız">
+    <p class="kicker">Son döngüde yapılanlar <span class="chip chip--measured">yayında</span></p>
+    <h1>Sitede <em>çalışan</em> bir şey var.</h1>
+    <ul>
+      <li><b>Tarayıcı ölçüm probu.</b> <span>Sıfır model, sıfır sunucu: WebGPU → WebGL2 → CPU kademe kademe düşer; telefon ve Mac dahil her cihazda sayılabilir bir GB/s üretir.</span></li>
+      <li><b>İstatistik dürüstlüğü.</b> <span>Wilson aralıkları + 24 kısıt türünün iki dilli tanımı; ham yüzde tautolojisi kaldırıldı.</span></li>
+      <li><b>Çoklu GPU.</b> <span>Kanıt kartındaki her kart ayrı ve ÖLÇÜM rozetiyle listelenir; VRAM’ler toplanmaz (toplamak savunulamaz).</span></li>
+      <li><b>İkiliyi çalışır hale getirdik.</b> <span>Çift tıklama artık konsol penceresi kapatıp kaybolmuyor, yerel arayüzü açıp adresi gösteriyor; 6 platformun SHA-256 özeti yayımlandı.</span></li>
+      <li><b>Depo hijyeni.</b> <span>SECURITY.md, bağımlılık botu, gizli anahtar taraması, 404/robots/sitemap; yayınlanan veriden laboratuvar makinesinin dosya yolları temizlendi.</span></li>
+      <li><b>Kabul testleri.</b> <span>Solver + site birlikte koşuyor; rozet disiplini ve “tık yoksa bayt yok” kuralı teste bağlı.</span></li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title="Şimdi deneyin">
+    <p class="kicker">30 saniye</p>
+    <h1>Kendi kartını <em>şimdi</em> ölç.</h1>
+    <h2>Toplantıyı burada bitirelim: telefonu çıkarıp kendi cihazının bellek yolunu ölçtüğünüz an, sunumun iddia kısmı bitiyor.</h2>
+    <div class="path">
+      <div><strong>lokum-core.github.io/lokumcore.tech</strong><small>Telefondan da olur; kurulum yok, üyelik yok.</small></div>
+      <div><strong>Kartını seç ya da bırak otomatik algılasın</strong><small>Panel katalogdan eşleştirir; eşleşmezse adı yazarsın.</small></div>
+      <div><strong>⚡ “Bant genişliğini ölç”</strong><small>~5 saniye. İndirme yok, sunucu yok, ölçüm senin tarayıcında kalır.</small></div>
+      <div><strong>İstersen derine in</strong><small>Kanalın kartını görmüyorsa laboratuvar referansına bak; gerçek üretim hızı için yerel araç 30–90 saniye koşar ve imzalı kanıt kartı üretir.</small></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title="Yol haritası">
+    <p class="kicker">Sıradakiler <span class="chip chip--plan">plan</span></p>
+    <h1>Bu işe <em>özel yapılar</em> kuruyoruz.</h1>
+    <div class="grid g2">
+      <div class="card"><b class="plan">0–3 ay</b><span class="lbl">Kendi llama.cpp çatalımız</span><p>KV politikası çalışma zamanında zorlanır (yanlış ayar seçilemez), ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir. Kanıt kartı çatalın imzasıyla gelir.</p></div>
+      <div class="card"><b class="plan">0–3 ay</b><span class="lbl">Cihaz → yapılandırma veri tabanı</span><p>Şu an 2 kartın ölçülmüş profili var. Ölçülen her yeni kart, o kart için tahmini iddiaya dönüştürür; ölçeklenen şey pazarlama değil, kanıt.</p></div>
+      <div class="card"><b class="plan">3–9 ay</b><span class="lbl">Lokum Eval</span><p>Türkçe kurumsal görev paketi + marka bağımsız, ölçülebilir kabul maddeleri. Amacımız satın almak değil, kabul kriterinin kendisini ölçülebilir hale getirmek.</p></div>
+      <div class="card"><b class="plan">6–12 ay</b><span class="lbl">Kurumsal doğrulama raporu</span><p>“Bu donanım + bu model + bu ayar = bu doğruluk, bu hız, bu maliyet.” Denetimde gösterilebilir, tekrar koşulabilir, kaynak kodu ile hash bağı kurulu.</p></div>
+    </div>
+    <p class="note">Ayrıca: kataloğun pinlediği model dosyasının kendi kopyasını yayınladık (Apache-2.0, SHA-256 sabitli) — panelin girdisi de doğrulanabilir olsun diye. Ölçüm profilimiz ayrı ve anonim bir dosya; ayna bunu iddia etmiyor. 2 GiB varlık tavanına sığmayanlar katalogdaki özetle kaynaktan doğrulanıyor.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title="Kapanış">
+    <p class="kicker">İş modeli ve dürüst not</p>
+    <h1>Satılabilir olan: <em>doğrulanabilirlik.</em></h1>
+    <div class="grid g3">
+      <div class="card"><span class="lbl">Boyutlandırma raporu</span><p>“Şu iş için şu donanım, şu ayar, şu hız.” Kurum kendi donanımıyla tartışmak zorunda kalmaz.</p></div>
+      <div class="card"><span class="lbl">Kabul / doğrulama testi</span><p>Canlıya almadan önce ölçüm; ölçümden sonra regresyon. Model değişirse fark istatistikle görünür.</p></div>
+      <div class="card"><span class="lbl">Süreklilik</span><p>Sürücü, sürüm ve yapılandırma değişir; ölçümün tarihi geçer. Yıllık tazelik sözleşmesi buradan doğar.</p></div>
+    </div>
+    <p class="note" style="max-width:74ch">Dürüst not: destek programları satın alma garantisi değil, zaman ve kaynak satın alır. İlk gelir kanalı olarak entegratör PoC’ları ve doğrulama raporlarını hedefliyoruz; kurumsal ihale döngüsü bundan uzun sürer ve teknik şartnameye girecek maddelerin <b>marka bağımsız ve ölçülebilir</b> olması zorunlu — bizim ürettiğimiz tam olarak bu.</p>
+    <h1 style="margin-top:clamp(18px,4vh,42px)">Ölçmediysek <em>iddia etmiyoruz.</em></h1>
+  </section>
+</main>
+
+<div class="hud">
+  <button type="button" id="prev" aria-label="Önceki slayt">← geri</button>
+  <button type="button" id="next" aria-label="Sonraki slayt">ileri →</button>
+  <button type="button" id="full" aria-label="Tam ekran (F)">tam ekran</button>
+</div>
+<nav class="dots" id="dots" aria-label="Slaytlar"></nav>
+<div class="bar"><i id="barfill"></i></div>
+<script>
+(function () {
+  "use strict";
+  var deck = document.getElementById("deck");
+  var slides = [].slice.call(deck.querySelectorAll(".slide"));
+  var dotsBox = document.getElementById("dots");
+  var bar = document.getElementById("barfill");
+  var i = 0;
+
+  slides.forEach(function (slide, idx) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dot";
+    b.title = slide.getAttribute("data-title") || String(idx + 1);
+    b.setAttribute("aria-label", b.title);
+    b.addEventListener("click", function () { go(idx); });
+    dotsBox.appendChild(b);
+  });
+  var dots = [].slice.call(dotsBox.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, idx) { s.classList.toggle("is-active", idx === i); });
+    dots.forEach(function (d, idx) {
+      d.classList.toggle("on", idx === i);
+      if (idx === i) d.setAttribute("aria-current", "true");
+      else d.removeAttribute("aria-current");
+    });
+    bar.style.transform = "scaleX(" + (slides.length > 1 ? i / (slides.length - 1) : 1) + ")";
+    if (history.replaceState) history.replaceState(null, "", "#" + (i + 1));
+    else location.hash = String(i + 1);
+  }
+
+  function fromHash() {
+    var n = parseInt((location.hash || "").replace("#", ""), 10);
+    go(isNaN(n) ? 0 : n - 1);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Spacebar") { e.preventDefault(); go(i + 1); }
+    else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); go(i - 1); }
+    else if (k === "Home") { e.preventDefault(); go(0); }
+    else if (k === "End") { e.preventDefault(); go(slides.length - 1); }
+    else if (k === "f" || k === "F") {
+      if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    }
+  });
+
+  document.getElementById("prev").addEventListener("click", function () { go(i - 1); });
+  document.getElementById("next").addEventListener("click", function () { go(i + 1); });
+  document.getElementById("full").addEventListener("click", function () {
+    if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  var x0 = null, y0 = null;
+  deck.addEventListener("touchstart", function (e) {
+    var t = e.changedTouches[0];
+    x0 = t.clientX; y0 = t.clientY;
+  }, { passive: true });
+  deck.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1));
+    x0 = y0 = null;
+  }, { passive: true });
+
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,11 @@
 /* Lokum Core — bütçe çözücüsü
  *
- * Formül 10 ölçülmüş koşunun tamamına birebir oturur (lokum-core-validation-phase2).
+ * Formülün iki iddiası ayrı ölçülür (lokum-core-validation-phase2):
+ *   1) KV çekirdek denklemi BİREBİR (aşağıdaki 1.5B/4B satırları).
+ *   2) Tepe bellek tahmini 10/10 koşumda ±26 MiB içinde (≤ %0,9); 9/10 koşulda
+ *      gerçek tepeden biraz YÜKSEK, yani tutucu tahmin. (Bu satır güncellendi:
+ *      KV_MEASURED_FACTOR eklendikten sonra "birebir" iddiası doğru değildi —
+ *      o sayılar faktör olmadan hesaplanmıştı. Kanıt: tests/site.test.js.)
  * Kanıt: kv = layers × ctx × kv_dim × (bitsK + bitsV) / 8
  *   1.5B q8/q8 ctx1024 → 14.0 MiB (ölçülen 14.0)
  *   1.5B q8/q4 ctx1024 → 10.5 MiB (ölçülen 10.5)
@@ -8,8 +13,8 @@
  *   1.5B q4/q4         →  7.0 MiB (ölçülen  7.0)
  *   4B   q8/q8 kv1024  → 72.0 MiB (ölçülen 72.0)
  *   4B   f16/f16       → 144.0 MiB (ölçülen 144.0)
- * peak = weights + kv + scratch(192 MiB) + os_reserve(1810/11 MiB)
- *   → 4B P_BALANCED: 2583.3 + 54 + 192 + 11 = 2840.3 (ölçülen 2840.3)
+ * peak = weights + kv × 1,18 + scratch(192 MiB) + os_reserve(1810/11 MiB)
+ *   → 4B P_BALANCED: 2583.3 + 54×1,18 + 192 + 11 = 2850.0 (ölçülen 2840.3, +9,7)
  *
  * Uydurma sabit yok. Ölçülmemiş her sayı TAHMİN olarak etiketlenir.
  */

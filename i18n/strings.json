@@ -1419,5 +1419,41 @@
   "ref.notYours": [
     "Bu satir laboratuvar cihazimizda olculdu; senin PC nin hizi degil. Kendi sayin icin yerel araciyi calistir.",
     "This row was measured on our lab machine; it is not your PC's speed. Run the local tool for your own figure."
+  ],
+  "mir.kicker": [
+    "MODEL AYNASI",
+    "MODEL MIRROR"
+  ],
+  "mir.intro": [
+    "Panelin girdisi de doğrulanabilir olsun: katalogda SHA-256'sını yayınladığımız dosyayı kendi release'ımızdan indir, özeti kendin karşılaştır.",
+    "Make the panel's input verifiable too: download the file whose SHA-256 our catalog publishes from our own release, and compare the digest yourself."
+  ],
+  "mir.download": [
+    "Kendi kopyamızı indir",
+    "Download our copy"
+  ],
+  "mir.sums": [
+    "Özet dosyası",
+    "Checksum file"
+  ],
+  "mir.verify": [
+    "İndirdikten sonra doğrula: Get-FileHash (Windows) ya da sha256sum -c model_SHA256SUMS.txt (Linux/macOS). Özet aşağıdaki değerle birebir olmalı.",
+    "Verify after download: Get-FileHash (Windows) or sha256sum -c model_SHA256SUMS.txt (Linux/macOS). The digest must match the value below exactly."
+  ],
+  "mir.note": [
+    "Dürüst sınır: «Ölçülmüş» rozetli sayılar laboratuvar profilimizden gelir; o dosya anonimleştirilmiş, aynı sınıf yerel bir derlemedir ve bu dosya değildir. Bu aynanın garanti ettiği şey indirdiğin baytların kataloğun pinlediği özetle birebir aynı olmasıdır.",
+    "Honest boundary: the MEASURED-badged figures come from our lab profile, an anonymized same-class local build that is not this file. What this mirror guarantees is that the bytes you download match the digest our catalog pins."
+  ],
+  "mir.skipped": [
+    "Aynalanmayan: {file} ({license}, {size}) — GitHub'ın asset başına 2 GiB tavanına sığmıyor. Katalogdaki özetle kaynağından doğrula.",
+    "Not mirrored: {file} ({license}, {size}) — exceeds GitHub's 2 GiB per-asset limit. Verify it at the source using the digest in the catalog."
+  ],
+  "mir.unavailable": [
+    "Model aynası listesi alınamadı; katalogdaki SHA-256 pinleri yine de geçerli.",
+    "Could not load the model mirror list; the SHA-256 pins in the catalog still stand."
+  ],
+  "mir.release": [
+    "Release notu ve sınırlar",
+    "Release notes and boundaries"
   ]
 }

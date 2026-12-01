@@ -734,9 +734,10 @@ test('tarayici: ilk tiklamada model/motor bayti iniyor (dis CDN korumasi)', asyn
       let u;
       try { u = new URL(req.url()); } catch (e) { return; }
       if (u.protocol !== 'https:' && u.protocol !== 'http:') return;
-      // Govde hakki: model agirligi / inference motoru / genel CDN. Font ve
-      // kendi sitemiz haric her dis origin "agir" sayilir.
-      const ALLOWED = [new URL(BASE).origin, 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+      // Govde hakki: model agirligi / inference motoru / genel CDN. Yazı tipleri
+      // de kendi sunucumuzda oldugu icin artik HICBIR dis origin kabul edilmiyor;
+      // site acilirken ucuncu tarafa tek istek gitmemesi iddianin kendisidir.
+      const ALLOWED = [new URL(BASE).origin];
       if (!ALLOWED.includes(u.origin)) heavy.push(`${u.origin}${u.pathname.slice(0, 60)}`);
     });
     await page.goto(`${BASE}/index.html?lang=tr`, { waitUntil: 'networkidle0', timeout: 30000 });
@@ -864,4 +865,278 @@ test('yayinlanan verilerde yerel dosya yolu yok', () => {
     if (/\/home\/|\/Users\/|[A-Za-z]:\\Users/.test(raw)) bad.push(f + ': kullanıcı ev dizini');
   }
   assert.deepStrictEqual(bad, [], 'yayınlanan veride makine izi: ' + bad.join(', '));
+});
+
+/* ---------- 7. Bellek tahmininin gercek hatasi (iddia -> olcum) ---------- */
+/* solver.js'in baslik yorumu bir ara "10 olcumun tamamina birebir oturur" diyordu.
+ * KV_MEASURED_FACTOR eklendikten sonra bu yanlisti: tahmin tepeyi kucuk bir marjla
+ * asiyor. Bu test, yorumdaki ±26 MiB iddiasini veriye baglar; biri faktoru
+ * sessizce degistirirse ya da formel bozulursa buradan kirilir. */
+test('butce: tepe bellek tahmini 10/10 kosumda <=32 MiB ve buyuk olcude tutucu', () => {
+  const S = require(path.join(ROOT, 'js/solver.js'));
+  const runs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/measured_runs.json'), 'utf8'));
+  assert.ok(runs.length >= 10, `olcumlu kosum sayisi ${runs.length}, >=10 olmali`);
+
+  const diffs = [];
+  for (const r of runs) {
+    const model = Object.assign({}, r.model, { quant_bits: 4.83 });
+    const device = {
+      vramGb: r.device.vramGb,
+      bandwidthGbs: r.device.bandwidthGbs,
+      unified: r.device.unified,
+      displayActive: r.device.displayActive
+    };
+    const b = S.budget(model, device, { ctx: r.cfg.ctx, kvK: r.cfg.kvK, kvV: r.cfg.kvV });
+    const pred = b.peak_mib != null ? b.peak_mib : b.peakMiB;
+    assert.ok(Number.isFinite(pred), `${r.run_id}: tepe bellek tahmini uretilmedi`);
+    diffs.push({ id: r.run_id, d: pred - r.measured.peak_mib });
+  }
+  const worst = Math.max(...diffs.map(x => Math.abs(x.d)));
+  assert.ok(worst <= 32, `en kotu hata ${worst.toFixed(2)} MiB, <=32 MiB olmali: ` +
+    diffs.map(x => `${x.id}:${x.d.toFixed(1)}`).join(' '));
+  // Oran olarak da soylenebilir: en kotu hata tepe payinin %1'inden az.
+  const worstRel = Math.max(...diffs.map((x, i) => Math.abs(x.d) / runs[i].measured.peak_mib));
+  assert.ok(worstRel < 0.01, `goreli hata %1'i asti: ${(worstRel * 100).toFixed(2)}%`);
+  const conservative = diffs.filter(x => x.d > 0).length;
+  assert.ok(conservative >= 8,
+    `tahmin gercek tepeyi en az 8/10 durumda asmali (tutucu), gördüm ${conservative}`);
+});
+
+
+/* ---------- 9. Sunum (sunum.html) ---------- */
+/* Sunum, siteden ayri bir dosya ama ayni iddiayi tasiyor: olcmeden konusmuyoruz.
+ * Bu yuzden yuklenirken disari tek istek atmamali, konsolda hata birakmamali
+ * ve telefon genisliginde yatay tasma yapmamali. */
+test('sunum: dis istek yok, konsol temiz, yatay tasma yok, nav calisiyor', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    const external = [];
+    const errors = [];
+    for (const vp of [{ width: 390, height: 844 }, { width: 834, height: 1112 }, { width: 1440, height: 900 }]) {
+      const page = await browser.newPage();
+      await page.setViewport(vp);
+      page.on('request', (req) => {
+        let u;
+        try { u = new URL(req.url()); } catch (e) { return; }
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return;
+        if (u.origin !== new URL(BASE).origin) external.push(`${u.origin}${u.pathname.slice(0, 50)}`);
+      });
+      page.on('console', m => { if (m.type() === 'error') errors.push(`${vp.width}px console: ` + m.text()); });
+      page.on('pageerror', e => errors.push(`${vp.width}px pageerror: ` + e.message));
+
+      await page.goto(`${BASE}/sunum.html`, { waitUntil: 'networkidle0', timeout: 30000 });
+      const count = await page.$$eval('.slide', els => els.length);
+      assert.ok(count >= 10, `slayt sayisi ${count}`);
+
+      // Her slaydi sirayla aktif edip yatay tasmasini kontrol et.
+      for (let i = 0; i < count; i++) {
+        await page.evaluate((n) => {
+          const slides = [...document.querySelectorAll('.slide')];
+          slides.forEach((s, k) => s.classList.toggle('is-active', k === n));
+        }, i);
+        const over = await page.evaluate(() => {
+          const a = document.querySelector('.slide.is-active');
+          return { w: a.scrollWidth - a.clientWidth, title: a.getAttribute('data-title') };
+        });
+        assert.ok(over.w <= 1, `${vp.width}px / ${over.title}: yatasi tasma ${over.w}px`);
+      }
+
+      // Klavye + hash derin baglantisi.
+      await page.goto(`${BASE}/sunum.html#5`, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.keyboard.press('ArrowRight');
+      const idx = await page.evaluate(() =>
+        [...document.querySelectorAll('.slide')].findIndex(s => s.classList.contains('is-active')));
+      assert.strictEqual(idx, 5, 'hash #5 + ok -> 6. slayt bekleniyordu');
+      const dots = await page.$$eval('.dot', els => els.length);
+      assert.strictEqual(dots, count, 'nokta sayisi slayt sayisina esit olmali');
+      await page.close();
+    }
+    assert.deepStrictEqual([...new Set(external)], [],
+      'sunum disarinin bir yerinden bir sey cekti: ' + [...new Set(external)].join(', '));
+    assert.deepStrictEqual(errors, [], 'sunumda konsol hatasi: ' + errors.join(' | '));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('sunum: fontlar kendi sunucumuzdan, iddia ile kod ayni sey soyluyor', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(css),
+    'styles.css hâlâ Google Fonts çekiyor; "üçüncü tarafa sıfır istek" iddiası yalan olur');
+  assert.ok(/assets\/fonts\/fonts\.css/.test(css), 'kendi kendimize sunduğumuz font katmanı bağlı değil');
+
+  const faces = fs.readFileSync(path.join(ROOT, 'assets', 'fonts', 'fonts.css'), 'utf8');
+  const files = [...faces.matchAll(/url\('([^']+\.woff2)'\)/g)].map(m => m[1]);
+  assert.ok(files.length >= 4, `@font-face sayisi ${files.length}`);
+  for (const f of files) {
+    const p = path.join(ROOT, 'assets', 'fonts', f);
+    assert.ok(fs.existsSync(p), `font dosyasi eksik: ${f}`);
+    assert.ok(fs.readFileSync(p).subarray(0, 4).toString('latin1') === 'wOF2',
+      `${f} gercek bir woff2 degil`);
+  }
+  // Turkce glyphs latin-ext kümesinde; o olmadan İ/ş/g system fonta duser.
+  assert.ok(/latin-ext/.test(faces), 'latin-ext kumesi yok — Türkçe karakterler kirilir');
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'LICENSE')),
+    'OFL lisansi fontlarla birlikte gelmeli');
+});
+
+test('sunum: rakamlar yayindaki veri dosyalariyla ayni', () => {
+  const deck = fs.readFileSync(path.join(ROOT, 'sunum.html'), 'utf8');
+  const runs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/measured_runs.json'), 'utf8'));
+  const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/statistics.json'), 'utf8'));
+
+  const band = (id) => {
+    const v = runs.filter(r => r.device_id === id).map(r => r.measured.gen_ts);
+    return [Math.min(...v), Math.max(...v)];
+  };
+  const [lo30, hi30] = band('RTX_3060');
+  const [lo20, hi20] = band('RTX_2080');
+  assert.ok(deck.includes('121–153') && lo30 === 121.1 && hi30 === 153.4,
+    `3060 bandi kaydi: veri ${lo30}-${hi30}`);
+  assert.ok(deck.includes('67–71') && lo20 === 67.2 && hi20 === 70.7,
+    `2080 bandi kaydi: veri ${lo20}-${hi20}`);
+
+  const top = st.pairs[0];
+  assert.strictEqual(top.n, 531);
+  assert.ok(deck.includes('%46,52') && deck.includes('%0,94') && deck.includes('45,57'),
+    'KV cokusu rakamlari sunumdan dustu');
+  assert.ok(deck.includes(String(top.only_a)), 'ayrik cift sayisi sunumda yok');
+  assert.ok(deck.includes('1,307'), "Cohen's h sunumda yok");
+  assert.strictEqual(st.constraints.length, 192);
+  assert.ok(deck.includes('192'), '192 kisi gözetimi sunumda yok');
+  assert.ok(deck.includes(`${runs.length}<`), `kosum sayisi (${runs.length}) sunumda yok`);
+  assert.ok(deck.includes(`${st.pairs.length}<`), `McNemar cift sayisi (${st.pairs.length}) sunumda yok`);
+});
+
+/* ---------- 10. Yayinlanan ikililer ---------- */
+/* Site "indirdigin dosyanin ozetini SHA256SUMS.txt ile karsilastir" diyor. O
+ * yuzden uc sey ayni anda dogru olmali: tools/'deki baytlar, manifest, SUMS
+ * dosyasi. Ucunden biri bayatlarsa test kirilir ve yeniden uretmeyi soyler. */
+test('tools/: 6 ikili, manifest ve SHA256SUMS ayni baytlari gosteriyor', () => {
+  const crypto = require('crypto');
+  const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'tool_manifest.json'), 'utf8'));
+  assert.ok(mf.binaries.length >= 6, `manifestte ${mf.binaries.length} ikili`);
+
+  const sumsTxt = fs.readFileSync(path.join(ROOT, 'tools', 'SHA256SUMS.txt'), 'utf8');
+  const sums = new Map([...sumsTxt.matchAll(/([0-9a-f]{64})\s+(\S+)/g)].map(m => [m[2], m[1]]));
+  assert.strictEqual(sums.size, mf.binaries.length, 'SUMS ile manifest ayni sayida dosya icermeli');
+
+  const seen = new Set();
+  for (const b of mf.binaries) {
+    const p = path.join(ROOT, 'tools', b.file);
+    assert.ok(fs.existsSync(p), `ikili yayinlanmamis: tools/${b.file}`);
+    const buf = fs.readFileSync(p);
+    const real = crypto.createHash('sha256').update(buf).digest('hex');
+    assert.strictEqual(real, b.sha256,
+      `${b.file}: baytlar manifestle ayni degil — python scripts/write_tool_sums.py + manifesti guncelle`);
+    assert.strictEqual(buf.length, b.size_bytes, `${b.file}: boyut yanlis`);
+    assert.strictEqual(sums.get(b.file), real, `${b.file}: SHA256SUMS.txt bayat`);
+    seen.add(b.file);
+  }
+  for (const [name] of sums) assert.ok(seen.has(name), `SUMS'te manifestte olmayan dosya: ${name}`);
+
+  // SECURIY.md bu yolu soyluyor; yanlis yol = kullanici dogrulama yapamaz.
+  const sec = fs.readFileSync(path.join(ROOT, 'SECURITY.md'), 'utf8');
+  for (const p of ['tools/SHA256SUMS.txt', 'tools/SHA256SUMS.json']) {
+    assert.ok(sec.includes(p), `SECURITY.md ${p} yolundan soz ediyor, dosya olmali`);
+    assert.ok(fs.existsSync(path.join(ROOT, p)), `${p} yok`);
+  }
+  const sumsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'SHA256SUMS.json'), 'utf8'));
+  assert.strictEqual(sumsJson.version, mf.version, 'SUMS surumu manifestle ayni olmali');
+});
+
+/* ---------- 11. Model aynası ---------- */
+/* Aynanin tek anlami var: sitede pinledigimiz ozet ile indirilen dosya ayni sey.
+ * Bu yuzden ayna kaydi katalog kaydiyla birebir ayni olmak zorunda; politika da
+ * "yalnizca yeniden dagitilabilir lisans" + "asset basina 2 GiB". */
+const REDISTRIBUTABLE = ['apache-2.0', 'mit'];
+
+test('model aynasi: katalog piniyle birebir ayni dosya, dagitilabilir lisans', () => {
+  const mm = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'model_mirror.json'), 'utf8'));
+  const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'model_catalog.json'), 'utf8')).models;
+  const byId = new Map(cat.map(m => [m.id, m]));
+  assert.ok(mm.files.length >= 1, 'aynada en az bir dosya olmali');
+
+  for (const f of mm.files) {
+    const m = byId.get(f.catalog_id);
+    assert.ok(m, `ayna kaydi katalopta yok: ${f.catalog_id}`);
+    assert.strictEqual(f.sha256, m.sha256, `${f.file}: ayna ozeti katalog piniyle ayni degil`);
+    assert.strictEqual(f.size_bytes, m.file_bytes, `${f.file}: boyut katalogla ayni degil`);
+    assert.strictEqual(f.file, m.file, `${f.file}: dosya adi katalogla ayni degil`);
+    assert.strictEqual(f.license, m.license, `${f.file}: lisans katalogla ayni degil`);
+    assert.ok(REDISTRIBUTABLE.includes(f.license),
+      `${f.file}: lisans yeniden dagitima acik degil (${f.license}) — aynalanamaz`);
+    const u = new URL(f.download_url);
+    assert.strictEqual(u.protocol, 'https:');
+    assert.strictEqual(u.hostname, 'github.com', 'indirme linki release assetine gitmeli');
+    assert.ok(u.pathname.includes(`/releases/download/${mm.release.tag}/`),
+      `${f.file}: link ${mm.release.tag} release'inin asset'i degil`);
+    assert.strictEqual(u.pathname.endsWith('/' + f.file), true, 'link dosya adina bitmiyor');
+    assert.ok(mm.release.tag && /^https:\/\/github\.com\/.+\/releases\/tag\//.test(mm.release.url));
+    assert.ok(/^https:\/\/github\.com\/.+\/releases\/download\//.test(mm.release.sums_url));
+  }
+
+  for (const s of mm.not_mirrored || []) {
+    const m = byId.get(s.catalog_id);
+    assert.ok(m, `aynalanmayan kayit katalopta yok: ${s.catalog_id}`);
+    if (s.reason === 'asset_2gib_limit') {
+      assert.ok(s.size_bytes > 2 * 1073741824,
+        `${s.file}: 2 GiB altinda ama "tavan" gerekcesiyle aynalanmamis`);
+    }
+    if (m.license && !REDISTRIBUTABLE.includes(m.license)) {
+      assert.notStrictEqual(s.reason, 'asset_2gib_limit',
+        `${s.file}: asil engel lisans, tavan degil`);
+    }
+  }
+});
+
+test('model aynasi: arayuzde gorunur ve iki dilde de baglanti veriyor', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const lang of LANGS) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+      page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.waitForFunction(() => {
+        const s = document.querySelector('#mirror-slot a[href*="releases/download"]');
+        return !!s;
+      }, { timeout: 15000 });
+
+      const mm = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'model_mirror.json'), 'utf8'));
+      const short = mm.files[0].sha256.slice(0, 24);
+      const got = await page.evaluate((needle) => {
+        const slot = document.querySelector('#mirror-slot');
+        const a = slot.querySelector('a[href*="releases/download"]');
+        return {
+          href: a.href,
+          text: a.textContent.trim(),
+          hasSha: slot.textContent.replace(/\s+/g, '').includes(needle),
+          honestNote: /laboratuvar|lab /i.test(slot.textContent),
+          chars: slot.textContent.length
+        };
+      }, short);
+      assert.ok(got.href.endsWith('.gguf'), `${lang}: indirme linki gguf degil: ` + got.href);
+      assert.ok(got.hasSha, `${lang}: yayinlanan ozet (${short}) arayuzde yok`);
+      assert.ok(got.honestNote, `${lang}: olcum/ayna siniri notu arayuzde yok`);
+      assert.ok(got.chars > 200, `${lang}: ayna karti bos kalmis (${got.chars} karakter)`);
+      assert.deepStrictEqual(errors, [], `${lang}: konsol hatasi ` + errors.join(' | '));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
 });

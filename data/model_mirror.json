@@ -1,0 +1,29 @@
+{
+  "schema": "lokum.modelmirror/1",
+  "updated": "2026-12-01",
+  "release": {
+    "tag": "model-mirror-v1",
+    "url": "https://github.com/lokum-core/lokumcore.tech/releases/tag/model-mirror-v1",
+    "sums_url": "https://github.com/lokum-core/lokumcore.tech/releases/download/model-mirror-v1/model_SHA256SUMS.txt"
+  },
+  "files": [
+    {
+      "file": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "catalog_id": "Qwen2.5-1.5B-Instruct-GGUF::Q4_K_M",
+      "size_bytes": 986048768,
+      "sha256": "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+      "license": "apache-2.0",
+      "upstream": "bartowski/Qwen2.5-1.5B-Instruct-GGUF",
+      "download_url": "https://github.com/lokum-core/lokumcore.tech/releases/download/model-mirror-v1/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
+    }
+  ],
+  "not_mirrored": [
+    {
+      "file": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
+      "catalog_id": "Phi-3.5-mini-instruct-GGUF::Q4_K_M",
+      "size_bytes": 2393232672,
+      "license": "mit",
+      "reason": "asset_2gib_limit"
+    }
+  ]
+}
