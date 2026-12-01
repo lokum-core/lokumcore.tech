@@ -38,6 +38,11 @@ go test ./...
 | `TestSessionCleanup` | geçici klasör çıkışta silinir |
 | `TestDetectDoesNotCrash` | alınamayan alan `null`, çökme yok |
 | `TestHumanSummaryNoFakeNumbers` | ölçüm yokken hız satırı basılmaz |
+| `TestModelPinMatchesPublishedMirror` | indirilen modelin adı/baytı/özeti sitenin yayınladığı pinle birebir aynı |
+| `TestUnzipRejectsTraversal` | arşiv `../` ile cache klasörü dışına yazamaz |
+| `TestCleanFreesBytesAndResetsJobs` | “Temizle” gerçekten siler ve kaç bayt açtığını söyler |
+| `TestDownloadVerifiesLengthAndResumesNothing` | eksik/bozuk indirme sessiz geçmez, `.part` bırakmaz |
+| `TestCacheLlamaFindsDownloadedBinary` | indirilen `llama-server` ölçümde bulunur |
 
 ## Kullanım
 
@@ -52,6 +57,24 @@ lokumrun unregister                              # kaydı kaldır
 
 `measure` seçenekleri: `--ctx`, `--kv-k`, `--kv-v`, `--ngl`, `--gpus`,
 `--tensor-split`, `--llama-server`, `--out`, `--keep`, `--quiet`.
+
+## Girdileri indirmek
+
+Ölçüm iki şeye bakar: bir GGUF modeli ve bir `llama-server`. Yerel arayüz
+ikisini de “Ölçüm için gerekenler” kartından indirir; siz bir düğmeye basmadan
+hiçbir bağlantı kurulmaz.
+
+- **Model** kendi GitHub sürümümüzden iner (`model-mirror-v1`). İndirme biter
+  bitmez SHA-256 hesaplanır ve kataloğun piniyle karşılaştırılır; uyuşmazsa
+  ekran “özet uyuşmadı” der — ölçtüğümüz dosya ile indirdiğiniz dosyanın aynı
+  olduğu ekranda görünür, varsayılmaz.
+- **llama.cpp** resmî `ggml-org/llama.cpp` sürümünden iner (`b12887` sabiti).
+  Üst akış sağlama yayınlamadığı için özeti biz hesaplar, kanıt kartının
+  notuna yazarız; “doğrulandı” demeyiz.
+- CUDA derlemesi ~728 MiB, CPU derlemesi ~24 MiB. CPU derlemesi **yalnız CPU**
+  hızını ölçer; GPU sayısı üretmez.
+- İndirilenler programın yanındaki `lokum-cache/` klasöründe durur
+  (`LOKUM_CACHE` ile değiştirilebilir) ve “Temizle” ile silinir.
 
 ## Siteyle iki yol
 
@@ -79,6 +102,8 @@ kapatmak aracı kapatır. Komut satırından `detect` / `measure` / `ui` çalı�
 devam eder.
 
 **İmzasız.** Kaynak açık, SHA-256 `SHA256SUMS.txt` içinde. Yönetici istemez,
-servis kurmaz, kalıcılık bırakmaz (isteğe bağlı tek `HKCU` protokol anahtarı
-hariç, `unregister` ile kaldırılır), telemetri yok. İstemiyorsanız 20 saniyede
-kendiniz derleyin: `go build`.
+servis kurmaz, telemetri yok, araç kendi başına ağa çıkmaz. Kalıcılık bırakmaz —
+tek istisnalar isteğe bağlı tek `HKCU` protokol anahtarı (`unregister` ile
+kaldırılır) ve sizin bastığınız indirmelerin durduğu `lokum-cache` klasörü
+(“Temizle” ile silinir). İstemiyorsanız 20 saniyede kendiniz derleyin:
+`go build`.

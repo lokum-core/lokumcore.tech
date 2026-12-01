@@ -39,9 +39,17 @@ sha256sum lokumrun-1.1.0-linux-amd64
   yukarıdaki SHA-256 kontrolüyle birlikte yapın.
 - **Yerel arayüz yalnızca loopback'te.** Arayüz ve ölçüm sunucusu `127.0.0.1` üzerine
   bağlanır; ağ arayüzünden dinlemez.
-- **Otomatik dışa gönderim yok.** Kod tabanında aracıyı terk eden bir HTTP isteği
-  bulunmaz. Kanıt paylaşımı, kanıt kartının `base64url` yüklemesinin bir bağlantıya
-  konulmasıyla olur; bağlantıyı açma kararı size aittir.
+- **Ölçüm verisi kendiliğinden dışarı çıkmaz.** Aracı, cihazda üretilen hiçbir ölçümü
+  kendi başına göndermez. Kanıt paylaşımı, kanıt kartının `base64url` yüklemesinin bir
+  bağlantıya konulmasıyla olur; bağlantıyı açma kararı size aittir.
+- **Dış trafik yalnızca sizin indirme düğmenizden gelir.** “Ölçüm için gerekenler”
+  kartında basmadığınız sürece hiçbir bağlantı kurulmaz. Bastığınızda hedefler
+  sabittir (`lokumrun/deps.go`): model kendi sürüm yayımızdan (`model-mirror-v1`),
+  `llama.cpp` resmî `ggml-org/llama.cpp` yayınından (`b12887` sabiti) iner. Modelin
+  SHA-256 değeri indirildikten sonra hesaplanır ve kataloğun piniyle karşılaştırılır;
+  uyuşmazsa arayüz “özet uyuşmadı” der. `llama.cpp` için üst akış sağlama
+  yayınlamadığından özet yalnızca raporlanır, “doğrulandı” denmez. İndirilenler
+  `lokum-cache/` klasöründe kalır ve “Temizle” ile silinir.
 - **Protocol kaydı opts-in ve kullanıcı düzeyinde.** `lokum://` bağlantısı yalnızca siz
   onaylarsanız `HKCU` (yalnızca mevcut kullanıcı, yönetici gerekmez) altına yazılır ve
   kaldırılabilir.

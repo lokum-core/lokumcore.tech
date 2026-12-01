@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const toolVersion = "1.1.0"
+const toolVersion = "1.2.0"
 
 // sha256File — model dosyasının kimliği. Kart bununla "hangi tam artefakt
 // ölçüldü" sorusunu yanıtlar; aynı SHA ile aynı dosya doğrulanabilir.

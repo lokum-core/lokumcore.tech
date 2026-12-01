@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lokum Core — Yerel Ölçüm</title>
+<!-- Gömülü ikon: araç tek dosya, ağdan hiçbir şey istemiyor. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23050c10'/%3E%3Crect x='3' y='7' width='10' height='2' fill='%2308d9e5'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#050c10;--bg2:#071218;--line:rgba(122,255,214,.14);--text:#effffb;
 --muted:#93aaa8;--cyan:#08d9e5;--mint:#63ed8b;--warn:#f2b544;--bad:#ff6b6b;
@@ -60,6 +62,24 @@ font-family:var(--mono);font-size:11px}
 border:1px solid var(--cyan);background:rgba(8,217,229,.10);color:var(--cyan);
 font-family:var(--mono);font-size:12px;text-align:center;text-decoration:none}
 .send-link:hover{background:rgba(8,217,229,.18)}
+.dep{padding:10px 0;border-bottom:1px solid rgba(122,255,214,.06)}
+.dep:last-of-type{border-bottom:0}
+.dep-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dep-name{font-family:var(--mono);font-size:12px}
+.dep-size{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.dep-sub{font-size:11px;color:var(--muted);margin:3px 0 0}
+.bar{height:6px;border-radius:3px;background:rgba(122,255,214,.10);overflow:hidden;margin:8px 0 2px}
+.bar>span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;
+background:linear-gradient(90deg,var(--cyan),var(--mint));transition:transform .3s ease}
+.dep-meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);
+font-size:10px;color:var(--muted)}
+.dep-actions{display:flex;gap:6px;margin-top:8px}
+button.mini{width:auto;margin:0;padding:6px 10px;font-size:11px;flex:1}
+button.mini.wide{width:100%;flex:none}
+button.warn{border-color:var(--warn);background:rgba(242,181,68,.08);color:var(--warn)}
+button.warn:hover{background:rgba(242,181,68,.16)}
+.cache-line{font-family:var(--mono);font-size:10px;color:var(--muted);
+margin:10px 0 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -73,6 +93,13 @@ font-family:var(--mono);font-size:12px;text-align:center;text-decoration:none}
       <div class="card">
         <p class="lbl">Cihaz</p>
         <div id="device"><span class="muted">algılanıyor…</span></div>
+      </div>
+
+      <div class="card">
+        <p class="lbl">Ölçüm için gerekenler</p>
+        <div id="deps"><span class="muted">durum alınıyor…</span></div>
+        <p class="cache-line" id="cache-line"></p>
+        <div id="clean-slot"></div>
       </div>
 
       <div class="card">
@@ -122,8 +149,11 @@ font-family:var(--mono);font-size:12px;text-align:center;text-decoration:none}
   </div>
 
   <p class="foot">
-    Yönetici yetkisi istemez · servis kurmaz · registry'ye yazmaz · telemetri yok ·
-    geçici klasörü çıkışta siler. Ağa yalnız “siteye gönder” düğmesi için çıkar.<br>
+    Yönetici yetkisi istemez · servis kurmaz · registry'ye yazmaz · telemetri yok.<br>
+    Ağa yalnız iki durumda çıkar: sizin bastığınız indirme düğmeleri (GitHub'dan dosya çeker)
+    ve “kanıt kartını siteye gönder” düğmesi. Cihazınızdaki hiçbir ölçüm verisi kendiliğinden
+    gönderilmez.<br>
+    İndirilenler programın yanındaki <code>lokum-cache</code> klasöründe durur; “Temizle” ile silinir.<br>
     Ayrıntı: <code>README.md</code> · Kaynak ve SHA-256: <code>github.com/lokum-core/lokumcore.tech</code>
   </p>
 </div>
@@ -163,11 +193,11 @@ async function loadDevice() {
     if (d.llamacpp_path) {
       rows.push(`<div class="kv"><dt>llama.cpp</dt><dd>${esc(d.llamacpp_path)}</dd>${tier('tespit','t-measured')}</div>`);
     } else {
-      rows.push(`<div class="kv"><dt>llama.cpp</dt><dd>bulunamadı</dd>${tier('yok','t-none')}</div>`);
+      rows.push(`<div class="kv"><dt>llama.cpp</dt><dd>bulunamadı — aşağıdan indirin</dd>${tier('yok','t-none')}</div>`);
     }
     $('device').innerHTML = rows.join('');
     if (!busy && (!d.llamacpp_path)) {
-      $('log').textContent = 'Uyarı: llama-server bulunamadı. Ölçüm için PATH\'e ekleyin ya da --llama-server verin.';
+      $('log').textContent = 'Uyarı: llama-server bulunamadı. “Ölçüm için gerekenler” kartından indirin ya da PATH’e ekleyin.';
     }
   } catch (e) {
     $('device').innerHTML = `<span class="muted">Algılanamadı: ${esc(e.message)}</span>`;
@@ -258,7 +288,8 @@ async function addSendButton() {
 $('quit').onclick = async () => {
   try { await fetch('api/quit', {method: 'POST'}); } catch (e) {}
   document.body.innerHTML = '<div class="wrap"><h1>Araç kapatıldı</h1>' +
-    '<p class="sub">Geçici klasör silindi. Sekmeyi kapatabilirsiniz.</p></div>';
+    '<p class="sub">Ölçümün geçici klasörü silindi. İndirdiğiniz model ve llama.cpp ' +
+    '<code>lokum-cache</code> klasöründe duruyor; isterseniz elle silebilirsiniz. Sekmeyi kapatabilirsiniz.</p></div>';
 };
 
 async function pollLog() {
@@ -271,9 +302,180 @@ async function pollLog() {
   } catch (e) { /* yoksay */ }
 }
 
+// ------------------------------------------------- girdiler (model + llama.cpp)
+
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  const u = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  let i = 0, v = n;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return (i === 0 || v >= 100 ? Math.round(v) : v.toFixed(1)) + ' ' + u[i];
+}
+
+// Durum, `/api/deps` sözleşmesinden türetilir: diskteki hâl + iş kuyruğu.
+function depState(d) {
+  const j = d.job;
+  if (j && (j.status === 'queued' || j.status === 'downloading' || j.status === 'extracting')) {
+    return 'working';
+  }
+  if (!d.available) return 'unavailable';
+  if (d.on_disk && d.pin_matches === false) return 'mismatch';
+  if (d.on_disk) return 'ready';
+  if (j && j.status === 'error') return 'error';
+  if (j && j.status === 'canceled') return 'canceled';
+  return 'missing';
+}
+
+const stateTier = {
+  ready: ['hazır', 't-measured'],
+  working: ['indiriliyor', 't-inferred'],
+  missing: ['gerekli', 't-none'],
+  mismatch: ['özet uyuşmadı', 't-none'],
+  error: ['hata', 't-none'],
+  canceled: ['yarıda bırakıldı', 't-none'],
+  unavailable: ['bu platformda yok', 't-none']
+};
+
+function depRow(d) {
+  const st = depState(d);
+  const [txt, cls] = stateTier[st] || [st, 't-none'];
+  const j = d.job || null;
+  const busy = st === 'working';
+
+  let out = `<div class="dep">` +
+    `<div class="dep-head"><span class="dep-name">${esc(d.label)}</span>` +
+    `<span class="dep-size">${tier(txt, cls)} · ${fmtBytes(d.total_bytes)}</span></div>`;
+
+  if (d.note) out += `<p class="dep-sub">${esc(d.note)}</p>`;
+
+  if (st === 'unavailable') {
+    return out + `<p class="dep-sub">${esc(d.reason || 'Bu paketi bu işletim sisteminde kullanamazsın.')}</p></div>`;
+  }
+
+  if (busy) {
+    const total = j.total_bytes || d.total_bytes || 0;
+    const frac = total > 0 ? Math.min(1, Math.max(0, j.done_bytes / total)) : 0;
+    const rate = j.bytes_per_second ? ' · ' + fmtBytes(j.bytes_per_second) + '/s' : '';
+    out += `<div class="bar"><span style="transform:scaleX(${frac.toFixed(4)})"></span></div>` +
+      `<div class="dep-meta"><span>%${Math.round(frac * 100)} · ${fmtBytes(j.done_bytes)} / ${fmtBytes(total)}${rate}</span>` +
+      `<span>${esc(j.phase || '')}</span></div>`;
+  } else if (st === 'mismatch') {
+    out += `<p class="dep-sub">Bu dosya bizim ölçtüğümüz dosya değil: özet uyuşmadı. ` +
+      `Silip yeniden indirmek en temiz yol.</p>`;
+  } else if (st === 'ready') {
+    if (d.kind === 'model') {
+      const ok = d.pin_matches === true;
+      out += `<p class="dep-sub">${ok
+        ? 'Özeti, yayınladığımız pinle birebir uyuşuyor — ölçümü yaptığımız dosyanın kendisi.'
+        : 'Dosya hazır; özet henüz doğrulanamadı.'}</p>`;
+    } else {
+      out += `<p class="dep-sub">Hazır: ${esc(d.path || '')}</p>`;
+    }
+    if (d.sha256) {
+      out += `<div class="dep-meta"><span>SHA-256 ${esc(d.sha256.slice(0, 16))}…</span>` +
+        `<span>${d.pin_matches === true ? 'yayınlanan pinle doğrulandı' : 'karşılaştırılacak pin yok'}</span></div>`;
+    }
+  } else if (st === 'error') {
+    out += `<p class="dep-sub">${esc(j.error || 'İndirme başarısız oldu.')}</p>`;
+  } else if (st === 'canceled') {
+    out += `<p class="dep-sub">Yarıda bıraktın. İstediğinde tekrar başlatabilirsin.</p>`;
+  } else if ((d.total_bytes || 0) > (depsInfo.disk_free_bytes || 0)) {
+    out += `<p class="dep-sub">Diskte yetecek kadar boş yer görünmüyor (${fmtBytes(d.total_bytes)} gerekiyor).</p>`;
+  }
+
+  if (busy) {
+    out += `<div class="dep-actions"><button class="mini ghost" data-act="cancel" data-id="${esc(d.id)}">Vazgeç</button></div>`;
+  } else if (st === 'ready' && d.kind === 'model') {
+    out += `<div class="dep-actions"><button class="mini" data-act="use" data-path="${esc(d.path || '')}">Bu dosyayı kullan</button></div>`;
+  } else if (st !== 'ready') {
+    const label = st === 'missing'
+      ? (d.kind === 'model' ? 'Modeli bizim sunucumuzdan indir' : 'Resmî sürümden indir')
+      : 'Yeniden dene';
+    out += `<div class="dep-actions"><button class="mini" data-act="pull" data-id="${esc(d.id)}">${label}</button></div>`;
+  }
+
+  return out + '</div>';
+}
+
+let depsSeen = {};
+let depsInfo = {};
+
+async function pollDeps() {
+  let j;
+  try {
+    const r = await fetch('api/deps', {cache: 'no-store'});
+    j = await r.json();
+  } catch (e) {
+    $('deps').innerHTML = '<span class="muted">Durum alınamadı.</span>';
+    return;
+  }
+  depsInfo = j;
+  $('deps').innerHTML = (j.items || []).map(depRow).join('');
+  $('cache-line').textContent = (j.cache_bytes
+    ? fmtBytes(j.cache_bytes) + ' yer tutuyor · ' : 'İndirilen bir şey yok · ') + j.cache_dir;
+  $('clean-slot').innerHTML = j.cache_bytes
+    ? '<button class="mini warn wide" data-act="clean">Temizle</button>' : '';
+
+  (j.items || []).forEach(d => {
+    const st = depState(d);
+    // İndirme bitince model yolunu kendiliğinden yaz; kullanıcının yazdığını ezme.
+    if (d.kind === 'model' && st === 'ready' && depsSeen[d.id] === 'working' && !$('model').value.trim()) {
+      $('model').value = d.path || '';
+      $('log').textContent = 'Model hazır ve özeti doğrulandı: ' + d.path;
+    }
+    if (d.kind === 'llama' && st === 'ready' && depsSeen[d.id] === 'working') loadDevice();
+    depsSeen[d.id] = st;
+  });
+}
+
+$('deps').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  b.disabled = true;
+  try {
+    if (act === 'use') {
+      $('model').value = b.dataset.path || '';
+      $('model').focus();
+    } else if (act === 'pull') {
+      const r = await fetch('api/deps/pull', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: b.dataset.id})
+      });
+      if (!r.ok) throw new Error(await r.text());
+    } else if (act === 'cancel') {
+      await fetch('api/deps/cancel', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: b.dataset.id})
+      });
+    }
+  } catch (e) {
+    $('log').textContent = 'İşlem başarısız: ' + e.message;
+  }
+  pollDeps();
+});
+
+$('clean-slot').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-act="clean"]');
+  if (!b) return;
+  b.disabled = true;
+  if (!confirm('İndirilen model ve llama.cpp silinsin mi?')) { b.disabled = false; return; }
+  try {
+    const r = await fetch('api/deps/clean', {method: 'POST'});
+    const j = await r.json().catch(() => ({}));
+    $('log').textContent = j.error ? ('Temizlenemedi: ' + j.error)
+      : ('Temizlendi · ' + fmtBytes(j.freed_bytes) + ' yer açıldı.');
+  } catch (e) {
+    $('log').textContent = 'Temizleme başarısız: ' + e.message;
+  }
+  pollDeps();
+});
+
 loadDevice();
+pollDeps();
 pollLog();
 setInterval(pollLog, 3000);
+setInterval(pollDeps, 1200);
 </script>
 </body>
 </html>

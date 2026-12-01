@@ -172,11 +172,33 @@ func (s *vramSampler) Stop() (float64, bool) {
 
 // ---------------------------------------------------------------- çalışma zamanı
 
+// cacheLlama — lokumrun'un kendi indirdiği llama-server yolu (yoksa boş).
+// sub: "llama-cuda" | "llama-cpu".
+func cacheLlama(sub string) string {
+	root := cacheDir()
+	names := []string{"llama-server", "llama-server.exe"}
+	if runtime.GOOS == "windows" {
+		names = []string{"llama-server.exe", "llama-server"}
+	}
+	for _, n := range names {
+		p := filepath.Join(root, sub, n)
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			return p
+		}
+	}
+	return ""
+}
+
 func findLlamaServer(explicit string, d Device) (string, bool) {
 	if explicit != "" {
 		if st, err := os.Stat(explicit); err == nil && !st.IsDir() {
 			return explicit, true
 		}
+	}
+	// Kullanıcı arayüzden CUDA derlemesini kendisi indirdiyesini tercih ederiz:
+	// bilinçli bir seçim, rastgele bir PATH kaydından önce gelir.
+	if p := cacheLlama("llama-cuda"); p != "" {
+		return p, true
 	}
 	names := []string{"llama-server"}
 	if runtime.GOOS == "windows" {
@@ -199,6 +221,10 @@ func findLlamaServer(explicit string, d Device) (string, bool) {
 				return cand, true
 			}
 		}
+	}
+	// CPU derlemesi en son: sistemde bir GPU derlemesi varken ona düşmeyiz.
+	if p := cacheLlama("llama-cpu"); p != "" {
+		return p, true
 	}
 	return "", false
 }

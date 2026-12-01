@@ -105,6 +105,12 @@ func cmdUI(args []string) {
 		json.NewEncoder(w).Encode(st.snapshot())
 	})
 
+	// Model ve llama.cpp indirmesi: ölçümün iki girdisi de tek tıkla gelir.
+	mux.HandleFunc("/api/deps", depsHandler)
+	mux.HandleFunc("/api/deps/pull", depsPullHandler(st.addLog))
+	mux.HandleFunc("/api/deps/cancel", depsCancelHandler())
+	mux.HandleFunc("/api/deps/clean", depsCleanHandler(st.addLog))
+
 	mux.HandleFunc("/api/measure", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "POST gerekli", http.StatusMethodNotAllowed)

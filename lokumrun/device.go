@@ -301,20 +301,21 @@ func detectDarwin(d *Device) {
 // ---------------------------------------------------------------- ortak
 
 func detectLlamaCPP(d *Device) {
+	// Ölçümün hangi ikiliyle yapılacağı burada da aynı sırayla: panelin kendi
+	// indirdiği CUDA derlemesi önce gelir (kullanıcının PATH'indeki sürüm sıklıkla
+	// CPU-only'dır ve sayıları düşürür), sistem kurulumu sonra gelir. Path ekranda
+	// göründüğü için hangi ikilinin kullanıldığı gizli kalmaz.
 	cands := []string{}
-	if p := which("llama-server"); p != "" {
+	if p := cacheLlama("llama-cuda"); p != "" {
 		cands = append(cands, p)
 	}
-	for _, g := range d.GPUs {
-		_ = g
-	}
-	extra := []string{
-		"llama-server", "llama-cli", "llama-bench",
-	}
-	for _, n := range extra {
+	for _, n := range []string{"llama-server", "llama-cli", "llama-bench"} {
 		if p := which(n); p != "" {
 			cands = append(cands, p)
 		}
+	}
+	if p := cacheLlama("llama-cpu"); p != "" {
+		cands = append(cands, p)
 	}
 	if len(cands) > 0 {
 		d.LlamaCPP = cands[0]
