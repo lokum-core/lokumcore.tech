@@ -51,6 +51,8 @@
     { "id": "a100_40", "match": "A100", "vram_gb": 40, "vram_variants": [40, 80], "arch": "Ampere", "sm": "8.0", "bandwidth_gbs": 1555, "unified": false },
     { "id": "h100", "match": "H100", "vram_gb": 80, "arch": "Hopper", "sm": "9.0", "bandwidth_gbs": 3350, "unified": false },
 
+    { "id": "rx9070xt", "match": "RX 9070 XT", "vram_gb": 16, "arch": "RDNA4", "sm": null, "bandwidth_gbs": 644.6, "unified": false, "backend": "rocm/vulkan" },
+    { "id": "rx9070", "match": "RX 9070", "vram_gb": 16, "arch": "RDNA4", "sm": null, "bandwidth_gbs": 644.6, "unified": false, "backend": "rocm/vulkan" },
     { "id": "rx7900xtx", "match": "RX 7900 XTX", "vram_gb": 24, "arch": "RDNA3", "sm": null, "bandwidth_gbs": 960, "unified": false, "backend": "rocm/vulkan" },
     { "id": "rx7900xt", "match": "RX 7900 XT", "vram_gb": 20, "arch": "RDNA3", "sm": null, "bandwidth_gbs": 800, "unified": false, "backend": "rocm/vulkan" },
     { "id": "rx7800xt", "match": "RX 7800 XT", "vram_gb": 16, "arch": "RDNA3", "sm": null, "bandwidth_gbs": 624, "unified": false, "backend": "rocm/vulkan" },
