@@ -530,6 +530,7 @@
       stats.push('ctx <b>' + (pf.params ? pf.params.ctx : '?') + '</b>');
       if (pm.peak_vram_mib) stats.push(T('proof.peak') + ' <b>' + Math.round(pm.peak_vram_mib) + ' MiB</b>');
       if (pm.gen_tokens_per_sec) stats.push(T('proof.speed') + ' <b>' + pm.gen_tokens_per_sec.toFixed(1) + ' ' + T('r.tok') + '</b>');
+      if (pm.power_decode_avg_w) stats.push(T('proof.power') + ' <b>' + pm.power_decode_avg_w.toFixed(0) + ' W</b>');
       if (pm.load_s) stats.push(T('proof.load') + ' <b>' + pm.load_s.toFixed(1) + ' s</b>');
     } else if (b) {
       stats.push(T('r.kv') + ' <b>' + b.kvK + '/' + b.kvV + '</b>');

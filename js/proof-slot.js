@@ -110,6 +110,12 @@
       rows.push(row(T('proof.speed'), m.gen_tokens_per_sec.toFixed(2) + ' ' + T('r.tok'),
         'tier--measured', T('tier.measured')));
     }
+    // Güç yalnız ölçüldüyse satır var; yoksa satır hiç oluşmaz (ölçmediysek iddia yok).
+    if (m.power_decode_avg_w) {
+      const pw = m.power_decode_avg_w.toFixed(0) + ' W';
+      const pk = m.power_decode_peak_w ? ' · ' + T('proof.powerPeak') + ' ' + m.power_decode_peak_w.toFixed(0) + ' W' : '';
+      rows.push(row(T('proof.power'), pw + pk, 'tier--measured', T('tier.measured')));
+    }
     if (m.load_s) {
       rows.push(row(T('proof.load'), m.load_s.toFixed(2) + ' s',
         'tier--measured', T('tier.measured')));

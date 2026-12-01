@@ -1,7 +1,7 @@
 {
   "schema": "lokum.toolmanifest/1",
   "name": "lokumrun",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "license": "All rights reserved — see LICENSE in the repository",
   "source": "https://github.com/lokum-core/lokumcore.tech/tree/main/lokumrun",
   "signing": "unsigned",
@@ -19,44 +19,44 @@
       "os": "windows",
       "arch": "amd64",
       "file": "lokumrun-windows-x64.exe",
-      "size_bytes": 8257536,
-      "sha256": "ed38cc2cda46c293a244a83dc387cbddc9fd2f8ca4fce291ab05afe7c2b1448b"
+      "size_bytes": 8261120,
+      "sha256": "f3ee3ec10f35ff37e31f837c936dbac2e839b7ecf586561468814ae2a3ebad7b"
     },
     {
       "os": "windows",
       "arch": "arm64",
       "file": "lokumrun-windows-arm64.exe",
-      "size_bytes": 7502336,
-      "sha256": "54892d265dfe3863bbb13f9a6fb7516c614dadb1f7d5f1f75aacd067d574a167"
+      "size_bytes": 7505408,
+      "sha256": "b9d09e8b590fca8f38d1129df3d5069ab720e2acd825f10c8fcba677dbf11379"
     },
     {
       "os": "darwin",
       "arch": "amd64",
       "file": "lokumrun-macos-x64",
-      "size_bytes": 8176656,
-      "sha256": "8ee47ae0412dd7798ee9713f47c47a5da1b9bf39b0b0df44e3dfd0d48461ccce"
+      "size_bytes": 8180816,
+      "sha256": "682daa7bdcc34eff61ca9289bf24b377c18d98e41fe98b80ec9069623dc9f0aa"
     },
     {
       "os": "darwin",
       "arch": "arm64",
       "file": "lokumrun-macos-arm64",
-      "size_bytes": 7592082,
-      "sha256": "0d7c1575585838308a6da1af3739e0987b7b1fe5e58275039d0f1afd225a0711"
+      "size_bytes": 7592162,
+      "sha256": "1effeb0759bab8465f0fbe3632b117651bb108f6d987608837501f07bacb3f15"
     },
     {
       "os": "linux",
       "arch": "amd64",
       "file": "lokumrun-linux-x64",
-      "size_bytes": 8007840,
-      "sha256": "9dfbffff0aae60d264b160d8bd3a663ef0387c922ffb2186605a18d0835b285f"
+      "size_bytes": 8011936,
+      "sha256": "6dc4ef0518f460755caf4c8eda923e70f17a3e76750a1dabe93db71a8bae7527"
     },
     {
       "os": "linux",
       "arch": "arm64",
       "file": "lokumrun-linux-arm64",
       "size_bytes": 7405728,
-      "sha256": "a9ee8e48995eaac42971db3c4cb82b3190739c9d0a20a5fb40e7d5de308b05d6"
+      "sha256": "3f994dd8a7b59c6dfd22c16a959f98abec5aa63c19dabcbdd55b3302d7599bce"
     }
   ],
-  "built_at": "2026-12-01T05:25:37Z"
+  "built_at": "2026-12-01T13:10:07Z"
 }

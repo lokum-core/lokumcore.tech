@@ -996,6 +996,14 @@
     "Üretim hızı",
     "Generation speed"
   ],
+  "proof.power": [
+    "Üretim sırası güç",
+    "Generation power"
+  ],
+  "proof.powerPeak": [
+    "tepe",
+    "peak"
+  ],
   "proof.load": [
     "Yükleme",
     "Load"

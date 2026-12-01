@@ -33,6 +33,10 @@ type Measured struct {
 	PeakVRAMMiB      *float64 `json:"peak_vram_mib"`
 	BaseVRAMMiB      *float64 `json:"base_vram_mib"`
 	PeakDeltaMiB     *float64 `json:"peak_delta_mib"`
+	PowerDecodeAvgW  *float64 `json:"power_decode_avg_w,omitempty"`
+	PowerDecodePeakW *float64 `json:"power_decode_peak_w,omitempty"`
+	PowerDecodeS     *float64 `json:"power_decode_s,omitempty"`
+	PowerSamples     int      `json:"power_decode_samples,omitempty"`
 	GenTokensPerSec  *float64 `json:"gen_tokens_per_sec"`
 	PromptTokensSec  *float64 `json:"prompt_tokens_per_sec"`
 	TTFTms           *float64 `json:"ttft_ms"`
@@ -109,31 +113,64 @@ func freePort() (int, error) {
 // gpuUsedMiB — ölçüm sırasında VRAM örnekleyicisi.
 // Yalnız nvidia-smi varsa çalışır; yoksa nil kalır ve kart bunu söyler.
 func gpuUsedMiB(smi string, idx int) *float64 {
+	mem, _ := gpuStats(smi, idx)
+	return mem
+}
+
+// gpuStats — tek sorguda kullanılan VRAM ve anlık güç (W).
+// power.draw sürücü/kart tarafından "N/A" verilirse güç tarafı nil döner;
+// kart o zaman güç alanlarını yayınlamaz (ölçmediysek iddia yok).
+func gpuStats(smi string, idx int) (memMiB, watts *float64) {
 	if smi == "" {
-		return nil
+		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, smi,
-		"--query-gpu=memory.used", "--format=csv,noheader,nounits",
+		"--query-gpu=memory.used,power.draw", "--format=csv,noheader,nounits",
 		"-i", strconv.Itoa(idx)).Output()
 	if err != nil {
-		return nil
+		return nil, nil
 	}
-	s := strings.TrimSpace(strings.SplitN(string(out), "\n", 2)[0])
-	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		return nil
+	return parseMemPower(string(out))
+}
+
+// parseMemPower — "3085, 74.62" (veya güç tarafı N/A) satırını ayrıştırır.
+func parseMemPower(out string) (memMiB, watts *float64) {
+	first := strings.TrimSpace(strings.SplitN(strings.TrimSpace(out), "\n", 2)[0])
+	parts := strings.SplitN(first, ",", 2)
+	if len(parts) < 1 {
+		return nil, nil
 	}
-	return &v
+	if v, err := strconv.ParseFloat(strings.TrimSpace(parts[0]), 64); err == nil {
+		memMiB = &v
+	}
+	if len(parts) == 2 {
+		if w, err := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64); err == nil && w >= 0 {
+			watts = &w
+		}
+	}
+	return memMiB, watts
+}
+
+type samplerRead struct {
+	peakMem float64
+	memOK   bool
+	avgW    float64
+	peakW   float64
+	nW      int
+	durS    float64
 }
 
 type vramSampler struct {
-	mu   sync.Mutex
-	peak float64
-	ok   bool
-	stop chan struct{}
-	wg   sync.WaitGroup
+	mu       sync.Mutex
+	peak     float64
+	ok       bool
+	sumW     float64
+	peakW    float64
+	nW       int
+	stop     chan struct{}
+	wg       sync.WaitGroup
 }
 
 func newVramSampler(smi string, idx int) *vramSampler {
@@ -148,26 +185,56 @@ func newVramSampler(smi string, idx int) *vramSampler {
 			case <-s.stop:
 				return
 			case <-t.C:
-				if v := gpuUsedMiB(smi, idx); v != nil {
-					s.mu.Lock()
-					if *v > s.peak {
-						s.peak = *v
+				mem, wat := gpuStats(smi, idx)
+				s.mu.Lock()
+				if mem != nil {
+					if *mem > s.peak {
+						s.peak = *mem
 					}
 					s.ok = true
-					s.mu.Unlock()
 				}
+				if wat != nil {
+					s.sumW += *wat
+					if *wat > s.peakW {
+						s.peakW = *wat
+					}
+					s.nW++
+				}
+				s.mu.Unlock()
 			}
 		}
 	}()
 	return s
 }
 
-func (s *vramSampler) Stop() (float64, bool) {
+// samplePower — örnek penceresinin (ör. yalnız üretim aşaması) güç istatistiği.
+// Örnekleme yoksa (n=0) hiçbir şey iddia edilmez: nil'ler yayınlanmaz.
+func (s *vramSampler) samplePower() samplerRead {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	r := samplerRead{nW: s.nW, peakW: s.peakW}
+	if s.nW > 0 {
+		r.avgW = s.sumW / float64(s.nW)
+	}
+	return r
+}
+
+// resetPower — sayaçları sıfırlar; böylece ölçüm penceresi yalnızca
+// token üretimini kapsar (model yükleme sırası gücü şişirir).
+func (s *vramSampler) resetPower() {
+	s.mu.Lock()
+	s.sumW, s.peakW, s.nW = 0, 0, 0
+	s.mu.Unlock()
+}
+
+// Stop — örnekleciyi durdurur ve tepe VRAM sonucunu döner.
+func (s *vramSampler) Stop() samplerRead {
 	close(s.stop)
 	s.wg.Wait()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.peak, s.ok
+	r := samplerRead{peakMem: s.peak, memOK: s.ok}
+	return r
 }
 
 // ---------------------------------------------------------------- çalışma zamanı
@@ -443,9 +510,9 @@ func Measure(d *Device, modelPath string, p Params, llamaServer string, log func
 	}
 	samplers := newVramSampler(smi, 0)
 	stopped := false
-	stopSampler := func() (float64, bool) {
+	stopSampler := func() samplerRead {
 		if stopped {
-			return 0, false
+			return samplerRead{}
 		}
 		stopped = true
 		return samplers.Stop()
@@ -473,18 +540,26 @@ func Measure(d *Device, modelPath string, p Params, llamaServer string, log func
 	// Isınma
 	_, _, _ = chatOnce(port, "Merhaba.", 8)
 
+	// Güç penceresi: yükleme + ısınma düşülsün; yalnız üretim konuşulsun.
+	samplers.resetPower()
+	tGen := time.Now()
+
 	m0 := readMetrics(port)
 	prompts := []string{
 		"Kısaca açıkla: yerel dil modeli nedir? En fazla üç cümle yaz.",
 		"Bir bilgisayarın hangi yapay zekâ modelini çalıştırabileceğini nasıl anlarız? Kısaca anlat.",
-		"İki artı iki kaç eder? Yalnızca sayıyı yaz.",
+		"Bir teknisyene yönelik kısa bir kurulum rehberi yaz: yerel LLM'de hız sabitken doğruluğun çökmesine yol açabilen önbellek ayarı nasıl denetlenir? Adımları madde madde, en fazla on madde ver.",
 	}
 	var totalTokens int
 	var lastTTFT time.Duration
 	ttftSet := false
 	runs := 0
-	for _, pr := range prompts {
-		txt, u, err := chatOnce(port, pr, 96)
+	for i, pr := range prompts {
+		mt := 96
+		if i == len(prompts)-1 {
+			mt = 256 // sürdürülmüş üretim: güç ortalaması tek kısa çıtada değil, uzun çözmede ölçülür
+		}
+		txt, u, err := chatOnce(port, pr, mt)
 		if err != nil {
 			log("örnek koşum hatası: " + err.Error())
 			continue
@@ -499,7 +574,9 @@ func Measure(d *Device, modelPath string, p Params, llamaServer string, log func
 		}
 	}
 	m1 := readMetrics(port)
-	peak, peakOK := stopSampler()
+	pw := samplers.samplePower() // yalnız üretim penceresi (yükleme ısınması düşülmüş)
+	powerS := time.Since(tGen).Seconds()
+	rd := stopSampler()
 
 	mm := &Measured{
 		LoadS:         round2(loadS),
@@ -508,13 +585,22 @@ func Measure(d *Device, modelPath string, p Params, llamaServer string, log func
 		MetricsSource: "llama-server /metrics",
 		BaseVRAMMiB:   base,
 	}
-	if peakOK {
-		mm.PeakVRAMMiB = f64(round1(peak))
+	if rd.memOK {
+		mm.PeakVRAMMiB = f64(round1(rd.peakMem))
 		if base != nil {
-			mm.PeakDeltaMiB = f64(round1(peak - *base))
+			mm.PeakDeltaMiB = f64(round1(rd.peakMem - *base))
 		}
 	} else {
 		mm.MetricsSource = "llama-server /metrics (VRAM: nvidia-smi yok)"
+	}
+	// Güç: örnekleme penceresi yalnız token üretimini kapsar (yükleme sırası
+	// gücü düşülmüştür). Yalnız nvidia-smi güç okuyabilirse yayınlanır;
+	// okuyamazsa alan hiç yok — ölçmediysek iddia yok.
+	if pw.nW > 0 {
+		mm.PowerDecodeAvgW = f64(round1(pw.avgW))
+		mm.PowerDecodePeakW = f64(round1(pw.peakW))
+		mm.PowerDecodeS = f64(round1(powerS))
+		mm.PowerSamples = pw.nW
 	}
 	if m1 != nil && m0 != nil {
 		dPred := m1["llamacpp:tokens_predicted_total"] - m0["llamacpp:tokens_predicted_total"]
