@@ -3,11 +3,35 @@
  * Kaynak: data/statistics.json (analyze_runs.py üretir, lokum-eval deposu).
  * İlke: p değeri ve güven aralığı olmadan hiçbir fark "iyi" diye sunulmaz.
  */
-(function () {
+(function (root, factory) {
+  const api = factory();
+  // Testler wilson95'i Node'dan ister (js/solver.js ile aynı kalıp).
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.LokumStats = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const T = (k) => (window.LokumI18n ? window.LokumI18n.t(k) : k);
+  const T = (k) => (
+    typeof window !== 'undefined' && window.LokumI18n ? window.LokumI18n.t(k) : k);
   let data = null;
+
+  /* %95 Wilson skoru aralığı — bağımlılık yok, z = 1.96.
+   * Wilson seçildi: n küçükken (burada 3–20 birim) normal yaklaşım aralığı
+   * yapay biçimde daraltıyor, hatta 0/n'de boşluk üretiyordu.
+   * Dönüş: {lo, hi} yüzde, 1 onelik; n <= 0 → null. */
+  function wilson95(x, n) {
+    const N = Number(n);
+    if (!Number.isFinite(N) || N <= 0) return null;
+    const K = Math.max(0, Math.min(N, Number(x) || 0));
+    const z = 1.96;
+    const z2 = z * z;
+    const p = K / N;
+    const den = 1 + z2 / N;
+    const centre = (p + z2 / (2 * N)) / den;
+    const margin = (z / den) * Math.sqrt((p * (1 - p)) / N + z2 / (4 * N * N));
+    const pct = (v) => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10;
+    return { lo: pct(centre - margin), hi: pct(centre + margin) };
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -44,10 +68,20 @@
     a: p.a.replace('_extended', ''), b: p.b.replace('_extended', ''), n: p.n,
     oa: p.only_a, ob: p.only_b, p: pFmt(p.p_exact)
   });
-  const expCons = (c) => fill('stat.exp.cons', {
-    c: c.constraint, pass: c.pass, total: c.total,
-    pct: c.pct == null ? '—' : c.pct
-  });
+  /* Kısıt kimliği → tanım anahtarı: "detectable_format:title" →
+   * "cons.def.detectable_format.title". Açıklama önce neye bakıldığını,
+   * sonra sayıyı, sonra aralığı söylemeli; ham yüzde tek başına yetmez. */
+  const consKey = (id) => 'cons.def.' + String(id).replace(/:/g, '.');
+  const expCons = (c) => {
+    const w = wilson95(c.pass, c.total);
+    return fill('stat.exp.cons', {
+      def: T(consKey(c.constraint)),
+      c: c.constraint, pass: c.pass, total: c.total,
+      pct: c.pct == null ? '—' : c.pct,
+      lo: w ? w.lo.toFixed(1) : '—',
+      hi: w ? w.hi.toFixed(1) : '—'
+    });
+  };
 
   const toggleCell = () =>
     '<td><button type="button" class="stat-toggle" aria-expanded="false" title="' +
@@ -161,9 +195,14 @@
     if (window.LokumI18n && window.LokumI18n.onChange) window.LokumI18n.onChange(render);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
+  // Node (test) tarafında DOM yok: yalnız saf yardımcılar dışa açılır.
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
   }
-})();
+
+  return { wilson95, consKey };
+});

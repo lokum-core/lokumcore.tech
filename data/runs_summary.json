@@ -1,7 +1,6 @@
 [
   {
     "model": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 671,
     "mc_n": 531,
@@ -31,7 +30,6 @@
   },
   {
     "model": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 671,
     "mc_n": 531,
@@ -61,7 +59,6 @@
   },
   {
     "model": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 671,
     "mc_n": 531,
@@ -91,7 +88,6 @@
   },
   {
     "model": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 671,
     "mc_n": 531,
@@ -121,7 +117,6 @@
   },
   {
     "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Phi-3.5-mini-instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 665,
     "mc_n": 525,
@@ -151,7 +146,6 @@
   },
   {
     "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Phi-3.5-mini-instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 665,
     "mc_n": 525,
@@ -181,7 +175,6 @@
   },
   {
     "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Phi-3.5-mini-instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 665,
     "mc_n": 525,
@@ -211,7 +204,6 @@
   },
   {
     "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-    "model_path": "D:\\lokum-models\\Phi-3.5-mini-instruct-Q4_K_M.gguf",
     "split": "extended",
     "n": 665,
     "mc_n": 525,

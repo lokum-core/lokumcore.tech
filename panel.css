@@ -5,6 +5,7 @@
  */
 :root {
   --t-measured: #63ed8b;
+  --t-browser: #08d9e5;
   --t-inferred: #93aaa8;
   --t-estimate: #f2b544;
   --t-none: #ff6b6b;
@@ -632,3 +633,76 @@ select option { background: #071218; color: var(--text); }
   font-size: 11.5px;
   color: var(--cyan);
 }
+
+/* ---------- tarayici olcum karti (TARAYICI OLCUMU / referans) ---------- */
+.tier--browser { color: var(--t-browser); }
+
+.probe-num {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 2px;
+}
+
+.probe-num b {
+  font-family: var(--mono);
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--t-browser);
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-num--measured b { color: var(--t-measured); }
+
+.probe-num span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.probe-table {
+  width: 100%;
+  margin: 10px 0 4px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.probe-table th {
+  width: 1%;
+  padding: 5px 12px 5px 0;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: top;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.probe-table td {
+  padding: 5px 0;
+  color: #cfe4e1;
+  border-bottom: 1px solid var(--grid-line);
+  word-break: break-word;
+}
+
+.probe-table tr:last-child th,
+.probe-table tr:last-child td { border-bottom: 0; }
+
+.probe-table code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+}
+
+.probe-warn {
+  border-left: 1px solid rgba(8, 217, 229, .45);
+  padding-left: 9px;
+}
+
+.probe-num + .hint { margin-top: 0; }

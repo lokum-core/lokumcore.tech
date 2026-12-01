@@ -1077,8 +1077,104 @@
     "{a} and {b} ran the same {n} tasks. Only A was correct on {oa} tasks, only B on {ob}. p={p} is the two-sided exact McNemar result and applies to this pair only; it is not a general superiority claim."
   ],
   "stat.exp.cons": [
-    "{c} kısıtında {pass}/{total} birim geçti ({pct}%). Bu, genel doğruluğun tek bir bileşenidir; model seçimi için tek başına karar verdirilmez.",
-    "Constraint {c}: {pass}/{total} units passed ({pct}%). This is one component of overall accuracy and should not decide model choice on its own."
+    "{def} Bu koşumda {pass}/{total} birim geçti ({pct}%); %95 Wilson aralığı [{lo}, {hi}]. {total} birim gibi küçük bir örneklem aralığı bu kadar genişletir: tek bir kısıtın yüzdesi model seçimine karar verdirmez.",
+    "{def} In this run {pass}/{total} units passed ({pct}%); the 95% Wilson interval is [{lo}, {hi}]. A sample of {total} units makes the interval that wide, so one constraint's percentage cannot decide a model choice."
+  ],
+  "cons.def.change_case.capital_word_frequency": [
+    "Tüm harfi büyük sözcükleri Türkçe büyük harf eşlemesiyle (i→İ, ı→I) sayar; sayısı istenen bağıntıya uymalı: en az, en çok, tam ya da daha az.",
+    "Counts words written fully uppercase under Turkish casing rules and checks their count against the requested relation: at least, at most, exactly or fewer."
+  ],
+  "cons.def.change_case.turkish_capital": [
+    "Yanıtın tamamı büyük harf olmalı; i→İ ve ı→I eşlemesi doğru yazılmalı ve en az bir harf bulunmalı.",
+    "The whole answer must be uppercase under Turkish casing rules (dotted and dotless i both map correctly) and must contain at least one letter."
+  ],
+  "cons.def.change_case.turkish_lowercase": [
+    "Yanıtın tamamı küçük harf olmalı; İ→i ve I→ı eşlemesi doğru yazılmalı ve en az bir harf bulunmalı.",
+    "The whole answer must be lowercase under Turkish casing rules (dotted and dotless I both map correctly) and must contain at least one letter."
+  ],
+  "cons.def.combination.repeat_prompt": [
+    "Yinelenmesi istenen istem yanıtın içinde aynen geçmeli; harf farkı ve fazladan boşluk hoşgörülür.",
+    "The prompt that was to be repeated must appear inside the answer; letter case and extra whitespace are ignored."
+  ],
+  "cons.def.combination.two_responses": [
+    "Yanıt ****** ayracıyla bölünür; ilk iki parçanın ikisi de dolu olmalı ve birbirinden farklı olmalı.",
+    "The answer is split on the ****** separator; the first two parts must both be non-empty and must differ from each other."
+  ],
+  "cons.def.detectable_content.number_placeholders": [
+    "Yanıtta en az istenen sayıda [köşeli parantez] içine alınmış yer tutucu bulunmalı.",
+    "The answer must hold at least the requested number of placeholders written inside square brackets, like [this]."
+  ],
+  "cons.def.detectable_content.postscript": [
+    "Yanıtın bir yerinde not işareti (başka bir işaret istenmediyse P.S.) geçmeli; harf farkı önemsenmez.",
+    "Somewhere in the answer the postscript marker (P.S. unless another one was given) must appear, ignoring letter case."
+  ],
+  "cons.def.detectable_format.constrained_response": [
+    "Yanıtın tamamı tam olarak “My answer is yes.”, “My answer is no.” ya da “My answer is maybe.” olmalı; başka söz eklenemez.",
+    "The entire answer must be exactly “My answer is yes.”, “My answer is no.” or “My answer is maybe.”, with nothing else added."
+  ],
+  "cons.def.detectable_format.json_format": [
+    "Yanıt geçerli JSON olmalı: tüm metin, bir kod bloğu ya da ilk { … } veya [ … ] kümesi çözümlenebilmeli.",
+    "The answer must be valid JSON: the whole text, a fenced code block or the first { … } / [ … ] block has to parse."
+  ],
+  "cons.def.detectable_format.multiple_sections": [
+    "Yanıt istenen ayraçla bölünür ve boş olmayan en az istenen sayıda bölüm çıkmalı; ayraç verilmemişse boş olmayan bir yanıt yeter.",
+    "The answer is split on the requested separator and must yield at least that many non-empty sections; with no separator given, any non-empty answer passes."
+  ],
+  "cons.def.detectable_format.number_bullet_lists": [
+    "Madde işaretli (-, *, •) veya numaralı (1., 2)) satır sayısı en az istenen sayıda olmalı.",
+    "Counts list lines that start with a bullet (-, *, •) or a number (1., 2)); there must be at least the requested number of them."
+  ],
+  "cons.def.detectable_format.number_highlighted_sections": [
+    "*tek yıldız* ile çevrili vurgu sayısı (kalın ** yazımı sayılmaz) en az istenen sayıda olmalı.",
+    "Spans wrapped in *single asterisks* are counted (bold ** does not count) and must reach at least the requested number."
+  ],
+  "cons.def.detectable_format.title": [
+    "Yanıtın bir yerinde <<başlık>> biçiminde, çift açılı ayraçla çevrili bir başlık bulunmalı.",
+    "Somewhere in the answer there must be a title wrapped in double angle brackets, written like <<title>>."
+  ],
+  "cons.def.keywords.existence": [
+    "İstenen anahtar sözcüklerin hepsi yanıtta geçmeli; Türkçe büyük/küçük harf eşlemesiyle aranır.",
+    "Every requested keyword must appear somewhere in the answer, matched with Turkish-aware case folding."
+  ],
+  "cons.def.keywords.forbidden_words": [
+    "Yasaklanan sözcüklerin hiçbiri yanıtta geçmemeli; Türkçe büyük/küçük harf eşlemesiyle aranır.",
+    "None of the forbidden words may appear anywhere in the answer, matched with Turkish-aware case folding."
+  ],
+  "cons.def.keywords.frequency": [
+    "İstenen sözcüğün kaç kez geçtiği sayılır; sonuç bağıntıya uymalı: en az, en çok, tam ya da daha az.",
+    "Occurrences of the given word are counted, ignoring letter case, and must satisfy the relation: at least, at most, exactly or fewer."
+  ],
+  "cons.def.keywords.letter_frequency": [
+    "Belirtilen harfin yanıttaki sayısı sayılır; sonuç istenen bağıntıya uymalı (en az, en çok, tam, daha az).",
+    "Occurrences of the given letter are counted and the total must satisfy the requested relation (at least, at most, exactly, fewer)."
+  ],
+  "cons.def.length_constraints.nth_paragraph_first_word": [
+    "İstenen sıradaki paragraf bulunmalı ve ilk sözcüğü istenen sözcük olmalı; noktalama ve harf farkı yok sayılır.",
+    "The paragraph at the requested position must exist and its first word must be the required one, ignoring punctuation and letter case."
+  ],
+  "cons.def.length_constraints.number_paragraphs": [
+    "Boş satırla ayrılan paragraf sayısı, istenen bağıntıya uymalı (en az, en çok, tam, daha az).",
+    "Paragraphs are separated by blank lines; their count must satisfy the requested relation (at least, at most, exactly, fewer)."
+  ],
+  "cons.def.length_constraints.number_sentences": [
+    "Nokta, soru veya ünlem işaretiyle biten cümle sayısı istenen bağıntıya uymalı (en az, en çok, tam, daha az).",
+    "Sentences are cut after ., ! or ?; their count must satisfy the requested relation (at least, at most, exactly, fewer)."
+  ],
+  "cons.def.length_constraints.number_words": [
+    "Boşlukla ayrılan sözcük sayısı, istenen bağıntıya uymalı (en az, en çok, tam, daha az).",
+    "Words are split on whitespace; the word count must satisfy the requested relation (at least, at most, exactly, fewer)."
+  ],
+  "cons.def.punctuation.no_comma": [
+    "Yanıtın hiçbir yerinde virgül karakteri bulunmamalı.",
+    "The answer must not contain a single comma character anywhere."
+  ],
+  "cons.def.startend.end_checker": [
+    "Yanıt, istenen ifadeyle bitmeli; harf farkı ve sondaki nokta, soru ya da ünlem işareti yok sayılır.",
+    "The answer must end with the required phrase; letter case, spacing and a trailing period, question or exclamation mark are ignored."
+  ],
+  "cons.def.startend.quotation": [
+    "Yanıtın tamamı tek bir tırnak çiftinin içinde olmalı: \"...\", '...', «...», “...” ya da ‘...’.",
+    "The whole answer must be wrapped in one pair of quotes: \"...\", '...', «...», “...” or ‘...’."
   ],
   "stat.why": [
     "Bu satır ne demek?",
@@ -1207,5 +1303,121 @@
   "nav.calib": [
     "Kalibrasyon",
     "Calibration"
+  ],
+  "probe.label": [
+    "Tarayici olcumu",
+    "Browser measurement"
+  ],
+  "probe.intro": [
+    "Bu dugme hicbir sey indirmez, hicbir yere veri gondermez; yalnizca senin tarayicindan bellek bant genisligini olcer. Olculen sey cihazinin bellek yoludur, LLM hizi degil.",
+    "This button downloads nothing and sends no data anywhere; it only measures memory bandwidth from your own browser. What is measured is your device memory path, not an LLM speed."
+  ],
+  "probe.run": [
+    "Bant genisligini olc (~5 sn)",
+    "Measure bandwidth (~5s)"
+  ],
+  "probe.running": [
+    "Olculuyor...",
+    "Measuring..."
+  ],
+  "probe.probing": [
+    "Deneme",
+    "Trial"
+  ],
+  "probe.badge": [
+    "TARAYICI OLCUMU",
+    "BROWSER MEASUREMENT"
+  ],
+  "probe.measuredAgo": [
+    "az once olculdu; motor ve yontem asagida.",
+    "measured moments ago; engine and method below."
+  ],
+  "probe.failed": [
+    "OLCUM ALINAMADI",
+    "NO MEASUREMENT"
+  ],
+  "probe.failedBody": [
+    "Bu tarayici olcume izin vermedi (WebGPU/WebGL2 kapali). Panel kart secimiyle CIKARIM uretmeye devam eder; kendi cihazindaki gercek sayi icin yerel araci gerekir.",
+    "This browser refused to measure (WebGPU/WebGL2 unavailable). The panel still produces INFERENCES from the card you pick; for real numbers on your own device the local tool is required."
+  ],
+  "probe.attempts": [
+    "Denenen motorlar",
+    "Engines tried"
+  ],
+  "probe.engine": [
+    "Motor",
+    "Engine"
+  ],
+  "probe.renderer": [
+    "Ekrani surucusu",
+    "Rendering GPU"
+  ],
+  "probe.backend": [
+    "Arka uc",
+    "Backend"
+  ],
+  "probe.splits": [
+    "Kopya / salt-okuma",
+    "Copy / read-only"
+  ],
+  "probe.buffer": [
+    "Tampon",
+    "Buffer"
+  ],
+  "probe.reps": [
+    "tekrar",
+    "reps"
+  ],
+  "probe.time": [
+    "Sure",
+    "Duration"
+  ],
+  "probe.share": [
+    "{device} icin katalog tavani {spec} GB/s; tarayicin az once {pct}% iletti. Bu oran surucuye ve acik sekme sayisina gore degisir.",
+    "Catalog ceiling for {device} is {spec} GB/s; your browser delivered {pct}% just now. This ratio moves with the driver and the number of open tabs."
+  ],
+  "probe.roofline": [
+    "Ayni model ({model}) laboratuvarda {labDevice} uzerinde llama.cpp ile {lab} tok/s uretti (OLCUM). Az once olcülen bant genisliginle camtavan {lo}-{hi} tok/s civari; tarayici motoru masaustunde native in ~%24-31 ini iletir.",
+    "The same model ({model}) produced {lab} tok/s on {labDevice} in our lab with llama.cpp (MEASURED). With the bandwidth just measured, the roofline ceiling is roughly {lo}-{hi} tok/s; a browser engine delivers about 24-31% of native on desktop."
+  ],
+  "probe.notComparable": [
+    "Bu sayi tarayici motorunun kullandigi olcumdur; OLCUM rozetli llama.cpp sayilariyla kiyaslanmaz.",
+    "This number belongs to the browser engine; it is not comparable with llama.cpp figures carrying the MEASURED badge."
+  ],
+  "ref.label": [
+    "Olcum yapamayan cihazlar icin: laboratuvar referansi",
+    "For devices that cannot measure: lab reference"
+  ],
+  "ref.headline": [
+    "{device} uzerinde olculmus kosu - sizin cihaziniz degil.",
+    "Run measured on {device} - not your device."
+  ],
+  "ref.vram": [
+    "Bellek",
+    "Memory"
+  ],
+  "ref.config": [
+    "Yapilandirma",
+    "Configuration"
+  ],
+  "ref.peak": [
+    "Tepe VRAM",
+    "Peak VRAM"
+  ],
+  "ref.engine": [
+    "Motor",
+    "Engine"
+  ],
+  "ref.runId": [
+    "Kosum",
+    "Run"
+  ],
+  "ref.none": [
+    "Referans verisi yuklenemedi",
+    "Reference data could not be loaded"
+  ],
+  "ref.notYours": [
+    "Bu satir laboratuvar cihazimizda olculdu; senin PC nin hizi degil. Kendi sayin icin yerel araciyi calistir.",
+    "This row was measured on our lab machine; it is not your PC's speed. Run the local tool for your own figure."
   ]
 }

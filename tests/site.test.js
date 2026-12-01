@@ -62,7 +62,7 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const html = readIndex();
   const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
   const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
-  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js']
+  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js', 'js/probe-ui.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('');
   const all = html + panel + solver + extra;
   // Dinamik aileler: kodda harfiyen geçmez, veriden ya da değişkenden kurulur.
@@ -72,9 +72,14 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const DYNAMIC_PROOF = /^proof\.(measured|detected|recommended|conditional|unsuitable|not_measured)$/;
   // stat.strong / stat.sig / stat.ns değerden kurulur (verdict(p))
   const DYNAMIC_STAT = /^stat\.(strong|sig|ns)$/;
+  // cons.def.* anahtarları stats.js'te verideki `constraint` kimliğinden kurulur
+  // ("detectable_format:title" → "cons.def.detectable_format.title"), bu yüzden
+  // kodda harfiyen geçmezler; kapsama aşağıdaki testte veriden doğrulanır.
+  const DYNAMIC_CONS = /^cons\.def\./;
   const unused = Object.keys(dict)
     .filter(k => !k.startsWith('_'))
     .filter(k => !DYNAMIC.test(k) && !DYNAMIC_PROOF.test(k) && !DYNAMIC_STAT.test(k))
+    .filter(k => !DYNAMIC_CONS.test(k))
     .filter(k => !all.includes(k));
   assert.deepStrictEqual(unused, [], 'kullanılmayan anahtar: ' + unused.join(', '));
 });
@@ -92,6 +97,42 @@ test('i18n: dinamik ailelerin tüm üyeleri sözlükte var', () => {
   const missing = need.filter(k => !dict[k]);
   assert.deepStrictEqual(missing, [], 'dinamik anahtar eksik: ' + missing.join(', '));
   assert.ok(S.GOAL_CTX, 'solver yüklenemedi');
+});
+
+/* ---------- 1b. Kısıt tanımları + Wilson aralığı (tarayıcısız, Node) ---------- */
+/* Ham yüzde tek başına bir şey söylemiyor: "detectable_format:title 6/10 geçti"
+ * kullanıcıya o kısıtın NEYE baktığını ve 10 birimin neden karar verdirmediğini
+ * anlatmıyordu. Her kısıt türünün iki dilli tanımı sözlükte olmak ZORUNDA. */
+test('i18n: her kısıt türünün iki dilli tanımı sözlükte var', () => {
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+  const stats = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/statistics.json'), 'utf8'));
+  const ids = [...new Set((stats.constraints || []).map(c => c.constraint))].sort();
+  assert.ok(ids.length >= 24, `kısıt türü ${ids.length}, ≥24 olmalı`);
+
+  const bad = [];
+  for (const id of ids) {
+    const key = 'cons.def.' + id.replace(/:/g, '.');
+    const e = dict[key];
+    if (!Array.isArray(e) || e.length !== 2) { bad.push(`${key}: tanım yok`); continue; }
+    [[0, 'tr'], [1, 'en']].forEach(([i, lang]) => {
+      const s = String(e[i] == null ? '' : e[i]).trim();
+      if (!s) bad.push(`${key}: ${lang} boş`);
+      else if (s.length < 40) bad.push(`${key}: ${lang} çok kısa (${s.length} karakter)`);
+    });
+  }
+  assert.deepStrictEqual(bad, [], 'kısıt tanımı eksik/kısa:\n' + bad.join('\n'));
+});
+
+/* Küçük örneklem dürüst okunmalı: 6/10 için bant ~ %31–83. Sabit çıpa,
+ * yardımcı sessizce değişirse (örn. normal yaklaşım) testi kırar. */
+test('wilson95: %95 aralık, bilinen çıpa ve sıfır/tek başına durumlar', () => {
+  const S = require(path.join(ROOT, 'js/stats.js'));
+  const w = S.wilson95(6, 10);
+  assert.ok(Math.abs(w.lo - 31.3) < 0.05, `lo ${w.lo}, 31.3 olmalı`);
+  assert.ok(Math.abs(w.hi - 83.2) < 0.05, `hi ${w.hi}, 83.2 olmalı`);
+  assert.strictEqual(S.wilson95(3, 0), null, 'n <= 0 için null dönmeli');
+  assert.strictEqual(S.wilson95(0, 5).lo, 0, 'x=0 altta 0’ın altına inmemeli');
+  assert.strictEqual(S.wilson95(5, 5).hi, 100, 'x=n üstte 100’ü geçmemeli');
 });
 
 /* ---------- 2. HTML yapısal sağlamlık ---------- */
@@ -589,10 +630,238 @@ test('tarayıcı: istatistik satırlarında açılır TR/EN açıklama var', asy
         const en = await page.$eval('#stat-runs .stat-explain', el => el.textContent);
         assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(en), 'en: açıklamada Türkçe sızıntı');
       }
+
+      // Kısıt satırı açıklaması şablonun ham hali OLAMAZ: kısıtın neyi denetlediği
+      // ve aralık iki dilde de görünmeli (tautoloji regresyonu buradan yakalanır).
+      const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+      const li = lang === 'en' ? 1 : 0;
+      const consRow = await page.evaluate(() => {
+        const row = document.querySelector('#stat-cons tbody tr:not(.stat-detail-row)');
+        const btn = row && row.querySelector('.stat-toggle');
+        if (!btn) return null;
+        btn.click();
+        const detail = row.nextElementSibling;
+        const box = detail && detail.querySelector('.stat-explain');
+        return {
+          name: row.querySelector('td').textContent.trim(),
+          expanded: btn.getAttribute('aria-expanded') === 'true',
+          hidden: box ? box.hidden : true,
+          text: box ? box.textContent.trim() : ''
+        };
+      });
+      assert.ok(consRow, `${lang}: kısıt tablosu çizilmedi`);
+      assert.ok(consRow.expanded && !consRow.hidden, `${lang}: kısıt açıklaması açılmadı`);
+      const defKey = 'cons.def.' + consRow.name.replace(/:/g, '.');
+      assert.ok(dict[defKey], `${lang}: ${defKey} sözlükte yok`);
+      assert.ok(consRow.text.includes(dict[defKey][li]),
+        `${lang}: ${defKey} tanımı açıklamada yok: ${consRow.text}`);
+      assert.notStrictEqual(consRow.text, dict['stat.exp.cons'][li],
+        `${lang}: açıklama şablonun ham hali olarak kaldı`);
+      // Tanımlar kendi içinde { … } barındırabiliyor; yalnız bilinen alanlar çözülmemiş olmasın.
+      assert.ok(!/\{(def|pass|total|pct|lo|hi|c)\}/.test(consRow.text),
+        `${lang}: çözülmemiş yer tutucu kaldı: ${consRow.text}`);
+      assert.ok(consRow.text.includes('[') && /\[[\d.]+,\s*[\d.]+\]/.test(consRow.text),
+        `${lang}: Wilson aralığı açıklamada yok: ${consRow.text}`);
+      assert.ok(/\d+\/\d+/.test(consRow.text),
+        `${lang}: geçen/toplam birim sayısı açıklamada yok: ${consRow.text}`);
+      if (lang === 'en') {
+        assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(consRow.text), 'en: kısıt açıklamasında Türkçe sızıntı');
+      }
       assert.deepStrictEqual(errors, [], `${lang}: konsol hatası\n` + errors.join('\n'));
       await page.close();
     }
   } finally {
     await browser.close();
   }
+});
+
+/* ---------- 6. Tarayici olcum probu ---------- */
+/* Panelin isi netlesmedi: kullaniciya "tahmin mi, olcum mu?" sorusunu tek
+ * bakista cevaplayan bir sey gerekiyordu. Probe, ziyaretçinin kendi cihazindan
+ * GERCEK bir sayi cikarir; ama o sayi llama.cpp OLCUM satirlariyla karisamaz.
+ * Asagidaki testler hem sayinin uretildigini hem de karismadigini sabitler. */
+test('probe: saf yardimcilar (median, GB/s, motor secimi, tampon boyutu)', () => {
+  const P = require(path.join(ROOT, 'js/browser-probe.js'));
+  assert.strictEqual(P.median([5, 1, 3]), 3);
+  assert.strictEqual(P.median([4, 1, 2, 3]), 2.5);
+  assert.strictEqual(P.median([]), null);
+  assert.strictEqual(P.median([NaN, 2, Infinity]), 2);
+  // 64 MiB = 67108864 B = 0.0671 GB; 100 ms'de -> 0.0671 / 0.1 = 0.67108864 GB/s
+  assert.ok(Math.abs(P.toGbps(67108864, 100) - 0.67108864) < 1e-8, 'toGbps ondalik birim');
+  // 1 GiB/s = 1073741824 B/s -> 1024 MiB'lik kopya 1000 ms'de 1.0737 GB/s
+  assert.ok(Math.abs(P.toGbps(1073741824, 1000) - 1.073741824) < 1e-9, 'bayt/s -> GB/s');
+  assert.strictEqual(P.toGbps(100, 0), null, 'sifir sure = null');
+  assert.strictEqual(P.toGbps(null, 5), null);
+
+  assert.strictEqual(P.chooseEngine({ isSecureContext: true, gpu: { requestAdapter() {} } }), 'webgpu');
+  assert.strictEqual(P.chooseEngine({ isSecureContext: true, gpu: {}, canvases: { webgl2: true } }), 'webgl2');
+  assert.strictEqual(P.chooseEngine({ isSecureContext: true, canvases: { webgl2: false }, hasFloatArray: true }), 'cpu');
+  assert.strictEqual(P.chooseEngine({ isSecureContext: false, gpu: { requestAdapter() {} } }), 'none',
+    'guvensiz baglamda GPU kullanilmamali');
+  assert.strictEqual(P.chooseEngine(null), 'none');
+
+  assert.strictEqual(P.pickBufferMiB({ deviceMemory: 8 }, 64), 32);
+  assert.strictEqual(P.pickBufferMiB({ deviceMemory: 2 }, 64), 8, 'kucuk cihazda taban 8 MiB');
+  assert.strictEqual(P.pickBufferMiB({}, 64), 32, 'deviceMemory yoksa varsayilan 32 MiB');
+  assert.strictEqual(P.pickBufferMiB({ deviceMemory: 32 }, 64), 64, 'ust tavan asilmamali');
+});
+
+test('probe: olcum raporu motor/uyarli alanlarini tasir (sahte ortamda calisir)', async () => {
+  const P = require(path.join(ROOT, 'js/browser-probe.js'));
+  // Node'da navigator/document yok -> olcum yapilmali ama patlamamali.
+  const r = await P.run({ doc: null });
+  assert.ok(r && typeof r === 'object', 'rapor donmedi');
+  assert.strictEqual(typeof r.measured, 'boolean');
+  if (!r.measured) {
+    assert.ok(Array.isArray(r.attempts) && r.attempts.length, 'olcum yoksa neden listelenmeli');
+    assert.ok(r.notes.length >= 0);
+  }
+  assert.ok('env' in r && 'durationMs' in r, 'cevresel tanilama eksik');
+});
+
+test('tarayici: ilk tiklamada model/motor bayti iniyor (dis CDN korumasi)', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    const page = await browser.newPage();
+    const heavy = [];
+    page.on('request', (req) => {
+      let u;
+      try { u = new URL(req.url()); } catch (e) { return; }
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return;
+      // Govde hakki: model agirligi / inference motoru / genel CDN. Font ve
+      // kendi sitemiz haric her dis origin "agir" sayilir.
+      const ALLOWED = [new URL(BASE).origin, 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+      if (!ALLOWED.includes(u.origin)) heavy.push(`${u.origin}${u.pathname.slice(0, 60)}`);
+    });
+    await page.goto(`${BASE}/index.html?lang=tr`, { waitUntil: 'networkidle0', timeout: 30000 });
+    await page.waitForSelector('#probe-btn', { timeout: 15000 });
+    assert.deepStrictEqual([...new Set(heavy)], [],
+      'sayfa yuklenirken model/motor bayti geldi: ' + [...new Set(heavy)].join(', '));
+
+    // Ayni koruma probe sonrasi: probe 0 bayt indirmeli (model yok, sunucu yok).
+    const before = heavy.length;
+    await page.click('#probe-btn');
+    await page.waitForFunction(
+      () => {
+        const o = document.querySelector('#probe-out');
+        return o && (o.querySelector('.probe-num') || o.querySelector('.empty'));
+      },
+      { timeout: 60000, polling: 500 }
+    );
+    assert.strictEqual(heavy.length, before, 'probe sirasinda dis kaynaktan bir sey indirildi');
+  } finally {
+    await browser.close();
+  }
+});
+
+test('tarayici: probe sayilabilir sonuc uretir ve OLCUM rozetine bürünmez', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const lang of LANGS) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+      page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.waitForSelector('#probe-btn', { timeout: 15000 });
+
+      await page.click('#probe-btn');
+      await page.waitForFunction(
+        () => {
+          const o = document.querySelector('#probe-out');
+          return o && (o.querySelector('.probe-num') || o.querySelector('.empty'));
+        },
+        { timeout: 60000, polling: 500 }
+      );
+
+      const out = await page.evaluate(() => {
+        const o = document.querySelector('#probe-out');
+        return {
+          html: o.innerHTML,
+          text: o.textContent,
+          measuredBadge: o.querySelectorAll('.tier--measured').length,
+          num: (o.querySelector('.probe-num b') || {}).textContent || '',
+          status: document.querySelector('#probe-status').textContent.trim()
+        };
+      });
+      assert.ok(out.status.length > 5, `${lang}: durum satiri bos kaldi`);
+      // Rozet disiplini: tarayici sayisi ASLA OLCUM (llama.cpp) rozetiyle cikmaz.
+      assert.strictEqual(out.measuredBadge, 0, `${lang}: tarayici sonucu OLCUM rozetiyle cikti`);
+      if (/GB\/s/.test(out.text)) {
+        assert.ok(Number(out.num.replace(',', '.')) > 0, `${lang}: GB/s sayisi pozitif olmali (${out.num})`);
+        assert.ok(/motor|engine|Motor/i.test(out.text), `${lang}: hangi motorun olctugu yazmali`);
+        if (lang === 'en') assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(out.text), `${lang}: EN cikisinda Turkce karakter`);
+      } else {
+        assert.ok(out.text.length > 30, `${lang}: olcum basarisizsa aciklama yazilmali`);
+      }
+      assert.deepStrictEqual(errors, [], `${lang}: probe sonrasi konsol hatasi:\n` + errors.join('\n'));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('tarayici: laboratuvar referansi her cihazda calisir ve "senin cihazun degil" der', async () => {
+  const chrome = findChrome();
+  if (!chrome) { console.log('[atlandi] tarayici yok'); return; }
+  const puppeteer = require('puppeteer-core');
+  const browser = await puppeteer.launch({
+    executablePath: chrome, headless: 'new',
+    args: ['--no-sandbox', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const lang of LANGS) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(`${BASE}/index.html?lang=${lang}`, { waitUntil: 'networkidle0', timeout: 30000 });
+      await page.waitForFunction(
+        () => document.querySelectorAll('#ref-select option').length > 0,
+        { timeout: 15000 }
+      );
+      const n = await page.evaluate(() => document.querySelectorAll('#ref-select option').length);
+      assert.ok(n >= 5, `${lang}: referans kosum sayisi ${n}, >=5 olmali`);
+
+      const out = await page.evaluate(() => document.querySelector('#ref-out').textContent);
+      assert.ok(/tok\/s/.test(out), `${lang}: referansta olculmus tok/s yok`);
+      const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/strings.json'), 'utf8'));
+      const li = lang === 'en' ? 1 : 0;
+      assert.ok(out.includes(dict['ref.notYours'][li]), `${lang}: uyari satiri eksik`);
+      if (lang === 'en') assert.ok(!/[çğıöşüÇĞİÖŞÜ]/.test(out), 'EN referans metninde Turkce karakter');
+      assert.deepStrictEqual(errors, [], `${lang}: sayfa hatasi: ` + errors.join('; '));
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+/* Yayinlanan verilerde laboratuvar makinesinin izi kalmamali: model_path
+ * D:\lokum-models\... gibi yerel yollar tasirdi. Politika: sha256 ve sayilar
+ * kalir, makine yolu kaldir. */
+test('yayinlanan verilerde yerel dosya yolu yok', () => {
+  const files = fs.readdirSync(path.join(ROOT, 'data')).filter(f => f.endsWith('.json'));
+  const bad = [];
+  for (const f of files) {
+    // URL'ler ("https://...") sürücü harfi gibi görünebilir; once onlari cikar.
+    const raw = fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')
+      .replace(/https?:\/\/\S+/g, 'URL');
+    if (/[A-Za-z]:[\\/]/.test(raw)) bad.push(f + ': sürücü yolu');
+    if (/lokum-models/.test(raw)) bad.push(f + ': laboratuvar klasörü');
+    if (/\/home\/|\/Users\/|[A-Za-z]:\\Users/.test(raw)) bad.push(f + ': kullanıcı ev dizini');
+  }
+  assert.deepStrictEqual(bad, [], 'yayınlanan veride makine izi: ' + bad.join(', '));
 });

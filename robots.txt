@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lokum-core.github.io/lokumcore.tech/sitemap.xml
