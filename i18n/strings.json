@@ -673,52 +673,52 @@
     "Model matrix • Performance card • White-label report"
   ],
   "roadmap.kicker": [
-    "12 AYLIK GELECEK PLANI",
-    "12-MONTH PLAN"
+    "12 AYLIK YOL HARİTASI",
+    "12-MONTH ROADMAP"
   ],
   "roadmap.h2": [
-    "Teknik çekirdekten<br><span>tekrar satılabilir ürüne.</span>",
-    "From technical core<br><span>to a repeatable product.</span>"
+    "Ölçen çekirdekten<br><span>buna özel yapılar inşa etmeye.</span>",
+    "From a core that measures<br><span>to structures built for this job.</span>"
   ],
   "roadmap.p1t": [
-    "Müşteri doğrulama",
-    "Customer validation"
+    "Karar motoru ve katalog",
+    "Decision engine and catalog"
   ],
   "roadmap.p1p": [
-    "Entegratör görüşmeleri, gerçek kullanım senaryoları ve ödeme isteği.",
-    "Integrator interviews, real usage scenarios and willingness to pay."
+    "15 model × 7 GPU profili, bellek denklemi ve hız modeli; panel tarayıcıda canlı.",
+    "15 models x 7 GPU profiles, the memory equation and a speed model; the panel is live in the browser."
   ],
   "roadmap.p2t": [
-    "Model ve donanım kataloğu",
-    "Model and hardware catalogue"
+    "Cihazda ölçüm aracı",
+    "On-device measurement tool"
   ],
   "roadmap.p2p": [
-    "Gerçek model dosyaları, lisanslar, ölçüm profilleri ve hata kayıtları.",
-    "Real model files, licences, measurement profiles and failure records."
+    "Altı platformda tek ikili, SHA-256 özetli; ölçümünü kanıt kartına bağlar.",
+    "One binary on six platforms with a published SHA-256 digest; it ties your measurement to a proof card."
   ],
   "roadmap.p3t": [
-    "Yerel ölçüm aracı",
-    "Local measurement tool"
+    "Kendi llama.cpp çatalımız",
+    "Our own llama.cpp fork"
   ],
   "roadmap.p3p": [
-    "Donanım keşfi, kısa hız/bellek testleri ve güvenli geri dönüş profilleri.",
-    "Hardware discovery, short speed/memory tests and safe fallback profiles."
+    "KV politikası çalışma zamanında zorlanır, ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir.",
+    "KV policy enforced at runtime, the measurement protocol embedded in the binary, the speed model calibrated on our own measurements."
   ],
   "roadmap.p4t": [
-    "Kurumsal SDK",
-    "Enterprise SDK"
+    "Cihaz → yapılandırma veri tabanı",
+    "Device to configuration database"
   ],
   "roadmap.p4p": [
-    "Yazılım ürünlerine gömülebilen model seçim ve yapılandırma motoru.",
-    "A model-selection and configuration engine embeddable in software products."
+    "Bugün iki kartın ölçülmüş profili var. Ölçülen her kart, o kart için iddiaya dönüşür; ölçeklenen şey kanıt.",
+    "Two GPU profiles are measured today. Every card we measure becomes a claim about that card; what scales is evidence."
   ],
   "roadmap.p5t": [
-    "Pilot ve fiyatlandırma",
-    "Pilot and pricing"
+    "Lokum Eval ve doğrulama raporu",
+    "Lokum Eval and the verification report"
   ],
   "roadmap.p5p": [
-    "Gerçek cihaz filoları, ölçülebilir fayda ve ticari paket doğrulaması.",
-    "Real device fleets, measurable benefit and commercial package validation."
+    "Türkçe kurumsal görev paketi ve marka bağımsız, ölçülebilir kabul maddeleri; denetimde gösterilebilir rapor.",
+    "A Turkish enterprise task suite plus brand-agnostic, measurable acceptance criteria; a report you can put in front of an auditor."
   ],
   "vision.kicker": [
     "UZUN VADELİ VİZYON",
@@ -1455,5 +1455,17 @@
   "mir.release": [
     "Release notu ve sınırlar",
     "Release notes and boundaries"
+  ],
+  "roadmap.legend": [
+    "Yayında = bugün dokunabileceğin şey. Plan = tarih verdiğimiz iş; henüz yok, varmış gibi de yazılmadı.",
+    "Shipped = something you can touch today. Plan = work we put a date on; it does not exist yet and is not written as if it did."
+  ],
+  "roadmap.done": [
+    "Yayında",
+    "Shipped"
+  ],
+  "roadmap.plan": [
+    "Plan",
+    "Plan"
   ]
 }

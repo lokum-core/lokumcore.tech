@@ -10,3 +10,8 @@
 .stat-toggle[aria-expanded="true"]{background:rgba(8,217,229,.18);border-color:var(--cyan)}
 .stat-detail-row>td{padding:0}
 .stat-explain{margin:2px 0 10px;padding:10px 12px;border-left:2px solid var(--cyan);border-radius:0 10px 10px 0;background:rgba(8,217,229,.05);color:var(--muted);font-size:12.5px;line-height:1.6}
+
+/* Yol haritası: her faz ya "yayında" ya "plan" rozeti taşır; ikisi aynı renkte değil. */
+.phase .pstat{display:inline-block;margin-top:12px;padding:4px 9px;border-radius:999px;border:1px solid rgba(99,237,139,.32);background:rgba(99,237,139,.06);color:#abf7c0;font:500 9px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+.phase .pstat--plan{border-color:rgba(242,181,68,.34);background:rgba(242,181,68,.06);color:#f2cf8f}
+.phase h3{margin-top:34px}

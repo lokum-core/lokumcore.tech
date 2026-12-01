@@ -129,6 +129,18 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
   .foot{position:static;margin-top:26px}
   .slide{justify-content:flex-start;padding-bottom:40px}
 }
+@media(max-width:560px){
+  /* Telefonda sunum = kaydırma değil, sığan slayt. Sütunları koruyoruz (1 kolon
+   * slaydı uzatıp taşırıyor), boşluk ve tipografi küçülüyor. */
+  .slide{padding:18px 16px 30px}
+  .kicker{margin-bottom:12px}
+  h1{font-size:clamp(27px,8.6vw,40px);letter-spacing:-.035em;margin-bottom:14px}
+  h2{font-size:14.5px;margin-bottom:16px}
+  .grid{gap:10px}
+  .card{padding:13px 14px}
+  .card b{font-size:25px}
+  .note{font-size:11px;margin-top:12px}
+}
 @media(prefers-reduced-motion:reduce){.slide,.bar i{transition:none}}
 @media print{
   body{overflow:visible;background:#050c10}
@@ -254,7 +266,7 @@ caption{caption-side:bottom;text-align:left;padding-top:12px;font-size:12px;colo
     <h1>Bu işe <em>özel yapılar</em> kuruyoruz.</h1>
     <div class="grid g2">
       <div class="card"><b class="plan">0–3 ay</b><span class="lbl">Kendi llama.cpp çatalımız</span><p>KV politikası çalışma zamanında zorlanır (yanlış ayar seçilemez), ölçüm protokolü ikiliye gömülür, hız modeli kendi ölçümlerimizle kalibre edilir. Kanıt kartı çatalın imzasıyla gelir.</p></div>
-      <div class="card"><b class="plan">0–3 ay</b><span class="lbl">Cihaz → yapılandırma veri tabanı</span><p>Şu an 2 kartın ölçülmüş profili var. Ölçülen her yeni kart, o kart için tahmini iddiaya dönüştürür; ölçeklenen şey pazarlama değil, kanıt.</p></div>
+      <div class="card"><b class="plan">0–4 ay</b><span class="lbl">Cihaz → yapılandırma veri tabanı</span><p>Şu an 2 kartın ölçülmüş profili var. Ölçülen her yeni kart, o kart için tahmini iddiaya dönüştürür; ölçeklenen şey pazarlama değil, kanıt.</p></div>
       <div class="card"><b class="plan">3–9 ay</b><span class="lbl">Lokum Eval</span><p>Türkçe kurumsal görev paketi + marka bağımsız, ölçülebilir kabul maddeleri. Amacımız satın almak değil, kabul kriterinin kendisini ölçülebilir hale getirmek.</p></div>
       <div class="card"><b class="plan">6–12 ay</b><span class="lbl">Kurumsal doğrulama raporu</span><p>“Bu donanım + bu model + bu ayar = bu doğruluk, bu hız, bu maliyet.” Denetimde gösterilebilir, tekrar koşulabilir, kaynak kodu ile hash bağı kurulu.</p></div>
     </div>

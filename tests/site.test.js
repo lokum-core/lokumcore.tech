@@ -1140,3 +1140,39 @@ test('model aynasi: arayuzde gorunur ve iki dilde de baglanti veriyor', async ()
     await browser.close();
   }
 });
+
+/* ---------- 12. Yol haritasi durulugu ---------- */
+/* Yol haritasi pazarlama malzemesi degil, tarih sozu. Her faz ya yayinda ya plan
+ * olarak etiketlenmek zorunda; ikisi de yoksa test kirilir. */
+test('yol haritasi: her faz yayinda ya da plan olarak etiketli', () => {
+  const html = readIndex();
+  const block = html.match(/<div class="timeline">([\s\S]*?)<\/div>\s*<\/div>\s*\n\s*<\/section>/);
+  assert.ok(block, 'timeline blogu bulunamadi');
+  const phases = [...block[1].matchAll(/<div class="phase[^"]*">([\s\S]*?)<\/div>/g)];
+  assert.ok(phases.length >= 4, `faz sayisi ${phases.length}`);
+
+  let done = 0, plan = 0;
+  phases.forEach((p, i) => {
+    const chips = [...p[1].matchAll(/<em class="pstat([^"]*)" data-i18n="(roadmap\.(?:done|plan))">/g)];
+    assert.strictEqual(chips.length, 1, `faz ${i + 1}: tam olarak bir durum rozeti olmali`);
+    if (chips[0][2] === 'roadmap.done') done++; else plan++;
+    const month = p[1].match(/<small>([^<]+)<\/small>/);
+    assert.ok(month && /AY\s*\d/.test(month[1]), `faz ${i + 1}: tarih araligi yok`);
+    const title = p[1].match(/data-i18n="(roadmap\.p\dt)"/);
+    const body = p[1].match(/data-i18n="(roadmap\.p\dp)"/);
+    assert.ok(title && body, `faz ${i + 1}: baslik/metin anahtari eksik`);
+  });
+  assert.ok(done >= 1, 'hicbir faz "yayinda" degil — yapilan is gorunmuyor');
+  assert.ok(plan >= 1, 'hicbir faz "plan" degil — yapilacaklar oldugu gibi yazilmamis');
+
+  // Efsane (legend) da ekranda olmali; rozetin anlami okuyucuya gecmeli.
+  assert.ok(/data-i18n="roadmap\.legend"/.test(html), 'yol haritasi efsanesi yok');
+  const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'strings.json'), 'utf8'));
+  for (const k of ['roadmap.done', 'roadmap.plan', 'roadmap.legend']) {
+    assert.ok(dict[k] && dict[k][0] && dict[k][1], `${k} iki dilde de dolu olmali`);
+  }
+  // Rozetler gorsel olarak ayrismali; aksi halde etiket dekorasyona doner.
+  const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  assert.ok(/pstat--plan\{[^}]*rgba\(242,181,68/.test(css.replace(/\s+/g, '')),
+    'plan rozetinin rengi olculerden ayrismiyor');
+});
