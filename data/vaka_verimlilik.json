@@ -1,0 +1,28 @@
+{
+  "study_date": "2026-12-02",
+  "runs": [
+    { "gpu": "RTX 2080", "config": { "tr": "stok (215W)", "en": "stock (215W)" }, "start_c": 20.5, "peak_c": 75.1, "fan_peak_pct": 43, "power_avg_w": 201.5, "power_peak_w": 220.6, "tg_tps": 118.7, "j_per_token": 1.70, "throttle": { "tr": "SW PowerCap + Op-Temp", "en": "SW PowerCap + Op-Temp" }, "csv": "data/vaka/2026-12-02_2080_stok_soguk.csv" },
+    { "gpu": "RTX 2080", "config": { "tr": "stok (215W), sıcak taban", "en": "stock (215W), warm start" }, "start_c": 48.3, "peak_c": 85.8, "fan_peak_pct": 53, "power_avg_w": 195.4, "power_peak_w": 219.8, "tg_tps": 116.9, "j_per_token": 1.67, "throttle": { "tr": "SW PowerCap + Op-Temp + HW Power Brake", "en": "SW PowerCap + Op-Temp + HW Power Brake" }, "csv": "data/vaka/2026-12-02_2080_stok_sicak.csv" },
+    { "gpu": "RTX 2080", "config": { "tr": "VF kilidi + bellek +500", "en": "VF lock + memory +500" }, "start_c": 40.4, "peak_c": 61.8, "fan_peak_pct": 32, "power_avg_w": 82.8, "power_peak_w": 88.6, "tg_tps": 81.6, "j_per_token": 1.01, "throttle": { "tr": "yok (0x0)", "en": "none (0x0)" }, "csv": "data/vaka/2026-12-02_2080_vf.csv" },
+    { "gpu": "RTX 3060", "config": { "tr": "stok (170W)", "en": "stock (170W)" }, "start_c": 25.6, "peak_c": 77.2, "fan_peak_pct": 50, "power_avg_w": 156.3, "power_peak_w": 169.9, "tg_tps": 94.5, "j_per_token": 1.65, "throttle": { "tr": "SW PowerCap + Op-Temp", "en": "SW PowerCap + Op-Temp" }, "csv": "data/vaka/2026-12-02_3060_stok_soguk.csv" },
+    { "gpu": "RTX 3060", "config": { "tr": "VF kilidi + bellek +800", "en": "VF lock + memory +800" }, "start_c": 37.1, "peak_c": 54.9, "fan_peak_pct": 45, "power_avg_w": 86.2, "power_peak_w": 93.1, "tg_tps": 84.1, "j_per_token": 1.03, "throttle": { "tr": "yok (0x0)", "en": "none (0x0)" }, "csv": "data/vaka/2026-12-02_3060_vf.csv" }
+  ],
+  "limits": {
+    "tr": [
+      "Kart başına tek koşu; n=1, kartlar arası varyans ölçülmedi.",
+      "J/token karışık faz ortalamasıdır (pp+tg aynı pencerede örneklen).",
+      "Koşular ~60-90 sn; tam termal plato her koşuda oluşmadı.",
+      "Ortam sıcaklığı beyan (~3°C); termometre ölçümü yok.",
+      "Bellek hız aşırtması yalnız VF koşularında; saf VF'den ayrı ölçülmedi.",
+      "Bu, kurucu donanımında bir vaka çalışmasıdır; katalog ölçümü değildir."
+    ],
+    "en": [
+      "One run per card; n=1, inter-card variance not measured.",
+      "J/token uses a mixed-phase average (pp+tg sampled in the same window).",
+      "Runs lasted ~60-90 s; a full thermal plateau did not form in every run.",
+      "Ambient temperature is self-reported (~3°C); no thermometer reading.",
+      "Memory overclock applied only in VF runs; not isolated from pure VF.",
+      "This is a case study on founder hardware, not a catalog measurement."
+    ]
+  }
+}

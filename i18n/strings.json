@@ -1643,5 +1643,73 @@
   "roadmap.p5m": [
     "AY 6–12",
     "MONTH 6–12"
+  ],
+  "nav.vaka": [
+    "Vaka",
+    "Case study"
+  ],
+  "vaka.kicker": [
+    "Vaka Çalışması",
+    "Case Study"
+  ],
+  "vaka.h2a": [
+    "Stok voltaj ısıtır.",
+    "Stock voltage heats."
+  ],
+  "vaka.h2b": [
+    "Kilitli eğri: token başına ~%40 daha az enerji.",
+    "Locked curve: ~40% less energy per token."
+  ],
+  "vaka.intro": [
+    "Kendi iki kartımızda (RTX 2080 + RTX 3060) aynı yükle beş koşu koştuk: stok ayarlar ve günlük kullandığımız kilitli voltaj–frekans profilleri. Saniyelik nvidia-smi örnekleme, ham CSV'ler yayında.",
+    "We ran five benchmark runs on our own two cards (RTX 2080 + RTX 3060) under an identical workload: stock settings vs. the locked voltage–frequency profiles we use daily. One-second nvidia-smi sampling; raw CSVs published."
+  ],
+  "vaka.th.gpu": [
+    "Kart",
+    "GPU"
+  ],
+  "vaka.th.config": [
+    "Ayar",
+    "Config"
+  ],
+  "vaka.th.temp": [
+    "Sıcaklık °C (başlangıç → zirve)",
+    "Temp °C (start → peak)"
+  ],
+  "vaka.th.fan": [
+    "Fan",
+    "Fan"
+  ],
+  "vaka.th.power": [
+    "Güç W (ort/zirve)",
+    "Power W (avg/peak)"
+  ],
+  "vaka.th.tg": [
+    "Üretim t/s",
+    "Generate t/s"
+  ],
+  "vaka.th.jtok": [
+    "J/token",
+    "J/token"
+  ],
+  "vaka.th.throttle": [
+    "Throttle",
+    "Throttle"
+  ],
+  "vaka.raw": [
+    "CSV",
+    "CSV"
+  ],
+  "vaka.finding": [
+    "Sonuç: stok işletim noktası ~1,65–1,70 J/token ve kalıcı throttle bitleri; kilitli VF profili her iki kartta ~1,01–1,03 J/token ve sıfır throttle üretti. Bedeli: boşta ~31–33 W ve %11–31 üretim hızı kaybı.",
+    "Finding: stock operating points draw ~1.65-1.70 J/token with persistent throttle bits; locked VF profiles produced ~1.01-1.03 J/token and zero throttling on both cards. The price: ~31-33 W idle and 11-31% lower generation throughput."
+  ],
+  "vaka.method": [
+    "Yöntem: llama-bench pp2048/tg256 ×20 (Phi-3.5-mini Q4_K_M, tüm katmanlar GPU'da); yük istatistikleri yalnız %50+ kullanım satırlarından; ortam beyanı ~3°C, kart kasa dışında açık tezgâhta — ölçülenler muhafazakâr alt sınırdır.",
+    "Method: llama-bench pp2048/tg256 x20 (Phi-3.5-mini Q4_K_M, all layers on GPU); load stats computed only from rows with >=50% utilization; ambient reported ~3°C with the card open-bench outside the case - measured values are conservative lower bounds."
+  ],
+  "vaka.unavailable": [
+    "Vaka verisi yüklenemedi",
+    "Case data unavailable"
   ]
 }

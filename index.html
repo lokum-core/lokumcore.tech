@@ -26,8 +26,8 @@
   <title>Lokum Core | Donanımı Tanı. Modeli Seç. Yerinde Doğrula.</title>
   <link rel="icon" href="assets/favicon-64.png" sizes="64x64"><link rel="apple-touch-icon" href="assets/symbol-256.webp">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="panel.css?v=16">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="panel.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header class="topbar" id="top">
@@ -41,6 +41,7 @@
       <a href="#engine" data-i18n="nav.engine">Motor</a>
       <a href="#calibration" data-i18n="nav.calib">Kalibrasyon</a>
       <a href="#statistics" data-i18n="nav.stats">İstatistik</a>
+      <a href="#vaka" data-i18n="nav.vaka">Vaka</a>
       <a href="#proof" data-i18n="nav.proof">Kanıt altyapısı</a>
       <a href="#roadmap" data-i18n="nav.roadmap">Yol haritası</a>
       <a href="#market" data-i18n="nav.market">İş modeli</a>
@@ -360,6 +361,20 @@
     </section>
 
     <!-- ÜRÜN İLKESİ + örnek kanıt kartı -->
+    <!-- VAKA ÇALIŞMASI: stok vs kilitli VF profili (2 Ara 2026 ölçümü) -->
+    <section id="vaka" class="method room section-shell">
+      <div class="room-aside reveal">
+        <p class="kicker" data-i18n="vaka.kicker">VAKA ÇALIŞMASI</p>
+        <h2><span data-i18n="vaka.h2a">Stok voltaj ısıtır.</span><br><em data-i18n="vaka.h2b">Kilitli eğri: token başına ~%40 daha az enerji.</em></h2>
+        <p data-i18n="vaka.intro">Kendi iki kartımızda (RTX 2080 + RTX 3060) aynı yükle beş koşu koştuk: stok ayarlar ve günlük kullandığımız kilitli voltaj–frekans profilleri. Saniyelik nvidia-smi örnekleme, ham CSV'ler yayında.</p>
+      </div>
+      <div class="room-main">
+        <div class="card reveal">
+          <div id="vaka-table"><div class="empty">…</div></div>
+        </div>
+      </div>
+    </section>
+
     <section class="evidence section-shell">
       <div class="evidence-panel reveal">
         <div class="evidence-copy">
@@ -501,17 +516,18 @@
     </div>
   </footer>
 
-  <script src="js/solver.js?v=16"></script>
-  <script src="js/i18n.js?v=16"></script>
-  <script src="js/panel.js?v=16"></script>
-  <script src="js/proof.js?v=16"></script>
-  <script src="js/download.js?v=16"></script>
-  <script src="js/stats.js?v=16"></script>
-  <script src="js/browser-probe.js?v=16"></script>
-  <script src="js/probe-ui.js?v=16"></script>
-  <script src="js/kv.js?v=16"></script>
-  <script src="js/proof-slot.js?v=16"></script>
-  <script src="js/readouts.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <script src="js/solver.js?v=17"></script>
+  <script src="js/i18n.js?v=17"></script>
+  <script src="js/panel.js?v=17"></script>
+  <script src="js/proof.js?v=17"></script>
+  <script src="js/download.js?v=17"></script>
+  <script src="js/stats.js?v=17"></script>
+  <script src="js/browser-probe.js?v=17"></script>
+  <script src="js/probe-ui.js?v=17"></script>
+  <script src="js/kv.js?v=17"></script>
+  <script src="js/vaka.js?v=17"></script>
+  <script src="js/proof-slot.js?v=17"></script>
+  <script src="js/readouts.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

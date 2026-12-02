@@ -62,7 +62,7 @@ test('i18n: sözlükteki her anahtar kullanılıyor (ölü anahtar yok)', () => 
   const html = readIndex();
   const panel = fs.readFileSync(path.join(ROOT, 'js/panel.js'), 'utf8');
   const solver = fs.readFileSync(path.join(ROOT, 'js/solver.js'), 'utf8');
-  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js', 'js/probe-ui.js', 'js/readouts.js']
+  const extra = ['js/i18n.js', 'js/proof.js', 'js/proof-slot.js', 'js/download.js', 'js/stats.js', 'js/kv.js', 'js/vaka.js', 'js/probe-ui.js', 'js/readouts.js']
     .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('');
   const all = html + panel + solver + extra;
   // Dinamik aileler: kodda harfiyen geçmez, veriden ya da değişkenden kurulur.
