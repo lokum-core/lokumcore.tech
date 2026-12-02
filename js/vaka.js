@@ -18,7 +18,7 @@
   }
 
   function nf(v, d) {
-    return Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return Number(v).toFixed(d);
   }
 
   function render() {
@@ -34,7 +34,7 @@
       '<tr><td>' + esc(r.gpu) + '</td>' +
       '<td>' + esc((r.config || {})[lang]) + '</td>' +
       '<td>' + nf(r.start_c, 1) + ' → <b>' + nf(r.peak_c, 1) + '</b></td>' +
-      '<td>%' + r.fan_peak_pct + '</td>' +
+      '<td>' + r.fan_peak_pct + '%</td>' +
       '<td>' + nf(r.power_avg_w, 1) + ' / ' + nf(r.power_peak_w, 1) + '</td>' +
       '<td>' + nf(r.tg_tps, 1) + '</td>' +
       '<td><b>' + nf(r.j_per_token, 2) + '</b></td>' +
